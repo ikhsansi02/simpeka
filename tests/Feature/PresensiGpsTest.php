@@ -20,8 +20,9 @@ class PresensiGpsTest extends TestCase
 
         config(['app.timezone' => 'Asia/Jakarta']);
 
-        PengaturanLokasi::create([
-            'id' => 1,
+        // Migration seeds the singleton office row (id=1) with blank coordinates.
+        // Update that row instead of creating id=2, because the controller reads id=1.
+        PengaturanLokasi::query()->whereKey(1)->update([
             'nama_lokasi' => 'Kantor Uji',
             'latitude' => 0,
             'longitude' => 0,
