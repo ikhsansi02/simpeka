@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;\nuse Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class KaryawanEmploymentStatusTest extends TestCase
