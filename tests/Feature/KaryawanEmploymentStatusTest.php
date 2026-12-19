@@ -22,7 +22,6 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->put(route('admin.karyawan.update', $employee), [
                 'nama' => $employee->nama,
                 'email' => $employee->email,
-                'status_akun' => 'Aktif',
                 'status_kepegawaian' => 'Resign',
                 'tanggal_keluar' => '2026-12-20',
                 'alasan_keluar' => 'Mengundurkan diri',
@@ -91,6 +90,7 @@ class KaryawanEmploymentStatusTest extends TestCase
             'alasan_keluar' => null,
         ]);
     }
+
     public function test_admin_can_suspend_employee_and_deactivate_account(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -141,7 +141,7 @@ class KaryawanEmploymentStatusTest extends TestCase
     public function test_admin_can_search_employees_by_name_or_email(): void
     {
         $admin = Pengguna::factory()->admin()->create();
-        $matching = Pengguna::factory()->create([
+        Pengguna::factory()->create([
             'role' => 'karyawan',
             'nama' => 'Budi Santoso',
             'email' => 'budi@example.test',
@@ -164,5 +164,4 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->assertSeeText('Siti Aminah')
             ->assertDontSeeText('Budi Santoso');
     }
-
 }
