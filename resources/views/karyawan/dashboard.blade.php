@@ -19,15 +19,23 @@
     @php
         $halamanKaryawan = request()->routeIs('karyawan.presensi') ? 'presensi' : (request()->routeIs('karyawan.riwayat') ? 'riwayat' : (request()->routeIs('karyawan.cuti.index') ? 'cuti' : 'beranda'));
     @endphp
-    <div class="employee-page-heading"><p class="eyebrow">MENU KARYAWAN</p><h1>{{ ['beranda' => 'Beranda', 'presensi' => 'Presensi', 'riwayat' => 'Riwayat Presensi', 'cuti' => 'Cuti dan Izin'][$halamanKaryawan] }}</h1></div>
+    <div class="employee-page-heading"><h1>{{ ['beranda' => 'Beranda', 'presensi' => 'Presensi', 'riwayat' => 'Riwayat Presensi', 'cuti' => 'Pengajuan Cuti'][$halamanKaryawan] }}</h1></div>
     @if ($halamanKaryawan === 'beranda')
     <section class="employee-greeting">
-        <div>
-            <p class="eyebrow">BERANDA KARYAWAN</p>
-            <h1>Halo, {{ $pengguna->nama }} 👋</h1>
-            <p>Semoga harimu menyenangkan. Jangan lupa presensi hari ini.</p>
+        <p class="eyebrow">SELAMAT DATANG</p>
+        <h1>Selamat pagi, {{ $pengguna->nama }}</h1>
+        <p>{{ now()->translatedFormat('l, d F Y') }} · Semoga aktivitasmu lancar hari ini.</p>
+    </section>
+    <section class="dashboard-attendance-card">
+        <div class="dashboard-card-heading">
+            <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi') }}</h2></div>
+            <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">{{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir') }}</span>
         </div>
-        <div class="greeting-date">{{ now()->translatedFormat('l, d F Y') }}</div>
+        <div class="dashboard-time-grid">
+            <div><span>Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong></div>
+            <div><span>Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong></div>
+        </div>
+        <a class="dashboard-primary-link" href="{{ route('karyawan.presensi') }}">Buka Presensi <span>›</span></a>
     </section>
 
     @endif
@@ -134,32 +142,40 @@
 </div>
 
 <style>
-.employee-page{max-width:980px;margin:0 auto;color:#172554}
-.employee-greeting{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:2px 0 22px;padding:24px 26px;border-radius:18px;background:linear-gradient(125deg,#173b82,#2563eb);color:#fff}
-.employee-greeting h1{margin:5px 0 8px;font-size:25px;letter-spacing:-.5px}
-.employee-greeting p{margin:0;color:#dce9ff;font-size:13px;line-height:1.6}
-.eyebrow{margin:0 0 7px!important;color:#7892bb!important;font-size:10px!important;font-weight:800;letter-spacing:1.4px}
-.employee-greeting .eyebrow{color:#c4d8ff!important}
-.greeting-date{white-space:nowrap;color:#e4edff;font-size:12px}
-.employee-attendance,.employee-panel{margin-bottom:18px;padding:23px;border:1px solid #e4eaf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
+.employee-page{max-width:480px;margin:0 auto;color:#172554}
+.employee-greeting{display:block;margin:0 0 14px;padding:5px 2px 10px;border:0;background:transparent;color:#172554}
+.employee-greeting h1{margin:4px 0 6px;font-size:21px;font-weight:750;letter-spacing:-.5px}
+.employee-greeting p{margin:0;color:#8793a5;font-size:11px;line-height:1.6}
+.eyebrow{margin:0 0 6px!important;color:#8796ad!important;font-size:9px!important;font-weight:800;letter-spacing:1px}
+.employee-page-heading{margin:0 0 16px}
+.employee-page-heading h1{margin:0;color:#172554;font-size:20px;font-weight:750;letter-spacing:-.35px}
+.dashboard-attendance-card{margin-bottom:14px;padding:17px;border:1px solid #e8edf5;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(30,55,90,.035)}
+.dashboard-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dashboard-card-heading h2{margin:0;color:#172554;font-size:14px;font-weight:700}
+.dashboard-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.dashboard-time-grid>div{display:flex;flex-direction:column;gap:5px;padding:11px 12px;border-radius:10px;background:#f6f8fc}
+.dashboard-time-grid span{color:#8995a7;font-size:10px}
+.dashboard-time-grid strong{color:#172554;font-size:18px;font-weight:750}
+.dashboard-primary-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 14px;border-radius:9px;background:#2864e8;color:#fff;font-size:12px;font-weight:700}
+.dashboard-primary-link span{font-size:18px;line-height:10px}
+.employee-attendance,.employee-panel{margin-bottom:14px;padding:18px;border:1px solid #e8edf5;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(30,55,90,.035)}
 .attendance-heading,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.attendance-heading h2,.section-heading h2{margin:0;font-size:18px;letter-spacing:-.25px}
+.attendance-heading h2,.section-heading h2{margin:0;font-size:15px;font-weight:750;letter-spacing:-.25px}
 .status-pill,.history-status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
 .status-waiting,.pending{background:#fff7e8;color:#a16207}.status-progress{background:#eaf2ff;color:#2458ad}.status-done,.on-time{background:#e9f8ef;color:#16834a}.late{background:#fff0f0;color:#c13b3b}
 .time-cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px 0}
-.time-card{display:flex;flex-direction:column;gap:7px;padding:17px;border:1px solid #e6edf7;border-radius:13px;background:#f8faff}
+.time-card{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #edf1f7;border-radius:11px;background:#f8faff}
 .time-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e7f0ff;color:#2563eb;font-size:18px}.time-icon-out{background:#e9f8ef;color:#16834a}
 .time-label{margin-top:5px;color:#72819a;font-size:12px}.time-card strong{color:#172554;font-size:24px;letter-spacing:-.6px}.time-card small{color:#8290a5;font-size:11px}
 .attendance-action{text-align:center}.primary-action{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 18px;border:0;border-radius:11px;background:#2563eb;color:#fff;font-size:14px;font-weight:700;cursor:pointer}.primary-action:disabled{opacity:.65;cursor:wait}.primary-action span{font-size:18px}
 .location-note{margin:10px 0 0;color:#8a98ad;font-size:11px}.attendance-message{margin-top:10px;font-size:12px;line-height:1.5}.attendance-message.error{color:#c13b3b}.attendance-message.success{color:#16834a}.complete-message{padding:13px;border-radius:10px;background:#e9f8ef;color:#16834a;font-size:13px;font-weight:700}
-.employee-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.summary-card{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid #e4eaf3;border-radius:14px;background:#fff}
+.employee-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.summary-card{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #e8edf5;border-radius:12px;background:#fff}
 .summary-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#eaf2ff;color:#2563eb;font-size:20px}.summary-orange{background:#fff3e6;color:#d97706}
 .summary-card p{margin:0 0 4px;color:#7b899e;font-size:11px}.summary-card strong{display:block;color:#172554;font-size:23px}.summary-card small{color:#9aa6b7;font-size:10px}
-.employee-panel{padding:21px 23px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
+.employee-panel{padding:17px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
 .history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
 .history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.history-main .admin-note{overflow:visible;white-space:normal;color:#52627b;line-height:1.5}.history-main .admin-note strong{color:#315b9d;font-size:10px}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
-.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fbfcff;color:#172554;font:inherit;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-page-heading{margin:0 0 16px}.employee-page-heading h1{margin:0;color:#172554;font-size:22px}
-.employee-mobile-nav{display:flex;align-items:center;gap:8px;margin:0 auto 20px;padding:7px;border:1px solid #e4eaf3;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
+.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#172554;font:inherit;font-size:12px;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-mobile-nav{display:flex;align-items:center;gap:8px;margin:0 auto 20px;padding:7px;border:1px solid #e4eaf3;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
 .employee-mobile-nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;padding:10px 16px;border-radius:9px;color:#71819a;font-size:12px;font-weight:650;transition:background .15s,color .15s}
 .employee-mobile-nav a span{font-size:17px;line-height:1;color:#52709e}
 .employee-mobile-nav a.active{background:#eaf2ff;color:#2563eb}
