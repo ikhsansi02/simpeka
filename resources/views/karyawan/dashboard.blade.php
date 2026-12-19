@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Beranda Karyawan - SIMPEKA')
+@section('title', (request()->routeIs('karyawan.presensi') ? 'Presensi' : (request()->routeIs('karyawan.riwayat') ? 'Riwayat Presensi' : (request()->routeIs('karyawan.cuti.index') ? 'Cuti dan Izin' : 'Beranda'))) . ' - SIMPEKA')
 
 @section('content')
 @php
