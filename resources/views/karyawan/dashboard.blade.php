@@ -60,7 +60,7 @@
         <div class="shift-info-card"><div><span>Shift reguler</span><strong>{{ $jamKerja?->nama_pengaturan ?? "Belum diatur" }}</strong></div><div><span>Jam kerja</span><strong>{{ $jamKerja?->jam_masuk ? substr($jamKerja->jam_masuk, 0, 5) : "--:--" }} – {{ $jamKerja?->jam_pulang ? substr($jamKerja->jam_pulang, 0, 5) : "--:--" }}</strong></div></div>
         <div class="time-cards">
             <div class="time-card"><span class="time-icon">↘</span><span class="time-label">Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong><small>{{ $presensiHariIni?->menit_terlambat ? $presensiHariIni->menit_terlambat.' menit terlambat' : ($sudahMasuk ? 'Tercatat' : 'Belum tercatat') }}</small></div>
-            <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : ($lupaPresensiPulang ? 'Diverifikasi admin' : ($belumPresensiPulang ? 'Menunggu verifikasi admin' : 'Belum tercatat')) }}</small></div>
+            <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : ($lupaPresensiPulang ? 'Diverifikasi admin' : ($belumPresensiPulang ? 'Menunggu verifikasi admin' : 'Belum tercatat')) }}</small>@if($lupaPresensiPulang)<small>Oleh {{ $presensiHariIni->verifikator?->nama ?? 'admin' }} · {{ $presensiHariIni->diverifikasi_pada?->format('H:i') ?? '—' }}</small>@endif</div>
         </div>
 
         <div class="attendance-action">
