@@ -108,19 +108,44 @@
         }
 
         @media (max-width: 480px) {
+            html {
+                min-height: 100%;
+                overflow-y: auto;
+                -webkit-text-size-adjust: 100%;
+            }
+
             body {
-                padding: 16px;
+                display: block;
+                min-height: 100vh;
+                min-height: 100dvh;
+                padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+                overflow-x: hidden;
+                overflow-y: auto;
                 background: #fff;
+                -webkit-overflow-scrolling: touch;
             }
 
             .login-card {
+                width: 100%;
+                max-width: 390px;
+                margin: 0 auto;
                 padding: 24px 10px;
                 border: none;
                 box-shadow: none;
             }
 
             h1 {
+                margin-top: 28px;
                 font-size: 22px;
+            }
+
+            input {
+                min-height: 46px;
+                scroll-margin-block: 20px;
+            }
+
+            .button {
+                min-height: 46px;
             }
         }
     </style>
