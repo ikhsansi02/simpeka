@@ -18,7 +18,9 @@ class DashboardController extends Controller
             ->where('status_akun', 'Aktif')
             ->count();
 
-        $hadirHariIni = Presensi::whereDate('tanggal', $hariIni)->count();
+        $hadirHariIni = Presensi::whereDate('tanggal', $hariIni)
+            ->whereNotNull('waktu_masuk')
+            ->count();
 
         $terlambatHariIni = Presensi::whereDate('tanggal', $hariIni)
             ->where('menit_terlambat', '>', 0)
@@ -41,7 +43,9 @@ class DashboardController extends Controller
 
             return [
                 'label' => now()->subDays($hari)->format('d/m'),
-                'total' => Presensi::whereDate('tanggal', $tanggal)->count(),
+                'total' => Presensi::whereDate('tanggal', $tanggal)
+                    ->whereNotNull('waktu_masuk')
+                    ->count(),
             ];
         });
 
