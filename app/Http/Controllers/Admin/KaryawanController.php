@@ -9,13 +9,22 @@ use Illuminate\Validation\Rule;
 
 class KaryawanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $karyawan = Pengguna::where('role', 'karyawan')
-            ->orderBy('nama')
-            ->paginate(10);
+        $search = trim((string) $request->query('search', ''));
 
-        return view('admin.karyawan.index', compact('karyawan'));
+        $karyawan = Pengguna::where('role', 'karyawan')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($builder) use ($search) {
+                    $builder->where('nama', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('nama')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.karyawan.index', compact('karyawan', 'search'));
     }
 
     public function create()
@@ -29,10 +38,12 @@ class KaryawanController extends Controller
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:pengguna,email'],
             'password' => ['required', 'string', 'min:8'],
-            'status_akun' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
         ]);
 
         $validated['role'] = 'karyawan';
+        $validated['status_akun'] = 'Aktif';
+        $validated['status_kepegawaian'] = 'Aktif';
+
         Pengguna::create($validated);
 
         return redirect()
@@ -59,30 +70,57 @@ class KaryawanController extends Controller
                 'max:150',
                 Rule::unique('pengguna', 'email')->ignore($karyawan->id),
             ],
-            'status_akun' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
             'status_kepegawaian' => [
                 'required',
-                Rule::in(['Aktif', 'Resign', 'Diberhentikan', 'Kontrak Berakhir']),
+                Rule::in(['Aktif', 'Skors', 'Resign', 'Diberhentikan', 'Kontrak Berakhir']),
             ],
             'tanggal_keluar' => [
                 'nullable',
-                'required_unless:status_kepegawaian,Aktif',
+                'required_if:status_kepegawaian,Resign,Diberhentikan,Kontrak Berakhir',
                 'date',
             ],
             'alasan_keluar' => [
                 'nullable',
-                'required_unless:status_kepegawaian,Aktif',
+                'required_if:status_kepegawaian,Resign,Diberhentikan,Kontrak Berakhir',
+                'string',
+                'max:2000',
+            ],
+            'tanggal_mulai_skors' => [
+                'nullable',
+                'required_if:status_kepegawaian,Skors',
+                'date',
+            ],
+            'tanggal_akhir_skors' => [
+                'nullable',
+                'required_if:status_kepegawaian,Skors',
+                'date',
+                'after_or_equal:tanggal_mulai_skors',
+            ],
+            'alasan_skors' => [
+                'nullable',
+                'required_if:status_kepegawaian,Skors',
                 'string',
                 'max:2000',
             ],
             'password' => ['nullable', 'string', 'min:8'],
         ]);
 
-        if ($validated['status_kepegawaian'] !== 'Aktif') {
-            $validated['status_akun'] = 'Nonaktif';
+        $status = $validated['status_kepegawaian'];
+        $validated['status_akun'] = $status === 'Aktif' ? 'Aktif' : 'Nonaktif';
+
+        if (in_array($status, ['Resign', 'Diberhentikan', 'Kontrak Berakhir'], true)) {
+            $validated['tanggal_mulai_skors'] = null;
+            $validated['tanggal_akhir_skors'] = null;
+            $validated['alasan_skors'] = null;
+        } elseif ($status === 'Skors') {
+            $validated['tanggal_keluar'] = null;
+            $validated['alasan_keluar'] = null;
         } else {
             $validated['tanggal_keluar'] = null;
             $validated['alasan_keluar'] = null;
+            $validated['tanggal_mulai_skors'] = null;
+            $validated['tanggal_akhir_skors'] = null;
+            $validated['alasan_skors'] = null;
         }
 
         if (empty($validated['password'])) {
