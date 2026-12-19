@@ -43,7 +43,7 @@
     @endif
 
     @if ($halamanKaryawan === 'presensi')
-    <section class="employee-attendance" id="presensi">
+    <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
             <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">
@@ -51,6 +51,9 @@
             </span>
         </div>
 
+        <div class="live-clock-card"><span>WAKTU</span><strong id="liveClock">--:--:--</strong><small id="liveDate">{{ now()->translatedFormat('l, d F Y') }}</small></div>
+        <div class="location-status-card" id="locationStatusCard"><div class="location-status-icon">⌖</div><div class="location-status-copy"><strong id="locationStatusTitle">Lokasi belum diperiksa</strong><span id="locationStatusText">Lokasi GPS akan diperiksa saat kamu menekan tombol presensi.</span></div><span class="location-status-dot"></span></div>
+        <div class="location-detail-card"><div><span>Lokasi kantor</span><strong>{{ $lokasiKantor?->nama_lokasi ?? 'Belum diatur' }}</strong></div><div><span>Radius presensi</span><strong>{{ $lokasiKantor?->radius_meter ?? 100 }} meter</strong></div><div><span>Koordinat perangkat</span><strong id="deviceCoordinates">Belum tersedia</strong></div><div><span>Jarak dari kantor</span><strong id="officeDistance">Belum dihitung</strong></div></div>
         <div class="time-cards">
             <div class="time-card"><span class="time-icon">↘</span><span class="time-label">Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong><small>{{ $presensiHariIni?->menit_terlambat ? $presensiHariIni->menit_terlambat.' menit terlambat' : ($sudahMasuk ? 'Tercatat' : 'Belum tercatat') }}</small></div>
             <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : 'Belum tercatat' }}</small></div>
@@ -104,6 +107,15 @@
         <div class="section-heading"><div><p class="eyebrow">FORMULIR</p><h2>Ajukan cuti / izin</h2></div></div>
         <form method="POST" action="{{ route('karyawan.cuti.store') }}" class="leave-form">
             @csrf
+            <label>Jenis cuti
+                <select name="jenis_cuti" required>
+                    <option value="Cuti tahunan" @selected(old('jenis_cuti', 'Cuti tahunan') === 'Cuti tahunan')>Cuti tahunan</option>
+                    <option value="Izin" @selected(old('jenis_cuti') === 'Izin')>Izin</option>
+                    <option value="Sakit" @selected(old('jenis_cuti') === 'Sakit')>Sakit</option>
+                    <option value="Keperluan mendesak" @selected(old('jenis_cuti') === 'Keperluan mendesak')>Keperluan mendesak</option>
+                </select>
+                @error('jenis_cuti')<small class="field-error">{{ $message }}</small>@enderror
+            </label>
             <div class="leave-date-fields">
                 <label>Tanggal mulai
                     <input type="date" name="tanggal_mulai" min="{{ now()->toDateString() }}" value="{{ old('tanggal_mulai') }}" required>
@@ -118,7 +130,7 @@
                 <textarea name="alasan" rows="3" maxlength="2000" placeholder="Jelaskan alasan cuti atau izin..." required>{{ old('alasan') }}</textarea>
                 @error('alasan')<small class="field-error">{{ $message }}</small>@enderror
             </label>
-            <button type="submit" class="leave-submit">Kirim pengajuan</button>
+            <button type="button" class="leave-submit" onclick="bukaKonfirmasiCuti()">Kirim pengajuan</button>
         </form>
     </section>
 
@@ -143,6 +155,8 @@
     @endif
 </div>
 
+<div class="simpeka-modal" id="attendanceModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('attendanceModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-success-mark">✓</div><h2 id="attendanceModalTitle">Presensi berhasil</h2><p id="attendanceModalMessage"></p><div class="modal-time" id="attendanceModalTime"></div><div class="modal-status" id="attendanceModalStatus"></div><button type="button" class="modal-primary" onclick="window.location.reload()">Selesai</button></section></div>
+<div class="simpeka-modal" id="leaveConfirmModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('leaveConfirmModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-confirm-mark">?</div><h2>Konfirmasi permohonan</h2><p>Apakah kamu yakin ingin mengirim permohonan cuti ini?</p><div class="leave-confirm-summary" id="leaveConfirmSummary"></div><div class="modal-actions"><button type="button" class="modal-secondary" onclick="tutupModal('leaveConfirmModal')">Batal</button><button type="button" class="modal-primary" onclick="document.querySelector('.leave-form').submit()">Konfirmasi</button></div></section></div>
 <style>
 .employee-page{max-width:480px;margin:0 auto;color:#172554}
 .employee-greeting{display:block;margin:0 0 14px;padding:5px 2px 10px;border:0;background:transparent;color:#172554}
