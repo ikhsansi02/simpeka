@@ -46,17 +46,23 @@ class LaporanPresensiTest extends TestCase
         $this->createAttendance($employee, '2026-12-18', 5);
         $this->createAttendance($other, '2026-12-19');
 
-        $this->actingAs($admin)
+        $response = $this->actingAs($admin)
             ->get(route('admin.laporan.index', [
                 'tanggal_mulai' => '2026-12-18',
                 'tanggal_selesai' => '2026-12-18',
                 'pengguna_id' => $employee->id,
-            ]))
-            ->assertOk()
+            ]));
+
+        $response->assertOk()
             ->assertSee($employee->nama)
-            ->assertDontSee($other->nama)
+            ->assertSee($other->nama) // All employees remain available in the filter dropdown.
             ->assertSee('Terlambat')
             ->assertSee('Total catatan');
+
+        preg_match('/<tbody>(.*?)<\\/tbody>/s', $response->getContent(), $tableBody);
+        $this->assertNotEmpty($tableBody[1] ?? null, 'Attendance report table body should be rendered.');
+        $this->assertStringContainsString($employee->nama, $tableBody[1]);
+        $this->assertStringNotContainsString($other->nama, $tableBody[1]);
     }
 
     public function test_admin_can_export_filtered_attendance_as_excel_compatible_csv(): void
