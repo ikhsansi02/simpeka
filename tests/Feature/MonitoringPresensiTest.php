@@ -47,6 +47,25 @@ class MonitoringPresensiTest extends TestCase
             ->assertSee('Karyawan Belum Presensi');
     }
 
+    public function test_absence_verification_is_not_shown_on_a_non_working_day(): void
+    {
+        PengaturanJamKerja::query()->first()->update([
+            'hari_kerja' => [1, 2, 3, 4, 5],
+        ]);
+        $admin = Pengguna::factory()->admin()->create();
+        Pengguna::factory()->create([
+            'nama' => 'Karyawan Hari Libur',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.monitoring-presensi'))
+            ->assertOk()
+            ->assertSee('Hari ini bukan jadwal kerja kantor')
+            ->assertDontSee('Karyawan Hari Libur');
+    }
+
     public function test_absence_verification_is_not_shown_before_working_hours_end(): void
     {
         $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
