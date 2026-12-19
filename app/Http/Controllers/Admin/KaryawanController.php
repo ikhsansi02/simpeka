@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use App\Services\SkorsService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class KaryawanController extends Controller
 {
@@ -142,7 +143,9 @@ class KaryawanController extends Controller
             unset($validated['password']);
         }
 
-        $statusSebelumnya = $karyawan->status_kepegawaian;\n\n        DB::transaction(function () use ($karyawan, $validated, $status, $statusSebelumnya) {
+        $statusSebelumnya = $karyawan->status_kepegawaian;
+
+        DB::transaction(function () use ($karyawan, $validated, $status, $statusSebelumnya) {
             $karyawan->update($validated);
 
             if ($status === 'Skors') {
