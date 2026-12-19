@@ -77,25 +77,6 @@
                 </small>
             </div>
 
-            <div style="margin-bottom: 24px;">
-                <label for="status_akun" style="display: block; margin-bottom: 8px; font-weight: 600;">
-                    Status Akun
-                </label>
-                <select
-                    id="status_akun"
-                    name="status_akun"
-                    required
-                    style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;"
-                >
-                    <option value="Aktif" {{ old('status_akun', 'Aktif') === 'Aktif' ? 'selected' : '' }}>
-                        Aktif
-                    </option>
-                    <option value="Nonaktif" {{ old('status_akun') === 'Nonaktif' ? 'selected' : '' }}>
-                        Nonaktif
-                    </option>
-                </select>
-            </div>
-
             <div style="display: flex; flex-wrap: wrap; gap: 12px;">
                 <button
                     type="submit"
