@@ -60,12 +60,33 @@ class KaryawanController extends Controller
                 Rule::unique('pengguna', 'email')->ignore($karyawan->id),
             ],
             'status_akun' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
+            'status_kepegawaian' => [
+                'required',
+                Rule::in(['Aktif', 'Resign', 'Diberhentikan', 'Kontrak Berakhir']),
+            ],
+            'tanggal_keluar' => [
+                'nullable',
+                'required_unless:status_kepegawaian,Aktif',
+                'date',
+            ],
+            'alasan_keluar' => [
+                'nullable',
+                'required_unless:status_kepegawaian,Aktif',
+                'string',
+                'max:2000',
+            ],
+            'password' => ['nullable', 'string', 'min:8'],
         ]);
 
-        if ($request->filled('password')) {
-            $validated['password'] = $request->validate([
-                'password' => ['string', 'min:8'],
-            ])['password'];
+        if ($validated['status_kepegawaian'] !== 'Aktif') {
+            $validated['status_akun'] = 'Nonaktif';
+        } else {
+            $validated['tanggal_keluar'] = null;
+            $validated['alasan_keluar'] = null;
+        }
+
+        if (empty($validated['password'])) {
+            unset($validated['password']);
         }
 
         $karyawan->update($validated);
