@@ -34,7 +34,7 @@
     <section class="dashboard-attendance-card">
         <div class="dashboard-card-heading">
             <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $presensiTidakHadir ? 'Status Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa presensi pulang' : ($belumPresensiPulang ? 'Belum presensi pulang' : ($sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi')))) }}</h2></div>
-            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">{{ $presensiTidakHadir ? 'Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa Presensi Pulang' : ($belumPresensiPulang ? 'Belum Presensi Pulang' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir')))) }}</span>
+            <span class="status-pill {{ $presensiTidakHadir || $lupaPresensiPulang || $belumPresensiPulang ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">{{ $presensiTidakHadir ? 'Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa Presensi Pulang' : ($belumPresensiPulang ? 'Belum Presensi Pulang' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir')))) }}</span>
         </div>
         <div class="dashboard-time-grid">
             <div><span>Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong></div>
@@ -102,7 +102,7 @@
             <div class="history-row">
                 <div class="history-date-icon">▣</div>
                 <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span></div>
-                <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran === 'Hadir' && !$presensi->waktu_pulang && $presensi->tanggal->isToday() && ($sudahLewatJamPulangHariIni ?? false) ? 'Belum Presensi Pulang' : $presensi->status_kehadiran }}</span>
+                <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ !in_array($presensi->status_kehadiran, ['Tidak Hadir', 'Lupa Presensi Pulang'], true) && !$presensi->waktu_pulang && $presensi->tanggal->isToday() && ($sudahLewatJamPulangHariIni ?? false) ? 'Belum Presensi Pulang' : $presensi->status_kehadiran }}</span>
             </div>
         @empty
             <div class="empty-state">Belum ada riwayat presensi.</div>
