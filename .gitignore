@@ -1,0 +1,50 @@
+
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*
+!.env.example
+.env.backup
+.env.production
+
+# IDE and editor
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+/auth.json
+_ide_helper.php
+
+# Dependencies
+/node_modules
+/vendor
+
+# Build files
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+
+# Laravel runtime and cache
+/storage/*.key
+/storage/pail
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/bootstrap/cache/*
+
+# Local database
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Other
+Homestead.json
+Homestead.yaml

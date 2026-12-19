@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Presensi extends Model
+{
+    use HasFactory;
+
+    protected $table = 'presensi';
+
+    protected $fillable = [
+        'pengguna_id',
+        'pengaturan_jam_kerja_id',
+        'tanggal',
+        'waktu_masuk',
+        'waktu_pulang',
+        'latitude_masuk',
+        'longitude_masuk',
+        'latitude_pulang',
+        'longitude_pulang',
+        'status_kehadiran',
+        'menit_terlambat',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'date',
+            'waktu_masuk' => 'datetime',
+            'waktu_pulang' => 'datetime',
+            'latitude_masuk' => 'decimal:7',
+            'longitude_masuk' => 'decimal:7',
+            'latitude_pulang' => 'decimal:7',
+            'longitude_pulang' => 'decimal:7',
+        ];
+    }
+
+    public function pengguna()
+    {
+        return $this->belongsTo(Pengguna::class, 'pengguna_id');
+    }
+
+    public function pengaturanJamKerja()
+    {
+        return $this->belongsTo(
+            PengaturanJamKerja::class,
+            'pengaturan_jam_kerja_id'
+        );
+    }
+}

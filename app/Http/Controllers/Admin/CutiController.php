@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cuti;
+use Illuminate\Http\Request;
+
+class CutiController extends Controller
+{
+    public function index()
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $cuti = Cuti::with('pengguna')
+            ->orderByDesc('tanggal_diajukan')
+            ->paginate(10);
+
+        return view('admin.cuti.index', compact('cuti'));
+    }
+
+    public function updateStatus(Request $request, Cuti $cuti)
+    {
+        abort_unless(auth()->user()?->role === 'admin', 403);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:Disetujui,Ditolak'],
+            'catatan_admin' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $cuti->update([
+            'status' => $validated['status'],
+            'catatan_admin' => $validated['catatan_admin'] ?? null,
+            'id_peninjau' => auth()->id(),
+            'tanggal_ditinjau' => now(),
+        ]);
+
+        return redirect()
+            ->route('admin.cuti.index')
+            ->with('success', 'Status pengajuan cuti berhasil diperbarui.');
+    }
+}
