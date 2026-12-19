@@ -25,14 +25,16 @@ class KaryawanCutiTest extends TestCase
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
         $this->actingAs($employee)->post(route('karyawan.cuti.store'), [
+            'jenis_cuti' => 'Cuti tahunan',
             'tanggal_mulai' => '2026-12-22',
             'tanggal_selesai' => '2026-12-23',
             'alasan' => 'Keperluan keluarga',
-        ])->assertRedirect(route('karyawan.dashboard'))
+        ])->assertRedirect(route('karyawan.cuti.index'))
           ->assertSessionHas('success');
 
         $this->assertDatabaseHas('cuti', [
             'pengguna_id' => $employee->id,
+            'jenis_cuti' => 'Cuti tahunan',
             'tanggal_mulai' => '2026-12-22 00:00:00',
             'tanggal_selesai' => '2026-12-23 00:00:00',
             'alasan' => 'Keperluan keluarga',
@@ -49,7 +51,7 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_mulai' => '2020-01-01',
                 'tanggal_selesai' => '2020-01-02',
                 'alasan' => 'Keperluan keluarga',
-            ])->assertRedirect(route('karyawan.dashboard'))
+            ])->assertRedirect(route('karyawan.cuti.index'))
               ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 0);
@@ -71,7 +73,7 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_mulai' => '2026-12-24',
                 'tanggal_selesai' => '2026-12-25',
                 'alasan' => 'Pengajuan kedua',
-            ])->assertRedirect(route('karyawan.dashboard'))
+            ])->assertRedirect(route('karyawan.cuti.index'))
               ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 1);
