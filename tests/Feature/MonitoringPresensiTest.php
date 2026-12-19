@@ -256,4 +256,52 @@ class MonitoringPresensiTest extends TestCase
             ->assertSee('Belum Presensi Pulang');
     }
 
+
+    public function test_admin_monitoring_lists_employee_who_has_not_clocked_out(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'nama' => 'Belum Pulang',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+        \App\Models\Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-20',
+            'waktu_masuk' => Carbon::parse('2026-12-20 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.monitoring-presensi'))
+            ->assertOk()
+            ->assertSee('Belum Presensi Pulang')
+            ->assertSee('Belum Pulang')
+            ->assertSee('Verifikasi Lupa Pulang');
+    }
+
+    public function test_employee_sees_admin_verification_result_for_forgotten_clock_out(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        \App\Models\Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-20',
+            'waktu_masuk' => Carbon::parse('2026-12-20 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Lupa Presensi Pulang',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.riwayat'))
+            ->assertOk()
+            ->assertSee('Lupa Presensi Pulang');
+    }
+
 }
