@@ -292,19 +292,52 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            padding: 18px 22px;
+            padding: 15px max(18px, calc((100% - 480px) / 2));
             background: white;
             border-bottom: 1px solid var(--border);
         }
 
         .employee-header .brand {
+            color: var(--navy);
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.4px;
+        }
+
+        .employee-header .brand small {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .employee-header .user-info {
+            gap: 9px;
+            font-size: 11px;
+        }
+
+        .employee-header .user-name {
+            max-width: 125px;
+            overflow: hidden;
+            color: var(--muted);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .employee-header .logout-button {
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: var(--blue-light);
             color: var(--blue);
-            font-size: 22px;
+            font-size: 11px;
             font-weight: 700;
         }
 
         .employee-main .container {
-            max-width: 700px;
+            max-width: 520px;
+            padding-top: 22px;
         }
 
         /* RESPONSIVE */
