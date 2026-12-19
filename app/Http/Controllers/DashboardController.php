@@ -10,110 +10,44 @@ class DashboardController extends Controller
 {
     public function admin()
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        $hariIni = now()->toDateString();
 
-        // =====================================
-        // DATA DUMMY DASHBOARD ADMIN
-        // =====================================
+        $jumlahKaryawan = Pengguna::where('role', 'karyawan')
+            ->where('status_akun', 'Aktif')
+            ->count();
 
-        $jumlahKaryawan = 4;
-        $hadirHariIni = 3;
-        $terlambatHariIni = 1;
-        $cutiMenunggu = 2;
+        $hadirHariIni = Presensi::whereDate('tanggal', $hariIni)->count();
 
-        // Data pengguna dummy
-        $ayu = (object) [
-            'nama' => 'Ayu Ningtyas',
-            'email' => 'ayuningtyas@gmail.com',
-        ];
+        $terlambatHariIni = Presensi::whereDate('tanggal', $hariIni)
+            ->where('menit_terlambat', '>', 0)
+            ->count();
 
-        $budi = (object) [
-            'nama' => 'Budi Santoso',
-            'email' => 'budisantoso@gmail.com',
-        ];
+        $cutiMenunggu = Cuti::where('status', 'Menunggu')->count();
 
-        $siti = (object) [
-            'nama' => 'Siti Mulyani',
-            'email' => 'sitimaryani@gmail.com',
-        ];
+        $presensiTerbaru = Presensi::with('pengguna')
+            ->whereDate('tanggal', $hariIni)
+            ->latest('waktu_masuk')
+            ->take(8)
+            ->get();
 
-        // =====================================
-        // PRESENSI TERBARU DUMMY
-        // =====================================
-
-        $presensiTerbaru = collect([
-            (object) [
-                'pengguna' => $ayu,
-                'tanggal' => now(),
-                'waktu_masuk' => now()->copy()->setTime(7, 45),
-                'status_kehadiran' => 'Hadir',
-            ],
-            (object) [
-                'pengguna' => $budi,
-                'tanggal' => now(),
-                'waktu_masuk' => now()->copy()->setTime(8, 15),
-                'status_kehadiran' => 'Terlambat',
-            ],
-            (object) [
-                'pengguna' => $siti,
-                'tanggal' => now(),
-                'waktu_masuk' => now()->copy()->setTime(7, 55),
-                'status_kehadiran' => 'Hadir',
-            ],
-        ]);
-
-        // =====================================
-        // PENGAJUAN CUTI DUMMY
-        // =====================================
-
-        $cutiTerbaru = collect([
-            (object) [
-                'pengguna' => $ayu,
-                'tanggal_diajukan' => now()->copy()->subHours(3),
-                'tanggal_mulai' => now()->copy()->addDays(3),
-                'tanggal_selesai' => now()->copy()->addDays(5),
-                'alasan' => 'Keperluan keluarga.',
-                'status' => 'Menunggu',
-            ],
-            (object) [
-                'pengguna' => $budi,
-                'tanggal_diajukan' => now()->copy()->subHours(5),
-                'tanggal_mulai' => now()->copy()->addDays(7),
-                'tanggal_selesai' => now()->copy()->addDays(8),
-                'alasan' => 'Keperluan pribadi.',
-                'status' => 'Menunggu',
-            ],
-        ]);
-
-        // =====================================
-        // KARYAWAN TERBARU (DATA ASLI DATABASE)
-        // =====================================
+        $cutiTerbaru = Cuti::with('pengguna')
+            ->latest('tanggal_diajukan')
+            ->take(5)
+            ->get();
 
         $karyawanTerbaru = Pengguna::where('role', 'karyawan')
             ->orderByDesc('created_at')
             ->take(5)
             ->get();
 
-        // =====================================
-        // GRAFIK PRESENSI DUMMY 7 HARI
-        // =====================================
+        $grafikPresensi = collect(range(6, 0))->map(function ($hari) {
+            $tanggal = now()->subDays($hari)->toDateString();
 
-        $dataGrafik = [3, 4, 2, 5, 3, 4, 3];
-
-        $grafikPresensi = collect(range(6, 0))
-            ->values()
-            ->map(function ($index) use ($dataGrafik) {
-
-                $tanggal = now()->subDays(6 - $index);
-
-                return [
-                    'label' => $tanggal->format('d/m'),
-                    'tanggal' => $tanggal->toDateString(),
-                    'total' => $dataGrafik[$index],
-                ];
-            });
-
-        $maksimumGrafik = max(1, $grafikPresensi->max('total'));
+            return [
+                'label' => now()->subDays($hari)->format('d/m'),
+                'total' => Presensi::whereDate('tanggal', $tanggal)->count(),
+            ];
+        });
 
         return view('admin.dashboard', compact(
             'jumlahKaryawan',
@@ -123,15 +57,12 @@ class DashboardController extends Controller
             'presensiTerbaru',
             'cutiTerbaru',
             'karyawanTerbaru',
-            'grafikPresensi',
-            'maksimumGrafik'
+            'grafikPresensi'
         ));
     }
 
     public function karyawan()
     {
-        abort_unless(auth()->user()->role === 'karyawan', 403);
-
         $pengguna = auth()->user();
         $hariIni = now()->toDateString();
 
@@ -143,6 +74,8 @@ class DashboardController extends Controller
             ->orderByDesc('tanggal')
             ->take(5)
             ->get();
+
+        $totalPresensi = $pengguna->presensi()->count();
 
         $cutiTerbaru = $pengguna->cuti()
             ->orderByDesc('tanggal_diajukan')
@@ -157,6 +90,7 @@ class DashboardController extends Controller
             'pengguna',
             'presensiHariIni',
             'riwayatPresensi',
+            'totalPresensi',
             'cutiTerbaru',
             'jumlahCutiMenunggu'
         ));
