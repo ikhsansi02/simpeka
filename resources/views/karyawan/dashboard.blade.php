@@ -93,7 +93,13 @@
         @forelse ($cutiTerbaru as $cuti)
             <div class="history-row">
                 <div class="history-date-icon leave-icon">▤</div>
-                <div class="history-main"><strong>{{ $cuti->tanggal_mulai->format('d M Y') }} – {{ $cuti->tanggal_selesai->format('d M Y') }}</strong><span>{{ $cuti->alasan }}</span></div>
+                <div class="history-main">
+                    <strong>{{ $cuti->tanggal_mulai->format('d M Y') }} – {{ $cuti->tanggal_selesai->format('d M Y') }}</strong>
+                    <span>{{ $cuti->alasan }}</span>
+                    @if ($cuti->catatan_admin)
+                        <span class="admin-note"><strong>Catatan admin:</strong> {{ $cuti->catatan_admin }}</span>
+                    @endif
+                </div>
                 <span class="history-status {{ $cuti->status === 'Disetujui' ? 'on-time' : ($cuti->status === 'Ditolak' ? 'late' : 'pending') }}">{{ $cuti->status }}</span>
             </div>
         @empty
@@ -133,7 +139,7 @@
 .summary-card p{margin:0 0 4px;color:#7b899e;font-size:11px}.summary-card strong{display:block;color:#172554;font-size:23px}.summary-card small{color:#9aa6b7;font-size:10px}
 .employee-panel{padding:21px 23px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
 .history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
-.history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
+.history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.history-main .admin-note{overflow:visible;white-space:normal;color:#52627b;line-height:1.5}.history-main .admin-note strong{color:#315b9d;font-size:10px}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
 .leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fbfcff;color:#172554;font:inherit;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-mobile-nav{display:none}
 @media(max-width:700px){
 .employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
