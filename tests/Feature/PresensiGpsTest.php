@@ -58,6 +58,41 @@ class PresensiGpsTest extends TestCase
         ]);
     }
 
+    public function test_employee_can_clock_in_before_eight_when_inside_office_radius(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 06:00:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0.0001,
+                'longitude' => 0,
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', 'Hadir');
+
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'status_kehadiran' => 'Hadir',
+        ]);
+    }
+
+    public function test_employee_is_rejected_before_eight_when_outside_office_radius(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 06:00:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0.01,
+                'longitude' => 0,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('lokasi');
+
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
     public function test_employee_is_rejected_outside_office_radius(): void
     {
         $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
