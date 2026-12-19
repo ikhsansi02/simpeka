@@ -85,7 +85,7 @@
                                     <span class="muted" style="font-size:12px;">Tinjau pengajuan cuti terlebih dahulu.</span>
                                 @else
                                     <form action="{{ route('admin.monitoring-presensi.tidak-hadir', $karyawan) }}" method="POST"
-                                          onsubmit="return confirm('Tetapkan {{ addslashes($karyawan->nama) }} sebagai Tidak Hadir hari ini?')">
+                                          onsubmit="return confirm('Tetapkan karyawan ini sebagai Tidak Hadir hari ini?')">
                                         @csrf
                                         <input type="text" name="catatan_verifikasi" maxlength="2000"
                                                placeholder="Catatan admin (opsional)"
