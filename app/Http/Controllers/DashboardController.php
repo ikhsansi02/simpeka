@@ -74,7 +74,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $totalPresensi = $pengguna->presensi()->count();
+        $totalPresensi = $pengguna->presensi()->whereNotNull('waktu_masuk')->count();
 
         $cutiTerbaru = $pengguna->cuti()
             ->orderByDesc('tanggal_diajukan')
