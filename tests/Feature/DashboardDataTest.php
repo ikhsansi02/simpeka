@@ -79,7 +79,9 @@ class DashboardDataTest extends TestCase
             ->assertSee('Catat kehadiranmu')
             ->assertSee('liveClock')
             ->assertSee('locationStatusCard')
+            ->assertSee('Periksa lokasi')
             ->assertSee('Presensi masuk berhasil')
+            ->assertSee('Presensi pulang berhasil')
             ->assertDontSee('Ajukan cuti / izin');
 
         $this->get(route('karyawan.riwayat'))
