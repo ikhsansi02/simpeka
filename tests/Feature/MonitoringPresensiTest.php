@@ -2,26 +2,145 @@
 
 namespace Tests\Feature;
 
+use App\Models\PengaturanJamKerja;
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class MonitoringPresensiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_open_attendance_monitoring_page(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.timezone' => 'Asia/Jakarta']);
+        $this->travelTo(Carbon::parse('2026-12-20 18:00:00', 'Asia/Jakarta'));
+
+        PengaturanJamKerja::create([
+            'nama_pengaturan' => 'Reguler',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '17:00:00',
+            'toleransi_menit' => 10,
+            'zona_waktu' => 'Asia/Jakarta',
+        ]);
+    }
+
+    public function test_admin_can_open_attendance_monitoring_page_and_see_employee_needing_verification(): void
     {
         $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'nama' => 'Karyawan Belum Presensi',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
 
         $this->actingAs($admin)
             ->get(route('admin.monitoring-presensi'))
             ->assertOk()
             ->assertSee('Monitoring Presensi')
-            ->assertSee('Daftar Presensi Hari Ini');
+            ->assertSee('Daftar Presensi Hari Ini')
+            ->assertSee('Perlu Verifikasi')
+            ->assertSee('Karyawan Belum Presensi');
     }
 
-    public function test_employee_cannot_open_admin_attendance_monitoring_page(): void
+    public function test_absence_verification_is_not_shown_before_working_hours_end(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'nama' => 'Masih Dalam Jam Kerja',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.monitoring-presensi'))
+            ->assertOk()
+            ->assertSee('Daftar ini akan muncul setelah jam kerja selesai')
+            ->assertDontSee('Masih Dalam Jam Kerja');
+    }
+
+    public function test_employee_with_approved_leave_is_not_marked_for_absence_verification(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'nama' => 'Karyawan Cuti',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $employee->cuti()->create([
+            'jenis_cuti' => 'Sakit',
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_selesai' => '2026-12-20',
+            'alasan' => 'Sakit',
+            'status' => 'Disetujui',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.monitoring-presensi'))
+            ->assertOk()
+            ->assertDontSee('Karyawan Cuti');
+    }
+
+    public function test_admin_can_finalize_missing_attendance_as_absent(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee), [
+                'catatan_verifikasi' => 'Tidak ada kabar sampai jam kerja selesai.',
+            ])
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'tanggal' => '2026-12-20',
+            'waktu_masuk' => null,
+            'latitude_masuk' => null,
+            'longitude_masuk' => null,
+            'status_kehadiran' => 'Tidak Hadir',
+            'diverifikasi_oleh' => $admin->id,
+            'catatan_verifikasi' => 'Tidak ada kabar sampai jam kerja selesai.',
+        ]);
+    }
+
+    public function test_admin_cannot_finalize_absence_while_leave_request_is_pending(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $employee->cuti()->create([
+            'jenis_cuti' => 'Izin',
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_selesai' => '2026-12-20',
+            'alasan' => 'Ada keperluan',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.monitoring-presensi'))
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHasErrors('presensi');
+
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_employee_cannot_open_admin_attendance_monitoring_page_or_finalize_absence(): void
     {
         $employee = Pengguna::factory()->create([
             'role' => 'karyawan',
@@ -31,5 +150,11 @@ class MonitoringPresensiTest extends TestCase
         $this->actingAs($employee)
             ->get(route('admin.monitoring-presensi'))
             ->assertForbidden();
+
+        $this->actingAs($employee)
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('presensi', 0);
     }
 }
