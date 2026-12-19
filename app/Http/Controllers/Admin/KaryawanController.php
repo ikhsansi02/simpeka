@@ -48,7 +48,13 @@ class KaryawanController extends Controller
         $validated['status_akun'] = 'Aktif';
         $validated['status_kepegawaian'] = 'Aktif';
 
-        Pengguna::create($validated);
+        $karyawan = Pengguna::create($validated);
+        $karyawan->riwayatStatusKepegawaian()->create([
+            'status_sebelumnya' => null,
+            'status_baru' => 'Aktif',
+            'keterangan' => 'Akun karyawan dibuat.',
+            'diubah_oleh' => auth()->id(),
+        ]);
 
         return redirect()
             ->route('admin.karyawan.index')
@@ -64,7 +70,37 @@ class KaryawanController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('admin.karyawan.show', compact('karyawan', 'riwayatSkors'));
+        $riwayatStatus = $karyawan->riwayatStatusKepegawaian()
+            ->with('admin')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $riwayatPresensi = $karyawan->presensi()
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->limit(30)
+            ->get();
+
+        $riwayatCuti = $karyawan->cuti()
+            ->with('peninjau')
+            ->orderByDesc('tanggal_diajukan')
+            ->orderByDesc('id')
+            ->limit(30)
+            ->get();
+
+        $totalPresensi = $karyawan->presensi()->count();
+        $totalCuti = $karyawan->cuti()->count();
+
+        return view('admin.karyawan.show', compact(
+            'karyawan',
+            'riwayatSkors',
+            'riwayatStatus',
+            'riwayatPresensi',
+            'riwayatCuti',
+            'totalPresensi',
+            'totalCuti'
+        ));
     }
 
     public function edit(Pengguna $karyawan)
@@ -122,6 +158,7 @@ class KaryawanController extends Controller
         ]);
 
         $status = $validated['status_kepegawaian'];
+        $statusSebelumnya = $karyawan->status_kepegawaian;
         $validated['status_akun'] = $status === 'Aktif' ? 'Aktif' : 'Nonaktif';
 
         if (in_array($status, ['Resign', 'Diberhentikan', 'Kontrak Berakhir'], true)) {
@@ -143,10 +180,25 @@ class KaryawanController extends Controller
             unset($validated['password']);
         }
 
-        $statusSebelumnya = $karyawan->status_kepegawaian;
-
         DB::transaction(function () use ($karyawan, $validated, $status, $statusSebelumnya) {
             $karyawan->update($validated);
+
+            if ($status !== $statusSebelumnya) {
+                if ($status === 'Aktif' && $statusSebelumnya !== 'Aktif') {
+                    $keteranganStatus = 'Diaktifkan kembali oleh admin.';
+                } elseif ($status === 'Skors') {
+                    $keteranganStatus = 'Alasan skors: '.$validated['alasan_skors'];
+                } else {
+                    $keteranganStatus = $validated['alasan_keluar'] ?? 'Status kepegawaian diperbarui oleh admin.';
+                }
+
+                $karyawan->riwayatStatusKepegawaian()->create([
+                    'status_sebelumnya' => $statusSebelumnya,
+                    'status_baru' => $status,
+                    'keterangan' => $keteranganStatus,
+                    'diubah_oleh' => auth()->id(),
+                ]);
+            }
 
             if ($status === 'Skors') {
                 $riwayatTerakhir = $karyawan->riwayatSkors()
