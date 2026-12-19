@@ -525,7 +525,7 @@
         </div>
     @else
         <header class="employee-header">
-            <div class="brand">SIMPEKA</div>
+            <div class="brand">SIMPEKA<small>Sistem Informasi Presensi Karyawan</small></div>
 
             <div class="user-info">
                 <span class="user-name">{{ auth()->user()->nama }}</span>
