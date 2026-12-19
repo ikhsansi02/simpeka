@@ -22,8 +22,6 @@ class PengaturanJamKerja extends Model
     protected function casts(): array
     {
         return [
-            'jam_masuk' => 'datetime:H:i',
-            'jam_pulang' => 'datetime:H:i',
             'toleransi_menit' => 'integer',
         ];
     }
