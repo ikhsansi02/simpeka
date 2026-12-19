@@ -36,6 +36,12 @@ class MonitoringPresensiController extends Controller
 
         $hariKerja = $pengaturan !== null && $pengaturan->bekerjaPada($waktuSekarang);
         $sudahLewatJamPulang = $hariKerja && $jamPulang !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulang);
+        $perluVerifikasiPulang = $presensi->filter(fn ($item) =>
+            $item->waktu_masuk
+            && !$item->waktu_pulang
+            && $item->status_kehadiran !== 'Lupa Presensi Pulang'
+        )->values();
+
         $perluVerifikasi = collect();
 
         if ($sudahLewatJamPulang) {
@@ -67,7 +73,8 @@ class MonitoringPresensiController extends Controller
             'jamPulang',
             'hariKerja',
             'sudahLewatJamPulang',
-            'perluVerifikasi'
+            'perluVerifikasi',
+            'perluVerifikasiPulang'
         ));
     }
 
@@ -163,4 +170,52 @@ class MonitoringPresensiController extends Controller
             ->route('admin.monitoring-presensi')
             ->with('success', 'Status karyawan berhasil ditetapkan sebagai Tidak Hadir.');
     }
+
+    public function verifikasiLupaPulang(Request $request, Presensi $presensi)
+    {
+        $validated = $request->validate([
+            'catatan_verifikasi' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $pengaturan = PengaturanJamKerja::query()->first();
+        if (!$pengaturan) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Pengaturan jam kerja belum tersedia.',
+            ]);
+        }
+
+        $zonaWaktu = $pengaturan->zona_waktu ?: config('app.timezone');
+        $waktuSekarang = Carbon::now($zonaWaktu);
+        $tanggal = $waktuSekarang->toDateString();
+        $jamPulang = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+
+        if (!$pengaturan->bekerjaPada($waktuSekarang) || $waktuSekarang->lt($jamPulang)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Verifikasi lupa presensi pulang hanya tersedia setelah jam kerja berakhir pada hari kerja.',
+            ]);
+        }
+
+        if (
+            !$presensi->waktu_masuk
+            || $presensi->waktu_pulang
+            || in_array($presensi->status_kehadiran, ['Tidak Hadir', 'Lupa Presensi Pulang'], true)
+            || $presensi->tanggal->toDateString() !== $tanggal
+        ) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Catatan presensi ini tidak memenuhi syarat verifikasi lupa presensi pulang.',
+            ]);
+        }
+
+        $presensi->update([
+            'status_kehadiran' => 'Lupa Presensi Pulang',
+            'diverifikasi_oleh' => auth()->id(),
+            'diverifikasi_pada' => $waktuSekarang,
+            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.monitoring-presensi')
+            ->with('success', 'Lupa presensi pulang berhasil diverifikasi.');
+    }
+
 }
