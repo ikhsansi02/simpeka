@@ -23,6 +23,9 @@ class Presensi extends Model
         'longitude_pulang',
         'status_kehadiran',
         'menit_terlambat',
+        'diverifikasi_oleh',
+        'diverifikasi_pada',
+        'catatan_verifikasi',
     ];
 
     protected function casts(): array
@@ -35,6 +38,7 @@ class Presensi extends Model
             'longitude_masuk' => 'decimal:7',
             'latitude_pulang' => 'decimal:7',
             'longitude_pulang' => 'decimal:7',
+            'diverifikasi_pada' => 'datetime',
         ];
     }
 
@@ -49,5 +53,10 @@ class Presensi extends Model
             PengaturanJamKerja::class,
             'pengaturan_jam_kerja_id'
         );
+    }
+
+    public function verifikator()
+    {
+        return $this->belongsTo(Pengguna::class, 'diverifikasi_oleh');
     }
 }
