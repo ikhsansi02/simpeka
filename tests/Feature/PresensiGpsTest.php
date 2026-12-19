@@ -1,0 +1,156 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\PengaturanJamKerja;
+use App\Models\PengaturanLokasi;
+use App\Models\Pengguna;
+use App\Models\Presensi;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\TestCase;
+
+class PresensiGpsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.timezone' => 'Asia/Jakarta']);
+
+        PengaturanLokasi::create([
+            'id' => 1,
+            'nama_lokasi' => 'Kantor Uji',
+            'latitude' => 0,
+            'longitude' => 0,
+            'radius_meter' => 100,
+        ]);
+
+        PengaturanJamKerja::create([
+            'id' => 1,
+            'nama_pengaturan' => 'Reguler',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '17:00:00',
+            'toleransi_menit' => 10,
+            'zona_waktu' => 'Asia/Jakarta',
+        ]);
+    }
+
+    public function test_employee_can_clock_in_inside_office_radius(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0.0001,
+                'longitude' => 0,
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', 'Hadir');
+
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'status_kehadiran' => 'Hadir',
+        ]);
+    }
+
+    public function test_employee_is_rejected_outside_office_radius(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0.01,
+                'longitude' => 0,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('lokasi');
+
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_invalid_gps_coordinates_are_rejected(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 120,
+                'longitude' => 0,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('latitude');
+    }
+
+    public function test_duplicate_clock_in_is_rejected(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.masuk'), [
+            'latitude' => 0,
+            'longitude' => 0,
+        ])->assertOk();
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.masuk'), [
+            'latitude' => 0,
+            'longitude' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('presensi');
+
+        $this->assertDatabaseCount('presensi', 1);
+    }
+
+    public function test_lateness_is_calculated_after_schedule_tolerance(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:15:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.masuk'), [
+            'latitude' => 0,
+            'longitude' => 0,
+        ])->assertOk()->assertJsonPath('status', 'Terlambat')
+          ->assertJsonPath('menit_terlambat', 5);
+
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'menit_terlambat' => 5,
+            'status_kehadiran' => 'Terlambat',
+        ]);
+    }
+
+    public function test_clock_out_requires_an_existing_clock_in_and_stores_gps(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 17:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.pulang'), [
+            'latitude' => 0,
+            'longitude' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('presensi');
+
+        $attendance = Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-19',
+            'waktu_masuk' => Carbon::parse('2026-12-19 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.pulang'), [
+            'latitude' => 0.0001,
+            'longitude' => 0,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('presensi', [
+            'id' => $attendance->id,
+            'latitude_pulang' => 0.0001,
+        ]);
+    }
+}
