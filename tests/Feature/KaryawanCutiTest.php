@@ -4,11 +4,21 @@ namespace Tests\Feature;
 
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class KaryawanCutiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Keep date-based leave tests deterministic even when run in the future.
+        $this->travelTo(Carbon::parse('2026-12-19 10:00:00', 'Asia/Jakarta'));
+        config(['app.timezone' => 'Asia/Jakarta']);
+    }
 
     public function test_employee_can_submit_leave_request(): void
     {
@@ -65,5 +75,40 @@ class KaryawanCutiTest extends TestCase
               ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 1);
+    }
+
+    public function test_admin_review_note_is_saved_and_visible_to_employee(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $cuti = $employee->cuti()->create([
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.cuti.updateStatus', $cuti), [
+                'status' => 'Disetujui',
+                'catatan_admin' => 'Disetujui, pastikan serah terima pekerjaan.',
+            ])
+            ->assertRedirect(route('admin.cuti.index'));
+
+        $this->assertDatabaseHas('cuti', [
+            'id' => $cuti->id,
+            'status' => 'Disetujui',
+            'catatan_admin' => 'Disetujui, pastikan serah terima pekerjaan.',
+            'id_peninjau' => $admin->id,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.dashboard'))
+            ->assertOk()
+            ->assertSee('Disetujui')
+            ->assertSee('Catatan admin:')
+            ->assertSee('Disetujui, pastikan serah terima pekerjaan.');
     }
 }
