@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Cuti;
-use App\\Models\\Pengguna;
-use App\\Models\\Presensi;
-use Illuminate\\Http\\Request;
-use Symfony\\Component\\HttpFoundation\\StreamedResponse;
+use App\Http\Controllers\Controller;
+use App\Models\Cuti;
+use App\Models\Pengguna;
+use App\Models\Presensi;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
@@ -34,7 +34,7 @@ class LaporanController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $output = fopen('php://output', 'w');
-            fwrite($output, "\\xEF\\xBB\\xBF");
+            fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, [
                 'Tanggal', 'Nama Karyawan', 'Email', 'Jam Masuk', 'Jam Pulang',
                 'Status Kehadiran', 'Menit Terlambat',
@@ -81,7 +81,7 @@ class LaporanController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $output = fopen('php://output', 'w');
-            fwrite($output, "\\xEF\\xBB\\xBF");
+            fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, [
                 'Tanggal Pengajuan', 'Nama Karyawan', 'Email', 'Tanggal Mulai',
                 'Tanggal Selesai', 'Alasan', 'Status', 'Catatan Admin',
@@ -143,6 +143,6 @@ class LaporanController extends Controller
 
     private function safeSpreadsheetValue(string $value): string
     {
-        return preg_match('/^[=+\\-@\\t\\r]/u', $value) ? "'" . $value : $value;
+        return preg_match('/^[=+\-@\t\r]/u', $value) ? "'" . $value : $value;
     }
 }
