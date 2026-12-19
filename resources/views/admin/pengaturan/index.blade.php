@@ -74,13 +74,13 @@
                 <div>
                     <label for="jam_masuk">Jam masuk</label>
                     <input id="jam_masuk" name="jam_masuk" type="time" required
-                           value="{{ old('jam_masuk', $jamKerja?->jam_masuk?->format('H:i') ?? '08:00') }}"
+                           value="{{ old('jam_masuk', substr($jamKerja?->jam_masuk ?? '08:00', 0, 5)) }}"
                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 16px;">
                 </div>
                 <div>
                     <label for="jam_pulang">Jam pulang</label>
                     <input id="jam_pulang" name="jam_pulang" type="time" required
-                           value="{{ old('jam_pulang', $jamKerja?->jam_pulang?->format('H:i') ?? '17:00') }}"
+                           value="{{ old('jam_pulang', substr($jamKerja?->jam_pulang ?? '17:00', 0, 5)) }}"
                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 16px;">
                 </div>
             </div>
