@@ -48,7 +48,7 @@
                         <td style="padding:12px;">
                             <span style="padding:5px 10px;border-radius:20px;background:{{ $item->status_akun === 'Aktif' ? '#dcfce7' : '#fee2e2' }};color:{{ $item->status_akun === 'Aktif' ? '#166534' : '#991b1b' }};">{{ $item->status_akun }}</span>
                         </td>
-                        <td style="padding:12px;"><a href="{{ route('admin.karyawan.edit', $item->id) }}" style="color:#2563eb;text-decoration:none;">Edit</a></td>
+                        <td style="padding:12px;white-space:nowrap;"><a href="{{ route('admin.karyawan.show', $item->id) }}" style="color:#0f766e;text-decoration:none;margin-right:10px;">Detail</a><a href="{{ route('admin.karyawan.edit', $item->id) }}" style="color:#2563eb;text-decoration:none;">Edit</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" style="padding:24px;text-align:center;color:#64748b;">{{ $search !== '' ? 'Karyawan tidak ditemukan.' : 'Belum ada data karyawan.' }}</td></tr>
