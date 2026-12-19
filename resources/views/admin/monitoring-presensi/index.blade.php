@@ -9,10 +9,100 @@
     <p>Pemantauan presensi karyawan hari ini, {{ now()->translatedFormat('d F Y') }}.</p>
 </div>
 
+@if (session('success'))
+    <div style="padding:12px;margin-bottom:16px;background:#dcfce7;color:#166534;border-radius:8px;">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div style="padding:12px;margin-bottom:16px;background:#fee2e2;color:#991b1b;border-radius:8px;">
+        <ul style="margin:0;padding-left:20px;">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <div class="stats-grid">
     <div class="stat-card"><p>Total Presensi</p><h2>{{ $totalPresensi }}</h2></div>
     <div class="stat-card"><p>Terlambat</p><h2>{{ $totalTerlambat }}</h2></div>
     <div class="stat-card"><p>Belum Pulang</p><h2>{{ $belumPulang }}</h2></div>
+</div>
+
+<div class="panel" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+            <h2 style="margin-bottom:5px;">Perlu Verifikasi</h2>
+            <p class="muted" style="margin:0;font-size:13px;">
+                Karyawan yang belum memiliki presensi setelah jam kerja berakhir.
+            </p>
+        </div>
+        @if ($jamPulang)
+            <span style="padding:6px 10px;border-radius:20px;background:#f1f5f9;color:#475569;font-size:12px;">
+                Jam pulang {{ $jamPulang->format('H:i') }}
+            </span>
+        @endif
+    </div>
+
+    @if (!$pengaturan)
+        <p class="muted">Pengaturan jam kerja belum tersedia.</p>
+    @elseif (!$sudahLewatJamPulang)
+        <p class="muted" style="margin:0;">
+            Daftar ini akan muncul setelah jam kerja selesai pada pukul {{ $jamPulang->format('H:i') }}.
+        </p>
+    @elseif ($perluVerifikasi->isEmpty())
+        <p class="muted" style="margin:0;">Tidak ada karyawan yang perlu diverifikasi hari ini.</p>
+    @else
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;min-width:650px;">
+                <thead>
+                    <tr style="background:#fff7ed;text-align:left;">
+                        <th style="padding:12px;">No.</th>
+                        <th style="padding:12px;">Nama Karyawan</th>
+                        <th style="padding:12px;">Status</th>
+                        <th style="padding:12px;">Tindakan Admin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($perluVerifikasi as $karyawan)
+                        <tr style="border-top:1px solid #e2e8f0;">
+                            <td style="padding:12px;">{{ $loop->iteration }}</td>
+                            <td style="padding:12px;">{{ $karyawan->nama }}</td>
+                            <td style="padding:12px;">
+                                <span style="display:inline-block;padding:5px 10px;border-radius:20px;background:#fef3c7;color:#92400e;white-space:nowrap;">
+                                    Perlu Verifikasi
+                                </span>
+                                @if ($karyawan->cuti->isNotEmpty())
+                                    <p style="margin:6px 0 0;color:#92400e;font-size:12px;">
+                                        Ada pengajuan cuti/izin yang masih menunggu keputusan.
+                                    </p>
+                                @endif
+                            </td>
+                            <td style="padding:12px;">
+                                @if ($karyawan->cuti->isNotEmpty())
+                                    <span class="muted" style="font-size:12px;">Tinjau pengajuan cuti terlebih dahulu.</span>
+                                @else
+                                    <form action="{{ route('admin.monitoring-presensi.tidak-hadir', $karyawan) }}" method="POST"
+                                          onsubmit="return confirm('Tetapkan {{ addslashes($karyawan->nama) }} sebagai Tidak Hadir hari ini?')">
+                                        @csrf
+                                        <input type="text" name="catatan_verifikasi" maxlength="2000"
+                                               placeholder="Catatan admin (opsional)"
+                                               style="display:block;width:220px;max-width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:8px;">
+                                        <button type="submit"
+                                                style="background:#dc2626;color:white;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;">
+                                            Tetapkan Tidak Hadir
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
 
 <div class="panel">
@@ -25,7 +115,7 @@
     </div>
 
     @if($presensi->isEmpty())
-        <p class="muted">Belum ada karyawan yang melakukan presensi hari ini.</p>
+        <p class="muted">Belum ada catatan presensi hari ini.</p>
     @else
         <div style="overflow-x:auto;">
             <table style="width:100%;border-collapse:collapse;min-width:680px;">
@@ -45,8 +135,15 @@
                             <td style="padding:12px;">{{ $loop->iteration }}</td>
                             <td style="padding:12px;">{{ $item->pengguna?->nama ?? 'Akun tidak tersedia' }}</td>
                             <td style="padding:12px;">{{ $item->waktu_masuk?->format('H:i') ?? '-' }}</td>
-                            <td style="padding:12px;">{{ $item->waktu_pulang?->format('H:i') ?? 'Belum pulang' }}</td>
-                            <td style="padding:12px;">{{ $item->status_kehadiran }}</td>
+                            <td style="padding:12px;">{{ $item->waktu_pulang?->format('H:i') ?? '-' }}</td>
+                            <td style="padding:12px;">
+                                {{ $item->status_kehadiran }}
+                                @if ($item->status_kehadiran === 'Tidak Hadir' && $item->verifikator)
+                                    <div class="muted" style="font-size:11px;">
+                                        Diverifikasi {{ $item->verifikator->nama }}
+                                    </div>
+                                @endif
+                            </td>
                             <td style="padding:12px;">{{ $item->menit_terlambat > 0 ? $item->menit_terlambat.' menit' : '-' }}</td>
                         </tr>
                     @endforeach
