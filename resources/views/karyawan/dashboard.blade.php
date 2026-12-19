@@ -4,8 +4,9 @@
 
 @section('content')
 @php
-    $sudahMasuk = (bool) $presensiHariIni;
-    $sudahPulang = $presensiHariIni?->waktu_pulang !== null;
+    $presensiTidakHadir = $presensiHariIni?->status_kehadiran === 'Tidak Hadir';
+    $sudahMasuk = (bool) $presensiHariIni && !$presensiTidakHadir;
+    $sudahPulang = $sudahMasuk && $presensiHariIni?->waktu_pulang !== null;
 @endphp
 
 <nav class="employee-mobile-nav" aria-label="Navigasi karyawan">
@@ -30,8 +31,8 @@
     </section>
     <section class="dashboard-attendance-card">
         <div class="dashboard-card-heading">
-            <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi') }}</h2></div>
-            <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">{{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir') }}</span>
+            <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $presensiTidakHadir ? 'Status Tidak Hadir' : ($sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi')) }}</h2></div>
+            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">{{ $presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir')) }}</span>
         </div>
         <div class="dashboard-time-grid">
             <div><span>Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong></div>
@@ -47,7 +48,7 @@
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
             <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">
-                {{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi') }}
+                {{ $presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi')) }}
             </span>
         </div>
 
@@ -61,7 +62,9 @@
         </div>
 
         <div class="attendance-action">
-            @if (!$sudahMasuk)
+            @if ($presensiTidakHadir)
+                <div class="attendance-message error">Status kehadiran hari ini sudah ditetapkan Tidak Hadir oleh admin. Jika ada kekeliruan, hubungi admin.</div>
+            @elseif (!$sudahMasuk)
                 <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
             @elseif (!$sudahPulang)
                 <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
@@ -90,7 +93,7 @@
             <div class="history-row">
                 <div class="history-date-icon">▣</div>
                 <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span></div>
-                <span class="history-status {{ $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran }}</span>
+                <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran }}</span>
             </div>
         @empty
             <div class="empty-state">Belum ada riwayat presensi.</div>
