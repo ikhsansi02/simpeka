@@ -81,6 +81,28 @@ class KaryawanCutiTest extends TestCase
         $this->assertDatabaseCount('cuti', 1);
     }
 
+    public function test_employee_sees_remaining_days_for_approved_leave_in_progress(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-17',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Disetujui',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.cuti.index'))
+            ->assertOk()
+            ->assertSee('CUTI SEDANG BERLANGSUNG')
+            ->assertSee('Sisa masa cuti 4 hari lagi')
+            ->assertSee('17 Des 2026')
+            ->assertSee('23 Des 2026');
+    }
+
     public function test_admin_review_note_is_saved_and_visible_to_employee(): void
     {
         $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
