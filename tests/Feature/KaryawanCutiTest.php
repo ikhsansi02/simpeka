@@ -105,7 +105,7 @@ class KaryawanCutiTest extends TestCase
         ]);
 
         $this->actingAs($employee)
-            ->get(route('karyawan.dashboard'))
+            ->get(route('karyawan.cuti.index'))
             ->assertOk()
             ->assertSee('Disetujui')
             ->assertSee('Catatan admin:')
