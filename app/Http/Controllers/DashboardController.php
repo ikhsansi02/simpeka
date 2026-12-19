@@ -77,6 +77,13 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        $cutiSedangBerlangsung = $pengguna->cuti()
+            ->where('status', 'Disetujui')
+            ->whereDate('tanggal_mulai', '<=', $hariIni)
+            ->whereDate('tanggal_selesai', '>=', $hariIni)
+            ->orderBy('tanggal_selesai')
+            ->get();
+
         $jumlahCutiMenunggu = $pengguna->cuti()
             ->where('status', 'Menunggu')
             ->count();
@@ -90,6 +97,7 @@ class DashboardController extends Controller
             'riwayatPresensi',
             'totalPresensi',
             'cutiTerbaru',
+            'cutiSedangBerlangsung',
             'jumlahCutiMenunggu',
             'lokasiKantor',
             'jamKerja'
