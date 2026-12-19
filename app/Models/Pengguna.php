@@ -21,6 +21,9 @@ class Pengguna extends Authenticatable
         'status_kepegawaian',
         'tanggal_keluar',
         'alasan_keluar',
+        'tanggal_mulai_skors',
+        'tanggal_akhir_skors',
+        'alasan_skors',
     ];
 
     protected $hidden = [
@@ -33,6 +36,8 @@ class Pengguna extends Authenticatable
         return [
             'password' => 'hashed',
             'tanggal_keluar' => 'date',
+            'tanggal_mulai_skors' => 'date',
+            'tanggal_akhir_skors' => 'date',
         ];
     }
 
