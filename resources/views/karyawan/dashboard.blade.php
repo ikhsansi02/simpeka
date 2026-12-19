@@ -62,6 +62,32 @@
         @endforelse
     </section>
 
+    @if (session('success'))
+        <div class="employee-feedback success-feedback" role="status">{{ session('success') }}</div>
+    @endif
+
+    <section class="employee-panel" id="ajukan-cuti">
+        <div class="section-heading"><div><p class="eyebrow">FORMULIR</p><h2>Ajukan cuti / izin</h2></div></div>
+        <form method="POST" action="{{ route('karyawan.cuti.store') }}" class="leave-form">
+            @csrf
+            <div class="leave-date-fields">
+                <label>Tanggal mulai
+                    <input type="date" name="tanggal_mulai" min="{{ now()->toDateString() }}" value="{{ old('tanggal_mulai') }}" required>
+                    @error('tanggal_mulai')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+                <label>Tanggal selesai
+                    <input type="date" name="tanggal_selesai" min="{{ now()->toDateString() }}" value="{{ old('tanggal_selesai') }}" required>
+                    @error('tanggal_selesai')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+            </div>
+            <label>Alasan pengajuan
+                <textarea name="alasan" rows="3" maxlength="2000" placeholder="Jelaskan alasan cuti atau izin..." required>{{ old('alasan') }}</textarea>
+                @error('alasan')<small class="field-error">{{ $message }}</small>@enderror
+            </label>
+            <button type="submit" class="leave-submit">Kirim pengajuan</button>
+        </form>
+    </section>
+
     <section class="employee-panel" id="cuti">
         <div class="section-heading"><div><p class="eyebrow">PENGAJUAN</p><h2>Riwayat cuti</h2></div></div>
         @forelse ($cutiTerbaru as $cuti)
@@ -108,14 +134,14 @@
 .employee-panel{padding:21px 23px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
 .history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
 .history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
-.employee-mobile-nav{display:none}
+.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fbfcff;color:#172554;font:inherit;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-mobile-nav{display:none}
 @media(max-width:700px){
 .employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
 .employee-greeting{display:block;margin:0 0 13px;padding:19px 17px;border-radius:15px}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
 .employee-attendance,.employee-panel{margin-bottom:13px;padding:17px 15px;border-radius:14px}.attendance-heading h2,.section-heading h2{font-size:16px}.status-pill{padding:5px 8px;font-size:10px}
 .time-cards{gap:9px;margin:16px 0}.time-card{padding:13px 11px}.time-card strong{font-size:22px}.time-label{font-size:11px}
 .employee-summary{gap:9px;margin-bottom:13px}.summary-card{gap:9px;padding:13px 10px;border-radius:12px}.summary-symbol{flex-basis:32px;height:32px;font-size:16px}.summary-card p{font-size:10px}.summary-card strong{font-size:20px}.summary-card small{font-size:9px}
-.employee-panel{padding:17px 14px}.history-row{gap:9px;padding:12px 0}.history-status{padding:5px 7px;font-size:9px}
+.employee-panel{padding:17px 14px}.leave-date-fields{grid-template-columns:1fr}.leave-submit{width:100%}.history-row{gap:9px;padding:12px 0}.history-status{padding:5px 7px;font-size:9px}
 .employee-mobile-nav{position:fixed;z-index:30;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e5eaf2;background:rgba(255,255,255,.97);box-shadow:0 -5px 18px rgba(23,37,84,.06)}
 .employee-mobile-nav a{display:flex;align-items:center;flex-direction:column;gap:3px;color:#8290a5;font-size:10px;font-weight:600}.employee-mobile-nav a span{font-size:19px;line-height:1.2;color:#315b9d}
 }
