@@ -19,7 +19,9 @@
     @php
         $halamanKaryawan = request()->routeIs('karyawan.presensi') ? 'presensi' : (request()->routeIs('karyawan.riwayat') ? 'riwayat' : (request()->routeIs('karyawan.cuti.index') ? 'cuti' : 'beranda'));
     @endphp
-    <div class="employee-page-heading"><h1>{{ ['beranda' => 'Beranda', 'presensi' => 'Presensi', 'riwayat' => 'Riwayat Presensi', 'cuti' => 'Pengajuan Cuti'][$halamanKaryawan] }}</h1></div>
+    @if ($halamanKaryawan !== 'beranda')
+    <div class="employee-page-heading"><h1>{{ ['presensi' => 'Presensi', 'riwayat' => 'Riwayat Presensi', 'cuti' => 'Pengajuan Cuti'][$halamanKaryawan] }}</h1></div>
+    @endif
     @if ($halamanKaryawan === 'beranda')
     <section class="employee-greeting">
         <p class="eyebrow">SELAMAT DATANG</p>
@@ -182,7 +184,7 @@
 .employee-mobile-nav a.active span{color:#2563eb}
 @media(max-width:700px){
 .employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
-.employee-greeting{display:block;margin:0 0 13px;padding:19px 17px;border-radius:15px}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
+.employee-greeting{display:block;margin:0 0 8px;padding:4px 2px 12px;border-radius:0}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
 .employee-attendance,.employee-panel{margin-bottom:13px;padding:17px 15px;border-radius:14px}.attendance-heading h2,.section-heading h2{font-size:16px}.status-pill{padding:5px 8px;font-size:10px}
 .time-cards{gap:9px;margin:16px 0}.time-card{padding:13px 11px}.time-card strong{font-size:22px}.time-label{font-size:11px}
 .employee-summary{gap:9px;margin-bottom:13px}.summary-card{gap:9px;padding:13px 10px;border-radius:12px}.summary-symbol{flex-basis:32px;height:32px;font-size:16px}.summary-card p{font-size:10px}.summary-card strong{font-size:20px}.summary-card small{font-size:9px}
