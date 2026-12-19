@@ -8,7 +8,7 @@
     $sudahPulang = $presensiHariIni?->waktu_pulang !== null;
 @endphp
 
-<div class="employee-page">
+<div class="employee-page" id="top">
     <section class="employee-greeting">
         <div>
             <p class="eyebrow">BERANDA KARYAWAN</p>
