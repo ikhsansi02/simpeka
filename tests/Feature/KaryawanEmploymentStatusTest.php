@@ -24,14 +24,9 @@ class KaryawanEmploymentStatusTest extends TestCase
                 'email' => $employee->email,
                 'status_akun' => 'Aktif',
                 'status_kepegawaian' => 'Resign',
-                'tanggal_keluar' => '2026-12-20',
-                'alasan_keluar' => 'Mengundurkan diri',
+                    'alasan_keluar' => 'Mengundurkan diri',
             ])
             ->assertRedirect(route('admin.karyawan.index'));
-
-        fwrite(STDERR, "\nACTUAL EMPLOYEE ROW: " . print_r(\Illuminate\Support\Facades\DB::table('pengguna')
-            ->where('id', $employee->id)
-            ->first(), true) . "\n");
 
         $this->assertDatabaseHas('pengguna', [
             'id' => $employee->id,
@@ -40,6 +35,11 @@ class KaryawanEmploymentStatusTest extends TestCase
             'tanggal_keluar' => '2026-12-20',
             'alasan_keluar' => 'Mengundurkan diri',
         ]);
+
+        $this->assertSame(
+            '2026-12-20',
+            $employee->fresh()->tanggal_keluar->toDateString()
+        );
     }
 
     public function test_admin_must_provide_exit_date_and_reason_when_employee_leaves(): void
