@@ -90,6 +90,14 @@ class KaryawanEmploymentStatusTest extends TestCase
             'tanggal_keluar' => null,
             'alasan_keluar' => null,
         ]);
+
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Resign',
+            'status_baru' => 'Aktif',
+            'keterangan' => 'Diaktifkan kembali oleh admin.',
+            'diubah_oleh' => $admin->id,
+        ]);
     }
 
     public function test_admin_can_suspend_employee_and_deactivate_account(): void
@@ -196,6 +204,20 @@ class KaryawanEmploymentStatusTest extends TestCase
             'status_kepegawaian' => 'Skors',
             'status_akun' => 'Nonaktif',
         ]);
+    }
+
+    public function test_admin_can_view_employee_detail_with_all_history_sections(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.show', $employee))
+            ->assertOk()
+            ->assertSeeText('Riwayat Status Kepegawaian')
+            ->assertSeeText('Riwayat Presensi')
+            ->assertSeeText('Riwayat Cuti')
+            ->assertSeeText('Riwayat Skors');
     }
 
     public function test_admin_can_search_employees_by_name_or_email(): void
