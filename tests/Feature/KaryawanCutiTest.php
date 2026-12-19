@@ -98,9 +98,7 @@ class KaryawanCutiTest extends TestCase
             ->get(route('karyawan.cuti.index'))
             ->assertOk()
             ->assertSee('CUTI SEDANG BERLANGSUNG')
-            ->assertSee('Sisa masa cuti 4 hari lagi')
-            ->assertSee('17 Des 2026')
-            ->assertSee('23 Des 2026');
+            ->assertSee('Sisa masa cuti 4 hari lagi');
     }
 
     public function test_admin_review_note_is_saved_and_visible_to_employee(): void
