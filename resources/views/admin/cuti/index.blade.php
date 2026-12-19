@@ -38,6 +38,7 @@
                         <th style="padding: 12px;">Tanggal Pengajuan</th>
                         <th style="padding: 12px;">Mulai Cuti</th>
                         <th style="padding: 12px;">Selesai Cuti</th>
+                        <th style="padding: 12px;">Jenis Cuti</th>
                         <th style="padding: 12px;">Alasan</th>
                         <th style="padding: 12px;">Status</th>
                         <th style="padding: 12px;">Aksi</th>
@@ -65,6 +66,10 @@
 
                             <td style="padding: 12px; white-space: nowrap;">
                                 {{ $item->tanggal_selesai?->format('d-m-Y') ?? '-' }}
+                            </td>
+
+                            <td style="padding: 12px; white-space: nowrap;">
+                                {{ $item->jenis_cuti ?? "Cuti tahunan" }}
                             </td>
 
                             <td style="padding: 12px; max-width: 200px;">
@@ -123,7 +128,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" style="padding: 24px; text-align: center; color: #64748b;">
+                            <td colspan="9" style="padding: 24px; text-align: center; color: #64748b;">
                                 Belum ada pengajuan cuti dari karyawan.
                             </td>
                         </tr>
