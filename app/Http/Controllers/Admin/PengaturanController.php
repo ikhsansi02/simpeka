@@ -29,6 +29,8 @@ class PengaturanController extends Controller
             'jam_pulang' => ['required', 'date_format:H:i', 'after:jam_masuk'],
             'toleransi_menit' => ['required', 'integer', 'between:0,180'],
             'zona_waktu' => ['required', 'timezone'],
+            'hari_kerja' => ['required', 'array', 'min:1'],
+            'hari_kerja.*' => ['required', 'integer', 'between:1,7', 'distinct'],
         ]);
 
         PengaturanLokasi::query()->updateOrCreate(
@@ -49,6 +51,7 @@ class PengaturanController extends Controller
                 'jam_pulang' => $validated['jam_pulang'],
                 'toleransi_menit' => $validated['toleransi_menit'],
                 'zona_waktu' => $validated['zona_waktu'],
+                'hari_kerja' => array_map('intval', $validated['hari_kerja']),
             ]
         );
 
