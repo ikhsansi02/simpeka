@@ -101,7 +101,9 @@
         @forelse ($riwayatPresensi as $presensi)
             <div class="history-row">
                 <div class="history-date-icon">▣</div>
-                <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span></div>
+                <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span>
+                    @if ($presensi->status_kehadiran === 'Lupa Presensi Pulang')<span class="admin-note">Diverifikasi oleh {{ $presensi->verifikator?->nama ?? 'admin' }}{{ $presensi->diverifikasi_pada ? ' · '.$presensi->diverifikasi_pada->format('H:i') : '' }}</span>@endif
+                </div>
                 <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ !in_array($presensi->status_kehadiran, ['Tidak Hadir', 'Lupa Presensi Pulang'], true) && !$presensi->waktu_pulang && $presensi->tanggal->isToday() && ($sudahLewatJamPulangHariIni ?? false) ? 'Belum Presensi Pulang' : $presensi->status_kehadiran }}</span>
             </div>
         @empty
