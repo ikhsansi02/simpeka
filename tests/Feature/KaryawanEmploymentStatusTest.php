@@ -29,9 +29,9 @@ class KaryawanEmploymentStatusTest extends TestCase
             ])
             ->assertRedirect(route('admin.karyawan.index'));
 
-        dump(\Illuminate\Support\Facades\DB::table('pengguna')
+        fwrite(STDERR, "\nACTUAL EMPLOYEE ROW: " . print_r(\Illuminate\Support\Facades\DB::table('pengguna')
             ->where('id', $employee->id)
-            ->first());
+            ->first(), true) . "\n");
 
         $this->assertDatabaseHas('pengguna', [
             'id' => $employee->id,
