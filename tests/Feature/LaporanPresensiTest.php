@@ -1,0 +1,97 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pengguna;
+use App\Models\Presensi;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LaporanPresensiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createAttendance(Pengguna $employee, string $date, int $late = 0): void
+    {
+        $scheduleId = \Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
+            'nama_pengaturan' => 'Reguler',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '17:00:00',
+            'toleransi_menit' => 10,
+            'zona_waktu' => 'Asia/Jakarta',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => $scheduleId,
+            'tanggal' => $date,
+            'waktu_masuk' => $date . ' 08:00:00',
+            'waktu_pulang' => $date . ' 17:00:00',
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'latitude_pulang' => 0,
+            'longitude_pulang' => 0,
+            'status_kehadiran' => $late > 0 ? 'Terlambat' : 'Hadir',
+            'menit_terlambat' => $late,
+        ]);
+    }
+
+    public function test_admin_can_view_filtered_attendance_report(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $other = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createAttendance($employee, '2026-12-18', 5);
+        $this->createAttendance($other, '2026-12-19');
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan.index', [
+                'tanggal_mulai' => '2026-12-18',
+                'tanggal_selesai' => '2026-12-18',
+                'pengguna_id' => $employee->id,
+            ]))
+            ->assertOk()
+            ->assertSee($employee->nama)
+            ->assertDontSee($other->nama)
+            ->assertSee('Terlambat')
+            ->assertSee('Total catatan');
+    }
+
+    public function test_admin_can_export_filtered_attendance_as_excel_compatible_csv(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $other = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createAttendance($employee, '2026-12-18', 5);
+        $this->createAttendance($other, '2026-12-19');
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.export', [
+            'tanggal_mulai' => '2026-12-18',
+            'tanggal_selesai' => '2026-12-18',
+            'pengguna_id' => $employee->id,
+        ]));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('Nama Karyawan', $content);
+        $this->assertStringContainsString($employee->nama, $content);
+        $this->assertStringNotContainsString($other->nama, $content);
+    }
+
+    public function test_employee_cannot_access_admin_attendance_report(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($employee)
+            ->get(route('admin.laporan.index'))
+            ->assertForbidden();
+
+        $this->actingAs($employee)
+            ->get(route('admin.laporan.export'))
+            ->assertForbidden();
+    }
+}
