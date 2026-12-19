@@ -6,6 +6,8 @@ use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -25,13 +27,26 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $pengguna = Pengguna::where('email', $credentials['email'])
-            ->first();
+        $key = Str::lower($credentials['email']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            return back()
+                ->withErrors([
+                    'email' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+                ])
+                ->onlyInput('email');
+        }
+
+        $pengguna = Pengguna::where('email', $credentials['email'])->first();
 
         if (
             !$pengguna ||
             !Hash::check($credentials['password'], $pengguna->password)
         ) {
+            RateLimiter::hit($key, 60);
+
             return back()
                 ->withErrors([
                     'email' => 'Email atau password tidak sesuai.',
@@ -47,14 +62,21 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        if (!in_array($pengguna->role, ['admin', 'karyawan'], true)) {
+            return back()
+                ->withErrors([
+                    'email' => 'Role akun tidak valid. Hubungi administrator.',
+                ])
+                ->onlyInput('email');
+        }
+
+        RateLimiter::clear($key);
         Auth::login($pengguna);
         $request->session()->regenerate();
 
-        if ($pengguna->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('karyawan.dashboard');
+        return $pengguna->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('karyawan.dashboard');
     }
 
     public function logout(Request $request)
