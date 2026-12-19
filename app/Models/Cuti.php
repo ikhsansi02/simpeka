@@ -13,6 +13,7 @@ class Cuti extends Model
 
     protected $fillable = [
         'pengguna_id',
+        'jenis_cuti',
         'id_peninjau',
         'tanggal_mulai',
         'tanggal_selesai',
