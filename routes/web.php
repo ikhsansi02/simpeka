@@ -26,6 +26,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
     Route::get('/monitoring-presensi', [MonitoringPresensiController::class, 'index'])->name('monitoring-presensi');
     Route::post('/monitoring-presensi/{pengguna}/tidak-hadir', [MonitoringPresensiController::class, 'tandaiTidakHadir'])->name('monitoring-presensi.tidak-hadir');
+    Route::post('/monitoring-presensi/{presensi}/verifikasi-lupa-pulang', [MonitoringPresensiController::class, 'verifikasiLupaPulang'])->name('monitoring-presensi.verifikasi-lupa-pulang');
 
     Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
     Route::get('/karyawan/create', [KaryawanController::class, 'create'])->name('karyawan.create');
