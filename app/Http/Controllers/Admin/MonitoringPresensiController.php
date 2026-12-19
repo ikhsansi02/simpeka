@@ -20,7 +20,7 @@ class MonitoringPresensiController extends Controller
         $waktuSekarang = Carbon::now($zonaWaktu);
         $tanggal = $waktuSekarang->toDateString();
 
-        $presensi = Presensi::with('pengguna')
+        $presensi = Presensi::with(['pengguna', 'verifikator'])
             ->whereDate('tanggal', $tanggal)
             ->orderByRaw('CASE WHEN waktu_masuk IS NULL THEN 1 ELSE 0 END')
             ->orderBy('waktu_masuk')
