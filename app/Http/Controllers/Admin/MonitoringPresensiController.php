@@ -34,7 +34,8 @@ class MonitoringPresensiController extends Controller
             ? Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu)
             : null;
 
-        $sudahLewatJamPulang = $jamPulang !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulang);
+        $hariKerja = $pengaturan !== null && $pengaturan->bekerjaPada($waktuSekarang);
+        $sudahLewatJamPulang = $hariKerja && $jamPulang !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulang);
         $perluVerifikasi = collect();
 
         if ($sudahLewatJamPulang) {
@@ -64,6 +65,7 @@ class MonitoringPresensiController extends Controller
             'belumPulang',
             'pengaturan',
             'jamPulang',
+            'hariKerja',
             'sudahLewatJamPulang',
             'perluVerifikasi'
         ));
@@ -93,6 +95,12 @@ class MonitoringPresensiController extends Controller
         $waktuSekarang = Carbon::now($zonaWaktu);
         $tanggal = $waktuSekarang->toDateString();
         $jamPulang = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+
+        if (!$pengaturan->bekerjaPada($waktuSekarang)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Tanggal ini bukan hari kerja sesuai pengaturan kantor.',
+            ]);
+        }
 
         if ($waktuSekarang->lt($jamPulang)) {
             throw ValidationException::withMessages([
