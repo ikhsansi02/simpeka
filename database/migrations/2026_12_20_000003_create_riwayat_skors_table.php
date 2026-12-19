@@ -20,9 +20,9 @@ return new class extends Migration
             $table->index(['pengguna_id', 'tanggal_mulai']);
         });
 
+        // Migrasikan catatan skors lama, termasuk karyawan yang sudah aktif kembali.
         DB::table('pengguna')
             ->where('role', 'karyawan')
-            ->where('status_kepegawaian', 'Skors')
             ->whereNotNull('tanggal_mulai_skors')
             ->whereNotNull('tanggal_akhir_skors')
             ->whereNotNull('alasan_skors')
