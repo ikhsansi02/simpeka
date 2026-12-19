@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CutiController;
 use App\Http\Controllers\Admin\KaryawanController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\MonitoringPresensiController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -23,7 +24,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
-    Route::get('/monitoring-presensi', [\\App\\Http\\Controllers\\Admin\\MonitoringPresensiController::class, 'index'])->name('monitoring-presensi');
+    Route::get('/monitoring-presensi', [MonitoringPresensiController::class, 'index'])->name('monitoring-presensi');
 
     Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
     Route::get('/karyawan/create', [KaryawanController::class, 'create'])->name('karyawan.create');
