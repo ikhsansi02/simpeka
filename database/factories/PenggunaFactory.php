@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Pengguna;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Pengguna>
@@ -21,7 +20,6 @@ class PenggunaFactory extends Factory
             'password' => 'password12345',
             'role' => 'karyawan',
             'status_akun' => 'Aktif',
-            'remember_token' => Str::random(10),
         ];
     }
 
