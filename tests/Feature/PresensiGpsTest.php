@@ -58,9 +58,25 @@ class PresensiGpsTest extends TestCase
         ]);
     }
 
-    public function test_employee_can_clock_in_before_eight_when_inside_office_radius(): void
+    public function test_employee_is_rejected_before_eight_even_when_inside_office_radius(): void
     {
         $this->travelTo(Carbon::parse('2026-12-19 06:00:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0.0001,
+                'longitude' => 0,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('presensi');
+
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_employee_can_clock_in_at_exact_start_time_when_inside_office_radius(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:00:00', 'Asia/Jakarta'));
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
         $this->actingAs($employee)
