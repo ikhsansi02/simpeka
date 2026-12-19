@@ -142,7 +142,7 @@ class KaryawanController extends Controller
             unset($validated['password']);
         }
 
-        DB::transaction(function () use ($karyawan, $validated, $status) {
+        $statusSebelumnya = $karyawan->status_kepegawaian;\n\n        DB::transaction(function () use ($karyawan, $validated, $status, $statusSebelumnya) {
             $karyawan->update($validated);
 
             if ($status === 'Skors') {
@@ -156,7 +156,7 @@ class KaryawanController extends Controller
                     'alasan' => $validated['alasan_skors'],
                 ];
 
-                if ($karyawan->getOriginal('status_kepegawaian') === 'Skors' && $riwayatTerakhir) {
+                if ($statusSebelumnya === 'Skors' && $riwayatTerakhir) {
                     $riwayatTerakhir->update($dataSkors);
                 } else {
                     $karyawan->riwayatSkors()->create($dataSkors);
