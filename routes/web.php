@@ -1,14 +1,14 @@
 <?php
 
-use App\Http\Controllers\Admin\CutiController;
-use App\Http\Controllers\Admin\KaryawanController;
-use App\Http\Controllers\Admin\LaporanController;
-use App\Http\Controllers\Admin\PengaturanController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Karyawan\CutiController as KaryawanCutiController;
-use App\Http\Controllers\PresensiController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Admin\\CutiController;
+use App\\Http\\Controllers\\Admin\\KaryawanController;
+use App\\Http\\Controllers\\Admin\\LaporanController;
+use App\\Http\\Controllers\\Admin\\PengaturanController;
+use App\\Http\\Controllers\\AuthController;
+use App\\Http\\Controllers\\DashboardController;
+use App\\Http\\Controllers\\Karyawan\\CutiController as KaryawanCutiController;
+use App\\Http\\Controllers\\PresensiController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -36,6 +36,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
+    Route::get('/laporan/cuti', [LaporanController::class, 'cuti'])->name('laporan.cuti');
+    Route::get('/laporan/cuti/export', [LaporanController::class, 'exportCuti'])->name('laporan.cuti.export');
 
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
     Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
