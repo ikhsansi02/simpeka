@@ -7,6 +7,8 @@
     $presensiTidakHadir = $presensiHariIni?->status_kehadiran === 'Tidak Hadir';
     $sudahMasuk = (bool) $presensiHariIni && !$presensiTidakHadir;
     $sudahPulang = $sudahMasuk && $presensiHariIni?->waktu_pulang !== null;
+    $lupaPresensiPulang = $presensiHariIni?->status_kehadiran === 'Lupa Presensi Pulang';
+    $belumPresensiPulang = $sudahMasuk && !$sudahPulang && !$lupaPresensiPulang && ($sudahLewatJamPulangHariIni ?? false);
 @endphp
 
 <nav class="employee-mobile-nav" aria-label="Navigasi karyawan">
@@ -31,8 +33,8 @@
     </section>
     <section class="dashboard-attendance-card">
         <div class="dashboard-card-heading">
-            <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $presensiTidakHadir ? 'Status Tidak Hadir' : ($sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi')) }}</h2></div>
-            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">{{ $presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir')) }}</span>
+            <div><p class="eyebrow">STATUS PRESENSI HARI INI</p><h2>{{ $presensiTidakHadir ? 'Status Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa presensi pulang' : ($belumPresensiPulang ? 'Belum presensi pulang' : ($sudahPulang ? 'Presensi selesai' : ($sudahMasuk ? 'Kamu sudah hadir' : 'Belum melakukan presensi')))) }}</h2></div>
+            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">{{ $presensiTidakHadir ? 'Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa Presensi Pulang' : ($belumPresensiPulang ? 'Belum Presensi Pulang' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Hadir' : 'Belum hadir')))) }}</span>
         </div>
         <div class="dashboard-time-grid">
             <div><span>Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong></div>
@@ -48,7 +50,7 @@
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
             <span class="status-pill {{ !$hariKerjaHariIni ? 'status-waiting' : ($presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting'))) }}">
-                {{ !$hariKerjaHariIni ? 'Hari Libur' : ($presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi'))) }}
+                {{ !$hariKerjaHariIni ? 'Hari Libur' : ($presensiTidakHadir ? 'Tidak Hadir' : ($lupaPresensiPulang ? 'Lupa Presensi Pulang' : ($belumPresensiPulang ? 'Belum Presensi Pulang' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi'))))) }}
             </span>
         </div>
 
@@ -58,7 +60,7 @@
         <div class="shift-info-card"><div><span>Shift reguler</span><strong>{{ $jamKerja?->nama_pengaturan ?? "Belum diatur" }}</strong></div><div><span>Jam kerja</span><strong>{{ $jamKerja?->jam_masuk ? substr($jamKerja->jam_masuk, 0, 5) : "--:--" }} – {{ $jamKerja?->jam_pulang ? substr($jamKerja->jam_pulang, 0, 5) : "--:--" }}</strong></div></div>
         <div class="time-cards">
             <div class="time-card"><span class="time-icon">↘</span><span class="time-label">Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong><small>{{ $presensiHariIni?->menit_terlambat ? $presensiHariIni->menit_terlambat.' menit terlambat' : ($sudahMasuk ? 'Tercatat' : 'Belum tercatat') }}</small></div>
-            <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : 'Belum tercatat' }}</small></div>
+            <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : ($lupaPresensiPulang ? 'Diverifikasi admin' : ($belumPresensiPulang ? 'Menunggu verifikasi admin' : 'Belum tercatat')) }}</small></div>
         </div>
 
         <div class="attendance-action">
@@ -68,8 +70,13 @@
                 <div class="attendance-message error">Status kehadiran hari ini sudah ditetapkan Tidak Hadir oleh admin. Jika ada kekeliruan, hubungi admin.</div>
             @elseif (!$sudahMasuk)
                 <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
-            @elseif (!$sudahPulang)
+            @elseif (!$sudahPulang && !$lupaPresensiPulang)
                 <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
+                @if ($belumPresensiPulang)
+                    <div class="attendance-message error">Kamu belum melakukan presensi pulang. Status ini akan menunggu verifikasi admin.</div>
+                @endif
+            @elseif ($lupaPresensiPulang)
+                <div class="attendance-message error">Admin telah memverifikasi bahwa kamu lupa melakukan presensi pulang. Waktu pulang tidak tercatat.</div>
             @else
                 <div class="complete-message">Presensi hari ini sudah lengkap. Terima kasih!</div>
             @endif
@@ -95,7 +102,7 @@
             <div class="history-row">
                 <div class="history-date-icon">▣</div>
                 <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span></div>
-                <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran }}</span>
+                <span class="history-status {{ $presensi->status_kehadiran === 'Tidak Hadir' || $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran === 'Hadir' && !$presensi->waktu_pulang && $presensi->tanggal->isToday() && ($sudahLewatJamPulangHariIni ?? false) ? 'Belum Presensi Pulang' : $presensi->status_kehadiran }}</span>
             </div>
         @empty
             <div class="empty-state">Belum ada riwayat presensi.</div>
@@ -180,7 +187,7 @@
 <div class="simpeka-modal" id="attendanceModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('attendanceModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-success-mark">✓</div><h2 id="attendanceModalTitle">Presensi berhasil</h2><p id="attendanceModalMessage"></p><div class="modal-time" id="attendanceModalTime"></div><div class="modal-status" id="attendanceModalStatus"></div><button type="button" class="modal-primary" onclick="window.location.reload()">Selesai</button></section></div>
 <div class="simpeka-modal" id="leaveConfirmModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('leaveConfirmModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-confirm-mark">?</div><h2>Konfirmasi permohonan</h2><p>Apakah kamu yakin ingin mengirim permohonan cuti ini?</p><div class="leave-confirm-summary" id="leaveConfirmSummary"></div><div class="modal-actions"><button type="button" class="modal-secondary" onclick="tutupModal('leaveConfirmModal')">Batal</button><button type="button" class="modal-primary" onclick="document.querySelector('.leave-form').submit()">Konfirmasi</button></div></section></div>
 <style>
-.employee-page{max-width:480px;margin:0 auto;color:#172554}
+.employee-page{width:100%;max-width:860px;margin:0 auto;color:#172554}
 .employee-greeting{display:block;margin:0 0 14px;padding:5px 2px 10px;border:0;background:transparent;color:#172554}
 .employee-greeting h1{margin:4px 0 6px;font-size:21px;font-weight:750;letter-spacing:-.5px}
 .employee-greeting p{margin:0;color:#8793a5;font-size:11px;line-height:1.6}
@@ -213,7 +220,7 @@
 .employee-panel{padding:17px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
 .history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
 .history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.history-main .admin-note{overflow:visible;white-space:normal;color:#52627b;line-height:1.5}.history-main .admin-note strong{color:#315b9d;font-size:10px}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
-.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#172554;font:inherit;font-size:12px;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.active-leave-card{display:flex;align-items:center;gap:13px;margin:0 0 14px;padding:16px;border:1px solid #b8e7ca;border-radius:14px;background:#f5fcf7}.active-leave-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#e2f7e9;color:#16834a;font-size:20px;font-weight:800}.active-leave-content{display:flex;min-width:0;flex-direction:column;gap:5px}.active-leave-content .eyebrow{margin:0!important;color:#16834a!important}.active-leave-content h2{margin:0;color:#172554;font-size:14px}.active-leave-content strong{color:#16834a;font-size:13px}.active-leave-content span{color:#7b899e;font-size:11px}.employee-mobile-nav{display:flex;align-items:center;gap:8px;margin:0 auto 20px;padding:7px;border:1px solid #e4eaf3;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
+.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#172554;font:inherit;font-size:12px;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.active-leave-card{display:flex;align-items:center;gap:13px;margin:0 0 14px;padding:16px;border:1px solid #b8e7ca;border-radius:14px;background:#f5fcf7}.active-leave-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#e2f7e9;color:#16834a;font-size:20px;font-weight:800}.active-leave-content{display:flex;min-width:0;flex-direction:column;gap:5px}.active-leave-content .eyebrow{margin:0!important;color:#16834a!important}.active-leave-content h2{margin:0;color:#172554;font-size:14px}.active-leave-content strong{color:#16834a;font-size:13px}.active-leave-content span{color:#7b899e;font-size:11px}.employee-mobile-nav{display:flex;align-items:center;gap:8px;width:100%;max-width:860px;box-sizing:border-box;margin:0 auto 20px;padding:7px;border:1px solid #e4eaf3;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
 .employee-mobile-nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;padding:10px 16px;border-radius:9px;color:#71819a;font-size:12px;font-weight:650;transition:background .15s,color .15s}
 .employee-mobile-nav a span{font-size:17px;line-height:1;color:#52709e}
 .employee-mobile-nav a.active{background:#eaf2ff;color:#2563eb}
@@ -223,6 +230,7 @@
 .location-detail-card{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;padding:13px;border:1px solid #e8edf5;border-radius:12px;background:#fff}.location-detail-card>div{display:flex;min-width:0;flex-direction:column;gap:5px}.location-detail-card span{color:#8996a9;font-size:10px}.location-detail-card strong{overflow-wrap:anywhere;color:#263957;font-size:11px;font-weight:700}
 .simpeka-modal{position:fixed;z-index:100;inset:0;display:none;align-items:center;justify-content:center;padding:20px}.simpeka-modal.is-open{display:flex}.simpeka-modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(2px)}.simpeka-modal-dialog{position:relative;width:min(100%,360px);max-height:calc(100dvh - 40px);overflow:auto;padding:25px 22px 22px;border-radius:18px;background:#fff;text-align:center;box-shadow:0 20px 60px rgba(15,23,42,.2)}.simpeka-modal-dialog h2{margin:13px 0 7px;color:#172554;font-size:18px}.simpeka-modal-dialog p{margin:0;color:#7b899e;font-size:12px;line-height:1.55}.modal-success-mark,.modal-confirm-mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto;border-radius:50%;background:#e5f8ec;color:#16834a;font-size:27px;font-weight:800}.modal-confirm-mark{background:#eaf2ff;color:#2563eb}.modal-time{margin:17px 0 5px;color:#172554;font-size:26px;font-weight:800}.modal-status{margin-bottom:18px;color:#16834a;font-size:12px;font-weight:700}.modal-primary,.modal-secondary{min-height:42px;padding:11px 18px;border:0;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}.modal-primary{background:#2563eb;color:#fff}.modal-secondary{background:#f1f5f9;color:#52627b}.simpeka-modal-dialog>.modal-primary{width:100%}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}.leave-confirm-summary{display:grid;gap:10px;margin-top:16px;padding:13px;border-radius:11px;background:#f6f8fc;text-align:left}.leave-confirm-summary div{display:flex;justify-content:space-between;gap:12px;color:#8290a5;font-size:11px}.leave-confirm-summary strong{color:#263957;text-align:right;font-size:11px}
 .leave-form select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#172554;font:inherit;font-size:12px;font-weight:400}
+@media(min-width:701px){.employee-main .container{max-width:920px}.employee-header{padding-left:max(30px,calc((100% - 920px)/2));padding-right:max(30px,calc((100% - 920px)/2))}.employee-page{max-width:860px}.employee-mobile-nav{max-width:860px}.employee-panel,.employee-attendance,.dashboard-attendance-card{padding:22px}}
 @media(max-width:700px){
 .employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
 .employee-greeting{display:block;margin:0 0 8px;padding:4px 2px 12px;border-radius:0}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
