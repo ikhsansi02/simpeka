@@ -29,6 +29,10 @@ class KaryawanEmploymentStatusTest extends TestCase
             ])
             ->assertRedirect(route('admin.karyawan.index'));
 
+        dump(\Illuminate\Support\Facades\DB::table('pengguna')
+            ->where('id', $employee->id)
+            ->first());
+
         $this->assertDatabaseHas('pengguna', [
             'id' => $employee->id,
             'status_akun' => 'Nonaktif',
