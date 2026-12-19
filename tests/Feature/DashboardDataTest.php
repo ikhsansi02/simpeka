@@ -68,4 +68,27 @@ class DashboardDataTest extends TestCase
             ->assertSee($employee->nama)
             ->assertDontSee($otherEmployee->email);
     }
+
+    public function test_employee_menu_routes_show_only_the_selected_feature(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.presensi'))
+            ->assertOk()
+            ->assertSee('Catat kehadiranmu')
+            ->assertDontSee('Ajukan cuti / izin');
+
+        $this->get(route('karyawan.riwayat'))
+            ->assertOk()
+            ->assertSee('Riwayat presensi')
+            ->assertDontSee('Ajukan cuti / izin');
+
+        $this->get(route('karyawan.cuti.index'))
+            ->assertOk()
+            ->assertSee('Ajukan cuti / izin')
+            ->assertSee('Riwayat cuti')
+            ->assertDontSee('Catat kehadiranmu');
+    }
+
 }
