@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Presensi;
+use App\Http\Controllers\Controller;
+use App\Models\Presensi;
 
 class MonitoringPresensiController extends Controller
 {
