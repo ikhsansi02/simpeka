@@ -1,0 +1,83 @@
+<?php
+
+namespace Tests\\Feature;
+
+use App\\Models\\Pengguna;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Tests\\TestCase;
+
+class LaporanCutiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createLeave(Pengguna $employee, string $submitted, string $status, string $reason): void
+    {
+        $employee->cuti()->create([
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => $reason,
+            'status' => $status,
+            'tanggal_diajukan' => $submitted,
+            'catatan_admin' => $status === 'Disetujui' ? 'Silakan koordinasi dengan tim.' : null,
+        ]);
+    }
+
+    public function test_admin_can_view_filtered_leave_report(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $other = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createLeave($employee, '2026-12-18 09:00:00', 'Disetujui', 'Keperluan keluarga');
+        $this->createLeave($other, '2026-12-19 09:00:00', 'Menunggu', 'Urusan pribadi');
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.cuti', [
+            'tanggal_mulai' => '2026-12-18',
+            'tanggal_selesai' => '2026-12-18',
+            'pengguna_id' => $employee->id,
+            'status' => 'Disetujui',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Laporan Cuti Karyawan')
+            ->assertSee($employee->nama)
+            ->assertSee($other->nama)
+            ->assertSee('Keperluan keluarga')
+            ->assertSee('Silakan koordinasi dengan tim.')
+            ->assertSee('Total pengajuan');
+
+        preg_match('/<tbody>(.*?)<\\/tbody>/s', $response->getContent(), $tableBody);
+        $this->assertNotEmpty($tableBody[1] ?? null);
+        $this->assertStringContainsString($employee->nama, $tableBody[1]);
+        $this->assertStringNotContainsString($other->nama, $tableBody[1]);
+    }
+
+    public function test_admin_can_export_filtered_leave_report_as_csv(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $other = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createLeave($employee, '2026-12-18 09:00:00', 'Disetujui', 'Keperluan keluarga');
+        $this->createLeave($other, '2026-12-19 09:00:00', 'Menunggu', 'Urusan pribadi');
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.cuti.export', [
+            'tanggal_mulai' => '2026-12-18',
+            'tanggal_selesai' => '2026-12-18',
+            'pengguna_id' => $employee->id,
+            'status' => 'Disetujui',
+        ]));
+
+        $response->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('Catatan Admin', $content);
+        $this->assertStringContainsString('Keperluan keluarga', $content);
+        $this->assertStringNotContainsString('Urusan pribadi', $content);
+    }
+
+    public function test_employee_cannot_access_admin_leave_report_or_export(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($employee)->get(route('admin.laporan.cuti'))->assertForbidden();
+        $this->actingAs($employee)->get(route('admin.laporan.cuti.export'))->assertForbidden();
+    }
+}
