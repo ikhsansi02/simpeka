@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Cuti;
+use App\Models\Pengguna;
+use App\Models\Presensi;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DashboardDataTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_dashboard_uses_database_counts_and_recent_records(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $scheduleId = \Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
+            'nama_pengaturan' => 'Reguler',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '17:00:00',
+            'toleransi_menit' => 10,
+            'zona_waktu' => 'Asia/Jakarta',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => $scheduleId,
+            'tanggal' => now()->toDateString(),
+            'waktu_masuk' => now()->setTime(8, 15),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Terlambat',
+            'menit_terlambat' => 5,
+        ]);
+
+        Cuti::create([
+            'pengguna_id' => $employee->id,
+            'tanggal_mulai' => now()->addDays(2)->toDateString(),
+            'tanggal_selesai' => now()->addDays(3)->toDateString(),
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Karyawan Aktif')
+            ->assertSee('Presensi Hari Ini')
+            ->assertSee('Terlambat Hari Ini')
+            ->assertSee('Keperluan keluarga')
+            ->assertSee($employee->nama);
+    }
+
+    public function test_employee_dashboard_only_shows_the_authenticated_employees_records(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $otherEmployee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.dashboard'))
+            ->assertOk()
+            ->assertSee($employee->nama)
+            ->assertDontSee($otherEmployee->email);
+    }
+}
