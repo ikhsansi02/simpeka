@@ -54,6 +54,18 @@ class KaryawanController extends Controller
             ->with('success', 'Karyawan berhasil ditambahkan.');
     }
 
+    public function show(Pengguna $karyawan)
+    {
+        abort_unless($karyawan->role === 'karyawan', 404);
+
+        $riwayatSkors = $karyawan->riwayatSkors()
+            ->orderByDesc('tanggal_mulai')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('admin.karyawan.show', compact('karyawan', 'riwayatSkors'));
+    }
+
     public function edit(Pengguna $karyawan)
     {
         abort_unless($karyawan->role === 'karyawan', 404);
@@ -130,7 +142,27 @@ class KaryawanController extends Controller
             unset($validated['password']);
         }
 
-        $karyawan->update($validated);
+        DB::transaction(function () use ($karyawan, $validated, $status) {
+            $karyawan->update($validated);
+
+            if ($status === 'Skors') {
+                $riwayatTerakhir = $karyawan->riwayatSkors()
+                    ->orderByDesc('id')
+                    ->first();
+
+                $dataSkors = [
+                    'tanggal_mulai' => $validated['tanggal_mulai_skors'],
+                    'tanggal_akhir' => $validated['tanggal_akhir_skors'],
+                    'alasan' => $validated['alasan_skors'],
+                ];
+
+                if ($karyawan->getOriginal('status_kepegawaian') === 'Skors' && $riwayatTerakhir) {
+                    $riwayatTerakhir->update($dataSkors);
+                } else {
+                    $karyawan->riwayatSkors()->create($dataSkors);
+                }
+            }
+        });
 
         return redirect()
             ->route('admin.karyawan.index')
