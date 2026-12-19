@@ -11,7 +11,7 @@ class KaryawanAccountDeactivationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_deactivates_employee_without_deleting_employee_or_history(): void
+    public function test_admin_can_suspend_employee_without_deleting_employee_or_history(): void
     {
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create([
@@ -54,12 +54,20 @@ class KaryawanAccountDeactivationTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('admin.karyawan.destroy', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+                'tanggal_mulai_skors' => '2026-12-20',
+                'tanggal_akhir_skors' => '2026-12-27',
+                'alasan_skors' => 'Pelanggaran disiplin',
+            ])
             ->assertRedirect(route('admin.karyawan.index'));
 
         $this->assertDatabaseHas('pengguna', [
             'id' => $employee->id,
             'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
         ]);
 
         $this->assertDatabaseHas('presensi', [
