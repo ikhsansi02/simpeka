@@ -63,7 +63,11 @@ class DashboardController extends Controller
     public function karyawan()
     {
         $pengguna = auth()->user();
-        $hariIni = now()->toDateString();
+        $jamKerja = PengaturanJamKerja::query()->first();
+        $zonaWaktu = $jamKerja?->zona_waktu ?: config('app.timezone');
+        $waktuSekarang = now($zonaWaktu);
+        $hariIni = $waktuSekarang->toDateString();
+        $hariKerjaHariIni = $jamKerja?->bekerjaPada($waktuSekarang) ?? false;
 
         $presensiHariIni = $pengguna->presensi()
             ->whereDate('tanggal', $hariIni)
@@ -93,7 +97,6 @@ class DashboardController extends Controller
             ->count();
 
         $lokasiKantor = PengaturanLokasi::kantor();
-        $jamKerja = PengaturanJamKerja::query()->first();
 
         return view('karyawan.dashboard', compact(
             'pengguna',
@@ -104,7 +107,8 @@ class DashboardController extends Controller
             'cutiSedangBerlangsung',
             'jumlahCutiMenunggu',
             'lokasiKantor',
-            'jamKerja'
+            'jamKerja',
+            'hariKerjaHariIni'
         ));
     }
 }
