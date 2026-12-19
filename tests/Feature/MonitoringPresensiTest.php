@@ -25,6 +25,7 @@ class MonitoringPresensiTest extends TestCase
             'jam_pulang' => '17:00:00',
             'toleransi_menit' => 10,
             'zona_waktu' => 'Asia/Jakarta',
+            'hari_kerja' => [1, 2, 3, 4, 5, 6, 7],
         ]);
     }
 
