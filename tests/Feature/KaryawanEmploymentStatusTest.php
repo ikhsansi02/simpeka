@@ -24,7 +24,8 @@ class KaryawanEmploymentStatusTest extends TestCase
                 'email' => $employee->email,
                 'status_akun' => 'Aktif',
                 'status_kepegawaian' => 'Resign',
-                    'alasan_keluar' => 'Mengundurkan diri',
+                'tanggal_keluar' => '2026-12-20',
+                'alasan_keluar' => 'Mengundurkan diri',
             ])
             ->assertRedirect(route('admin.karyawan.index'));
 
@@ -32,7 +33,6 @@ class KaryawanEmploymentStatusTest extends TestCase
             'id' => $employee->id,
             'status_akun' => 'Nonaktif',
             'status_kepegawaian' => 'Resign',
-            'tanggal_keluar' => '2026-12-20',
             'alasan_keluar' => 'Mengundurkan diri',
         ]);
 
@@ -91,4 +91,78 @@ class KaryawanEmploymentStatusTest extends TestCase
             'alasan_keluar' => null,
         ]);
     }
+    public function test_admin_can_suspend_employee_and_deactivate_account(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+                'tanggal_mulai_skors' => '2026-12-20',
+                'tanggal_akhir_skors' => '2026-12-27',
+                'alasan_skors' => 'Pelanggaran disiplin',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $employee->refresh();
+
+        $this->assertSame('Nonaktif', $employee->status_akun);
+        $this->assertSame('Skors', $employee->status_kepegawaian);
+        $this->assertSame('2026-12-20', $employee->tanggal_mulai_skors->toDateString());
+        $this->assertSame('2026-12-27', $employee->tanggal_akhir_skors->toDateString());
+        $this->assertSame('Pelanggaran disiplin', $employee->alasan_skors);
+    }
+
+    public function test_admin_must_provide_suspension_period_and_reason(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+            ])
+            ->assertSessionHasErrors([
+                'tanggal_mulai_skors',
+                'tanggal_akhir_skors',
+                'alasan_skors',
+            ]);
+
+        $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
+        $this->assertSame('Aktif', $employee->fresh()->status_akun);
+    }
+
+    public function test_admin_can_search_employees_by_name_or_email(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $matching = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => 'Budi Santoso',
+            'email' => 'budi@example.test',
+        ]);
+        Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => 'Siti Aminah',
+            'email' => 'siti@example.test',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['search' => 'Budi']))
+            ->assertOk()
+            ->assertSeeText('Budi Santoso')
+            ->assertDontSeeText('Siti Aminah');
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['search' => 'siti@example.test']))
+            ->assertOk()
+            ->assertSeeText('Siti Aminah')
+            ->assertDontSeeText('Budi Santoso');
+    }
+
 }
