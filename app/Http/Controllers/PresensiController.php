@@ -62,6 +62,12 @@ class PresensiController extends Controller
         $tanggal = $waktuSekarang->toDateString();
         $penggunaId = $request->user()->id;
 
+        if (!$pengaturan->bekerjaPada($waktuSekarang)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Hari ini bukan jadwal hari kerja kantor. Kamu tidak perlu melakukan presensi.',
+            ]);
+        }
+
         if ($aksi === 'masuk') {
             $jamMasukHariIni = Carbon::parse($tanggal.' '.$pengaturan->jam_masuk, $zonaWaktu);
 
