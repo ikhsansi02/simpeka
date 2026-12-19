@@ -46,8 +46,9 @@ class KaryawanCutiTest extends TestCase
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
-        $this->actingAs($employee)->from(route('karyawan.dashboard'))
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
             ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti tahunan',
                 'tanggal_mulai' => '2020-01-01',
                 'tanggal_selesai' => '2020-01-02',
                 'alasan' => 'Keperluan keluarga',
@@ -68,8 +69,9 @@ class KaryawanCutiTest extends TestCase
             'tanggal_diajukan' => now(),
         ]);
 
-        $this->actingAs($employee)->from(route('karyawan.dashboard'))
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
             ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti tahunan',
                 'tanggal_mulai' => '2026-12-24',
                 'tanggal_selesai' => '2026-12-25',
                 'alasan' => 'Pengajuan kedua',
