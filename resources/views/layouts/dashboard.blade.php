@@ -434,7 +434,8 @@
                     Dashboard
                 </a>
 
-                <a href="#monitoring-presensi">
+                <a href="{{ route('admin.monitoring-presensi') }}"
+                   class="{{ request()->routeIs('admin.monitoring-presensi') ? 'active' : '' }}">
                     <span class="menu-icon">◷</span>
                     Monitoring Presensi
                 </a>
