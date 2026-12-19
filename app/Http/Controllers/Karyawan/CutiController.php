@@ -12,6 +12,7 @@ class CutiController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'jenis_cuti' => ['required', 'in:Cuti tahunan,Izin,Sakit,Keperluan mendesak'],
             'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'alasan' => ['required', 'string', 'min:5', 'max:2000'],
@@ -34,6 +35,7 @@ class CutiController extends Controller
         }
 
         $request->user()->cuti()->create([
+            'jenis_cuti' => $data['jenis_cuti'],
             'tanggal_mulai' => $data['tanggal_mulai'],
             'tanggal_selesai' => $data['tanggal_selesai'],
             'alasan' => trim($data['alasan']),
@@ -41,7 +43,7 @@ class CutiController extends Controller
             'tanggal_diajukan' => now(),
         ]);
 
-        return redirect()->route('karyawan.dashboard')
+        return redirect()->route('karyawan.cuti.index')
             ->with('success', 'Pengajuan cuti berhasil dikirim dan menunggu persetujuan admin.');
     }
 }
