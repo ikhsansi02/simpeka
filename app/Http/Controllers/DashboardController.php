@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Cuti;
 use App\Models\Pengguna;
 use App\Models\Presensi;
+use App\Models\PengaturanLokasi;
+use App\Models\PengaturanJamKerja;
 
 class DashboardController extends Controller
 {
@@ -79,13 +81,18 @@ class DashboardController extends Controller
             ->where('status', 'Menunggu')
             ->count();
 
+        $lokasiKantor = PengaturanLokasi::kantor();
+        $jamKerja = PengaturanJamKerja::query()->first();
+
         return view('karyawan.dashboard', compact(
             'pengguna',
             'presensiHariIni',
             'riwayatPresensi',
             'totalPresensi',
             'cutiTerbaru',
-            'jumlahCutiMenunggu'
+            'jumlahCutiMenunggu',
+            'lokasiKantor',
+            'jamKerja'
         ));
     }
 }
