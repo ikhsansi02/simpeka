@@ -59,7 +59,7 @@
                             <td>{{ $item->pengguna?->nama ?? 'Pengguna tidak ditemukan' }}</td>
                             <td>{{ $item->waktu_masuk?->format('H:i') ?? '-' }}</td>
                             <td>{{ $item->waktu_pulang?->format('H:i') ?? '-' }}</td>
-                            <td><span class="report-status {{ $item->menit_terlambat > 0 ? 'report-late' : 'report-on-time' }}">{{ $item->status_kehadiran }}</span></td>
+                            <td><span class="report-status {{ $item->status_kehadiran === 'Tidak Hadir' || $item->menit_terlambat > 0 ? 'report-late' : 'report-on-time' }}">{{ $item->status_kehadiran }}</span></td>
                             <td>{{ $item->menit_terlambat }} menit</td>
                         </tr>
                     @empty
