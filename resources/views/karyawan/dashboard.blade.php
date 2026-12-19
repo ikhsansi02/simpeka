@@ -9,6 +9,11 @@
 @endphp
 
 <div class="employee-page" id="top">
+    @php
+        $halamanKaryawan = request()->routeIs('karyawan.presensi') ? 'presensi' : (request()->routeIs('karyawan.riwayat') ? 'riwayat' : (request()->routeIs('karyawan.cuti.index') ? 'cuti' : 'beranda'));
+    @endphp
+    <div class="employee-page-heading"><p class="eyebrow">MENU KARYAWAN</p><h1>{{ ['beranda' => 'Beranda', 'presensi' => 'Presensi', 'riwayat' => 'Riwayat Presensi', 'cuti' => 'Cuti dan Izin'][$halamanKaryawan] }}</h1></div>
+    @if ($halamanKaryawan === 'beranda')
     <section class="employee-greeting">
         <div>
             <p class="eyebrow">BERANDA KARYAWAN</p>
@@ -18,6 +23,9 @@
         <div class="greeting-date">{{ now()->translatedFormat('l, d F Y') }}</div>
     </section>
 
+    @endif
+
+    @if ($halamanKaryawan === 'presensi')
     <section class="employee-attendance" id="presensi">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
@@ -44,11 +52,17 @@
         </div>
     </section>
 
+    @endif
+
+    @if ($halamanKaryawan === 'beranda')
     <section class="employee-summary">
         <article class="summary-card"><span class="summary-symbol">▦</span><div><p>Total presensi</p><strong>{{ $totalPresensi }}</strong><small>Catatan kehadiran</small></div></article>
         <article class="summary-card"><span class="summary-symbol summary-orange">◷</span><div><p>Cuti menunggu</p><strong>{{ $jumlahCutiMenunggu }}</strong><small>Pengajuan diproses</small></div></article>
     </section>
 
+    @endif
+
+    @if ($halamanKaryawan === 'riwayat')
     <section class="employee-panel" id="riwayat">
         <div class="section-heading"><div><p class="eyebrow">AKTIVITAS</p><h2>Riwayat presensi</h2></div></div>
         @forelse ($riwayatPresensi as $presensi)
@@ -62,6 +76,9 @@
         @endforelse
     </section>
 
+    @endif
+
+    @if ($halamanKaryawan === 'cuti')
     @if (session('success'))
         <div class="employee-feedback success-feedback" role="status">{{ session('success') }}</div>
     @endif
@@ -106,13 +123,14 @@
             <div class="empty-state">Belum ada pengajuan cuti.</div>
         @endforelse
     </section>
+    @endif
 </div>
 
 <nav class="employee-mobile-nav" aria-label="Navigasi karyawan">
-    <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Beranda</a>
-    <a href="#presensi"><span>◎</span>Presensi</a>
-    <a href="#riwayat"><span>▣</span>Riwayat</a>
-    <a href="#cuti"><span>▤</span>Cuti</a>
+    <a href="{{ route('karyawan.dashboard') }}" class="{{ request()->routeIs('karyawan.dashboard') ? 'active' : '' }}"><span>⌂</span>Beranda</a>
+    <a href="{{ route('karyawan.presensi') }}" class="{{ request()->routeIs('karyawan.presensi') ? 'active' : '' }}"><span>◎</span>Presensi</a>
+    <a href="{{ route('karyawan.riwayat') }}" class="{{ request()->routeIs('karyawan.riwayat') ? 'active' : '' }}"><span>▣</span>Riwayat</a>
+    <a href="{{ route('karyawan.cuti.index') }}" class="{{ request()->routeIs('karyawan.cuti.index') ? 'active' : '' }}"><span>▤</span>Cuti</a>
 </nav>
 
 <style>
@@ -140,7 +158,7 @@
 .employee-panel{padding:21px 23px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
 .history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
 .history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.history-main .admin-note{overflow:visible;white-space:normal;color:#52627b;line-height:1.5}.history-main .admin-note strong{color:#315b9d;font-size:10px}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
-.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fbfcff;color:#172554;font:inherit;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-mobile-nav{display:none}
+.leave-form{display:grid;gap:13px;margin-top:16px}.leave-form label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:650}.leave-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.leave-form input,.leave-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #dce4ef;border-radius:9px;background:#fbfcff;color:#172554;font:inherit;font-weight:400}.leave-form textarea{resize:vertical;min-height:82px}.leave-submit{justify-self:start;padding:11px 17px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.field-error{color:#c13b3b;font-size:11px;font-weight:500}.employee-feedback{margin:0 0 13px;padding:12px 15px;border-radius:10px;font-size:12px}.success-feedback{background:#e9f8ef;color:#16834a}.employee-page-heading{margin:0 0 16px}.employee-page-heading h1{margin:0;color:#172554;font-size:22px}.employee-mobile-nav{display:none}
 @media(max-width:700px){
 .employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
 .employee-greeting{display:block;margin:0 0 13px;padding:19px 17px;border-radius:15px}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
@@ -149,7 +167,7 @@
 .employee-summary{gap:9px;margin-bottom:13px}.summary-card{gap:9px;padding:13px 10px;border-radius:12px}.summary-symbol{flex-basis:32px;height:32px;font-size:16px}.summary-card p{font-size:10px}.summary-card strong{font-size:20px}.summary-card small{font-size:9px}
 .employee-panel{padding:17px 14px}.leave-date-fields{grid-template-columns:1fr}.leave-submit{width:100%}.history-row{gap:9px;padding:12px 0}.history-status{padding:5px 7px;font-size:9px}
 .employee-mobile-nav{position:fixed;z-index:30;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e5eaf2;background:rgba(255,255,255,.97);box-shadow:0 -5px 18px rgba(23,37,84,.06)}
-.employee-mobile-nav a{display:flex;align-items:center;flex-direction:column;gap:3px;color:#8290a5;font-size:10px;font-weight:600}.employee-mobile-nav a span{font-size:19px;line-height:1.2;color:#315b9d}
+.employee-mobile-nav a{display:flex;align-items:center;flex-direction:column;gap:3px;color:#8290a5;font-size:10px;font-weight:600}.employee-mobile-nav a span{font-size:19px;line-height:1.2;color:#315b9d}.employee-mobile-nav a.active{color:#2563eb}.employee-mobile-nav a.active span{color:#2563eb}
 }
 @media(max-width:360px){.attendance-heading{align-items:flex-start;flex-direction:column}.summary-card{align-items:flex-start;flex-direction:column}}
 </style>
