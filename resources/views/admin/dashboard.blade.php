@@ -17,7 +17,7 @@
             <div class="list-item"><strong>{{ $cuti->pengguna?->nama ?? 'Akun tidak tersedia' }}</strong><p>{{ $cuti->tanggal_mulai->format('d/m/Y') }} - {{ $cuti->tanggal_selesai->format('d/m/Y') }}</p><p>{{ $cuti->alasan }}</p><span>{{ $cuti->status }}</span></div>
         @empty <p class="muted">Belum ada pengajuan cuti.</p> @endforelse
     </div>
-    <div class="panel"><h2>Presensi Hari Ini</h2>
+    <div class="panel" id="monitoring-presensi"><h2>Presensi Hari Ini</h2>
         @forelse($presensiTerbaru as $presensi)
             <div class="list-item"><strong>{{ $presensi->pengguna?->nama ?? 'Akun tidak tersedia' }}</strong><p>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }}</p><span>{{ $presensi->status_kehadiran }}</span></div>
         @empty <p class="muted">Belum ada presensi hari ini.</p> @endforelse
