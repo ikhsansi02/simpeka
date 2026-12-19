@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengguna;
+use App\Services\SkorsService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class KaryawanController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, SkorsService $skorsService)
     {
+        $skorsService->aktifkanSkorsSelesai();
+
         $search = trim((string) $request->query('search', ''));
 
         $karyawan = Pengguna::where('role', 'karyawan')
@@ -133,5 +136,4 @@ class KaryawanController extends Controller
             ->route('admin.karyawan.index')
             ->with('success', 'Data karyawan berhasil diperbarui.');
     }
-
 }
