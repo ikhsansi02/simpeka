@@ -451,6 +451,12 @@
                     Pengajuan Cuti
                 </a>
 
+                <a href="{{ route('admin.pengaturan.index') }}"
+                   class="{{ request()->routeIs('admin.pengaturan.*') ? 'active' : '' }}">
+                    <span class="menu-icon">⚙</span>
+                    Pengaturan Kantor
+                </a>
+
                 <a href="#laporan">
                     <span class="menu-icon">▥</span>
                     Laporan
