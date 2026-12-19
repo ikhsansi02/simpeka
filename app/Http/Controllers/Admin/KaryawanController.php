@@ -134,14 +134,4 @@ class KaryawanController extends Controller
             ->with('success', 'Data karyawan berhasil diperbarui.');
     }
 
-    public function destroy(Pengguna $karyawan)
-    {
-        abort_unless($karyawan->role === 'karyawan', 404);
-
-        $karyawan->update(['status_akun' => 'Nonaktif']);
-
-        return redirect()
-            ->route('admin.karyawan.index')
-            ->with('success', 'Akun karyawan dinonaktifkan. Riwayat tetap tersimpan.');
-    }
 }
