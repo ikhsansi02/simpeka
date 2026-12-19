@@ -48,6 +48,8 @@
 
     @if (!$pengaturan)
         <p class="muted">Pengaturan jam kerja belum tersedia.</p>
+    @elseif (!$hariKerja)
+        <p class="muted" style="margin:0;">Hari ini bukan jadwal kerja kantor. Tidak ada karyawan yang perlu diverifikasi.</p>
     @elseif (!$sudahLewatJamPulang)
         <p class="muted" style="margin:0;">
             Daftar ini akan muncul setelah jam kerja selesai pada pukul {{ $jamPulang->format('H:i') }}.
