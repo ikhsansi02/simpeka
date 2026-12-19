@@ -47,7 +47,7 @@
     <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
-            <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">
+            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">
                 {{ $presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi')) }}
             </span>
         </div>
