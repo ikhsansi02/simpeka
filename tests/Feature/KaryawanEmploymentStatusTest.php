@@ -3,7 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use Illuminate\Foundation\Testing\RefreshDatabase;\nuse Illuminate\Support\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class KaryawanEmploymentStatusTest extends TestCase
@@ -136,6 +137,57 @@ class KaryawanEmploymentStatusTest extends TestCase
 
         $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
         $this->assertSame('Aktif', $employee->fresh()->status_akun);
+    }
+
+    public function test_employee_is_automatically_reactivated_after_suspension_end_date(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+            'password' => 'password123',
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-12-28 00:10:00'));
+
+        $this->post(route('login.process'), [
+            'email' => $employee->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('karyawan.dashboard'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Aktif',
+            'status_akun' => 'Aktif',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->assertSame('2026-12-27', $employee->fresh()->tanggal_akhir_skors->toDateString());
+    }
+
+    public function test_suspension_is_not_ended_before_the_day_after_its_end_date(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-12-27 23:59:00'));
+
+        $this->artisan('karyawan:akhiri-skors')->assertExitCode(0);
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Skors',
+            'status_akun' => 'Nonaktif',
+        ]);
     }
 
     public function test_admin_can_search_employees_by_name_or_email(): void
