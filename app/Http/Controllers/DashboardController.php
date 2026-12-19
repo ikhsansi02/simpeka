@@ -24,12 +24,6 @@ class DashboardController extends Controller
 
         $cutiMenunggu = Cuti::where('status', 'Menunggu')->count();
 
-        $presensiTerbaru = Presensi::with('pengguna')
-            ->whereDate('tanggal', $hariIni)
-            ->latest('waktu_masuk')
-            ->take(8)
-            ->get();
-
         $cutiTerbaru = Cuti::with('pengguna')
             ->latest('tanggal_diajukan')
             ->take(5)
@@ -54,7 +48,6 @@ class DashboardController extends Controller
             'hadirHariIni',
             'terlambatHariIni',
             'cutiMenunggu',
-            'presensiTerbaru',
             'cutiTerbaru',
             'karyawanTerbaru',
             'grafikPresensi'
