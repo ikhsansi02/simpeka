@@ -141,7 +141,7 @@
             <div class="history-row">
                 <div class="history-date-icon leave-icon">▤</div>
                 <div class="history-main">
-                    <strong>{{ $cuti->tanggal_mulai->format('d M Y') }} – {{ $cuti->tanggal_selesai->format('d M Y') }}</strong>
+                    <strong>{{ $cuti->jenis_cuti ?? 'Cuti tahunan' }} · {{ $cuti->tanggal_mulai->format('d M Y') }} – {{ $cuti->tanggal_selesai->format('d M Y') }}</strong>
                     <span>{{ $cuti->alasan }}</span>
                     @if ($cuti->catatan_admin)
                         <span class="admin-note"><strong>Catatan admin:</strong> {{ $cuti->catatan_admin }}</span>
