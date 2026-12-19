@@ -457,7 +457,8 @@
                     Pengaturan Kantor
                 </a>
 
-                <a href="#laporan">
+                <a href="{{ route('admin.laporan.index') }}"
+                   class="{{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
                     <span class="menu-icon">▥</span>
                     Laporan
                 </a>
