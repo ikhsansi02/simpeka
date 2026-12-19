@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Pengguna;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Pengguna;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class LaporanCutiTest extends TestCase
 {
@@ -45,7 +45,7 @@ class LaporanCutiTest extends TestCase
             ->assertSee('Silakan koordinasi dengan tim.')
             ->assertSee('Total pengajuan');
 
-        preg_match('/<tbody>(.*?)<\\/tbody>/s', $response->getContent(), $tableBody);
+        preg_match('/<tbody>(.*?)<\/tbody>/s', $response->getContent(), $tableBody);
         $this->assertNotEmpty($tableBody[1] ?? null);
         $this->assertStringContainsString($employee->nama, $tableBody[1]);
         $this->assertStringNotContainsString($other->nama, $tableBody[1]);
