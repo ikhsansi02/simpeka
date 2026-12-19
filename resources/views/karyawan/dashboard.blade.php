@@ -1,125 +1,165 @@
-
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Karyawan - SIMPEKA')
+@section('title', 'Beranda Karyawan - SIMPEKA')
 
 @section('content')
-    <section class="welcome">
-        <h1>Dashboard Karyawan</h1>
-        <p>Selamat datang, {{ $pengguna->nama }}!</p>
-        <p class="muted">
-            Pantau presensi, jam kerja, dan pengajuan cuti kamu di sini.
-        </p>
+@php
+    $sudahMasuk = (bool) $presensiHariIni;
+    $sudahPulang = $presensiHariIni?->waktu_pulang !== null;
+@endphp
+
+<div class="employee-page">
+    <section class="employee-greeting">
+        <div>
+            <p class="eyebrow">BERANDA KARYAWAN</p>
+            <h1>Halo, {{ $pengguna->nama }} 👋</h1>
+            <p>Semoga harimu menyenangkan. Jangan lupa presensi hari ini.</p>
+        </div>
+        <div class="greeting-date">{{ now()->translatedFormat('l, d F Y') }}</div>
     </section>
 
-    {{-- Informasi presensi hari ini --}}
-    <section class="panel">
-        <h2>Presensi Hari Ini</h2>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <p>Tanggal</p>
-                <h2 style="font-size: 20px;">
-                    {{ now()->format('d/m/Y') }}
-                </h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Jam Masuk</p>
-                <h2 style="font-size: 20px;">
-                    {{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}
-                </h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Jam Pulang</p>
-                <h2 style="font-size: 20px;">
-                    {{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}
-                </h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Status</p>
-                <h2 style="font-size: 18px;">
-                    {{ $presensiHariIni?->status_kehadiran ?? 'Belum Presensi' }}
-                </h2>
-            </div>
+    <section class="employee-attendance" id="presensi">
+        <div class="attendance-heading">
+            <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
+            <span class="status-pill {{ $sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting') }}">
+                {{ $sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi') }}
+            </span>
         </div>
 
-        <button type="button"
-                class="logout-button"
-                style="background: #2563eb;"
-                disabled>
-            Presensi Belum Tersedia
-        </button>
-
-        <p class="muted" style="font-size: 12px; margin-top: 12px;">
-            Fitur presensi GPS akan diaktifkan setelah proses presensi dibuat.
-        </p>
-    </section>
-
-    {{-- Ringkasan cuti --}}
-    <section class="stats-grid">
-        <div class="stat-card">
-            <p>Pengajuan Cuti Menunggu</p>
-            <h2>{{ $jumlahCutiMenunggu }}</h2>
+        <div class="time-cards">
+            <div class="time-card"><span class="time-icon">↘</span><span class="time-label">Jam masuk</span><strong>{{ $presensiHariIni?->waktu_masuk?->format('H:i') ?? '--:--' }}</strong><small>{{ $presensiHariIni?->menit_terlambat ? $presensiHariIni->menit_terlambat.' menit terlambat' : ($sudahMasuk ? 'Tercatat' : 'Belum tercatat') }}</small></div>
+            <div class="time-card"><span class="time-icon time-icon-out">↗</span><span class="time-label">Jam pulang</span><strong>{{ $presensiHariIni?->waktu_pulang?->format('H:i') ?? '--:--' }}</strong><small>{{ $sudahPulang ? 'Tercatat' : 'Belum tercatat' }}</small></div>
         </div>
 
-        <div class="stat-card">
-            <p>Total Riwayat Presensi</p>
-            <h2>{{ $riwayatPresensi->count() }}</h2>
+        <div class="attendance-action">
+            @if (!$sudahMasuk)
+                <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
+            @elseif (!$sudahPulang)
+                <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
+            @else
+                <div class="complete-message">Presensi hari ini sudah lengkap. Terima kasih!</div>
+            @endif
+            <p class="location-note">Lokasi GPS hanya diakses saat kamu menekan tombol presensi.</p>
+            <div id="attendanceMessage" class="attendance-message" role="status" aria-live="polite"></div>
         </div>
     </section>
 
-    {{-- Riwayat presensi --}}
-    <section class="panel">
-        <h2>Riwayat Presensi Terbaru</h2>
+    <section class="employee-summary">
+        <article class="summary-card"><span class="summary-symbol">▦</span><div><p>Total presensi</p><strong>{{ $totalPresensi }}</strong><small>Catatan kehadiran</small></div></article>
+        <article class="summary-card"><span class="summary-symbol summary-orange">◷</span><div><p>Cuti menunggu</p><strong>{{ $jumlahCutiMenunggu }}</strong><small>Pengajuan diproses</small></div></article>
+    </section>
 
+    <section class="employee-panel" id="riwayat">
+        <div class="section-heading"><div><p class="eyebrow">AKTIVITAS</p><h2>Riwayat presensi</h2></div></div>
         @forelse ($riwayatPresensi as $presensi)
-            <div class="list-item">
-                <strong>
-                    {{ $presensi->tanggal->format('d/m/Y') }}
-                </strong>
-
-                <p>
-                    Masuk:
-                    {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }}
-                </p>
-
-                <p>
-                    Pulang:
-                    {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}
-                </p>
-
-                <span>{{ $presensi->status_kehadiran }}</span>
+            <div class="history-row">
+                <div class="history-date-icon">▣</div>
+                <div class="history-main"><strong>{{ $presensi->tanggal->translatedFormat('d M Y') }}</strong><span>Masuk {{ $presensi->waktu_masuk?->format('H:i') ?? '--:--' }} · Pulang {{ $presensi->waktu_pulang?->format('H:i') ?? '--:--' }}</span></div>
+                <span class="history-status {{ $presensi->menit_terlambat > 0 ? 'late' : 'on-time' }}">{{ $presensi->status_kehadiran }}</span>
             </div>
         @empty
-            <p class="muted">
-                Belum ada riwayat presensi.
-            </p>
+            <div class="empty-state">Belum ada riwayat presensi.</div>
         @endforelse
     </section>
 
-    {{-- Riwayat pengajuan cuti --}}
-    <section class="panel">
-        <h2>Pengajuan Cuti Saya</h2>
-
+    <section class="employee-panel" id="cuti">
+        <div class="section-heading"><div><p class="eyebrow">PENGAJUAN</p><h2>Riwayat cuti</h2></div></div>
         @forelse ($cutiTerbaru as $cuti)
-            <div class="list-item">
-                <strong>
-                    {{ $cuti->tanggal_mulai->format('d/m/Y') }}
-                    –
-                    {{ $cuti->tanggal_selesai->format('d/m/Y') }}
-                </strong>
-
-                <p>{{ $cuti->alasan }}</p>
-
-                <span>{{ $cuti->status }}</span>
+            <div class="history-row">
+                <div class="history-date-icon leave-icon">▤</div>
+                <div class="history-main"><strong>{{ $cuti->tanggal_mulai->format('d M Y') }} – {{ $cuti->tanggal_selesai->format('d M Y') }}</strong><span>{{ $cuti->alasan }}</span></div>
+                <span class="history-status {{ $cuti->status === 'Disetujui' ? 'on-time' : ($cuti->status === 'Ditolak' ? 'late' : 'pending') }}">{{ $cuti->status }}</span>
             </div>
         @empty
-            <p class="muted">
-                Belum ada pengajuan cuti.
-            </p>
+            <div class="empty-state">Belum ada pengajuan cuti.</div>
         @endforelse
     </section>
+</div>
+
+<nav class="employee-mobile-nav" aria-label="Navigasi karyawan">
+    <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Beranda</a>
+    <a href="#presensi"><span>◎</span>Presensi</a>
+    <a href="#riwayat"><span>▣</span>Riwayat</a>
+    <a href="#cuti"><span>▤</span>Cuti</a>
+</nav>
+
+<style>
+.employee-page{max-width:980px;margin:0 auto;color:#172554}
+.employee-greeting{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:2px 0 22px;padding:24px 26px;border-radius:18px;background:linear-gradient(125deg,#173b82,#2563eb);color:#fff}
+.employee-greeting h1{margin:5px 0 8px;font-size:25px;letter-spacing:-.5px}
+.employee-greeting p{margin:0;color:#dce9ff;font-size:13px;line-height:1.6}
+.eyebrow{margin:0 0 7px!important;color:#7892bb!important;font-size:10px!important;font-weight:800;letter-spacing:1.4px}
+.employee-greeting .eyebrow{color:#c4d8ff!important}
+.greeting-date{white-space:nowrap;color:#e4edff;font-size:12px}
+.employee-attendance,.employee-panel{margin-bottom:18px;padding:23px;border:1px solid #e4eaf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(23,37,84,.035)}
+.attendance-heading,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.attendance-heading h2,.section-heading h2{margin:0;font-size:18px;letter-spacing:-.25px}
+.status-pill,.history-status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.status-waiting,.pending{background:#fff7e8;color:#a16207}.status-progress{background:#eaf2ff;color:#2458ad}.status-done,.on-time{background:#e9f8ef;color:#16834a}.late{background:#fff0f0;color:#c13b3b}
+.time-cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:20px 0}
+.time-card{display:flex;flex-direction:column;gap:7px;padding:17px;border:1px solid #e6edf7;border-radius:13px;background:#f8faff}
+.time-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e7f0ff;color:#2563eb;font-size:18px}.time-icon-out{background:#e9f8ef;color:#16834a}
+.time-label{margin-top:5px;color:#72819a;font-size:12px}.time-card strong{color:#172554;font-size:24px;letter-spacing:-.6px}.time-card small{color:#8290a5;font-size:11px}
+.attendance-action{text-align:center}.primary-action{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;padding:14px 18px;border:0;border-radius:11px;background:#2563eb;color:#fff;font-size:14px;font-weight:700;cursor:pointer}.primary-action:disabled{opacity:.65;cursor:wait}.primary-action span{font-size:18px}
+.location-note{margin:10px 0 0;color:#8a98ad;font-size:11px}.attendance-message{margin-top:10px;font-size:12px;line-height:1.5}.attendance-message.error{color:#c13b3b}.attendance-message.success{color:#16834a}.complete-message{padding:13px;border-radius:10px;background:#e9f8ef;color:#16834a;font-size:13px;font-weight:700}
+.employee-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.summary-card{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid #e4eaf3;border-radius:14px;background:#fff}
+.summary-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#eaf2ff;color:#2563eb;font-size:20px}.summary-orange{background:#fff3e6;color:#d97706}
+.summary-card p{margin:0 0 4px;color:#7b899e;font-size:11px}.summary-card strong{display:block;color:#172554;font-size:23px}.summary-card small{color:#9aa6b7;font-size:10px}
+.employee-panel{padding:21px 23px}.section-heading{margin-bottom:8px}.history-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1f6}.history-row:last-child{border-bottom:0}
+.history-date-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf3ff;color:#2860ba;font-size:16px}.leave-icon{background:#fff3e6;color:#c47a20}
+.history-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-main strong{color:#263957;font-size:12px}.history-main span{overflow:hidden;color:#8996a9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.empty-state{padding:22px 0;color:#8b98aa;text-align:center;font-size:12px}
+.employee-mobile-nav{display:none}
+@media(max-width:700px){
+.employee-main{padding-bottom:80px}.employee-main .container{padding:12px 12px 26px}.employee-page{width:100%}
+.employee-greeting{display:block;margin:0 0 13px;padding:19px 17px;border-radius:15px}.employee-greeting h1{font-size:20px}.greeting-date{margin-top:12px;font-size:11px}
+.employee-attendance,.employee-panel{margin-bottom:13px;padding:17px 15px;border-radius:14px}.attendance-heading h2,.section-heading h2{font-size:16px}.status-pill{padding:5px 8px;font-size:10px}
+.time-cards{gap:9px;margin:16px 0}.time-card{padding:13px 11px}.time-card strong{font-size:22px}.time-label{font-size:11px}
+.employee-summary{gap:9px;margin-bottom:13px}.summary-card{gap:9px;padding:13px 10px;border-radius:12px}.summary-symbol{flex-basis:32px;height:32px;font-size:16px}.summary-card p{font-size:10px}.summary-card strong{font-size:20px}.summary-card small{font-size:9px}
+.employee-panel{padding:17px 14px}.history-row{gap:9px;padding:12px 0}.history-status{padding:5px 7px;font-size:9px}
+.employee-mobile-nav{position:fixed;z-index:30;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e5eaf2;background:rgba(255,255,255,.97);box-shadow:0 -5px 18px rgba(23,37,84,.06)}
+.employee-mobile-nav a{display:flex;align-items:center;flex-direction:column;gap:3px;color:#8290a5;font-size:10px;font-weight:600}.employee-mobile-nav a span{font-size:19px;line-height:1.2;color:#315b9d}
+}
+@media(max-width:360px){.attendance-heading{align-items:flex-start;flex-direction:column}.summary-card{align-items:flex-start;flex-direction:column}}
+</style>
+
+<script>
+async function kirimPresensi(aksi) {
+    const tombol = document.getElementById(aksi === 'masuk' ? 'clockInButton' : 'clockOutButton');
+    const pesan = document.getElementById('attendanceMessage');
+    if (!navigator.geolocation) {
+        pesan.className = 'attendance-message error';
+        pesan.textContent = 'Browser ini tidak mendukung GPS. Gunakan browser modern dan aktifkan lokasi.';
+        return;
+    }
+    tombol.disabled = true;
+    tombol.textContent = 'Mengambil lokasi GPS...';
+    pesan.className = 'attendance-message';
+    pesan.textContent = '';
+
+    navigator.geolocation.getCurrentPosition(async (posisi) => {
+        try {
+            const response = await fetch(aksi === 'masuk' ? @json(route('karyawan.presensi.masuk')) : @json(route('karyawan.presensi.pulang')), {
+                method: 'POST',
+                headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':@json(csrf_token())},
+                body: JSON.stringify({latitude:posisi.coords.latitude,longitude:posisi.coords.longitude})
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Presensi gagal disimpan.');
+            pesan.className = 'attendance-message success';
+            pesan.textContent = data.message;
+            window.location.reload();
+        } catch (error) {
+            pesan.className = 'attendance-message error';
+            pesan.textContent = error.message;
+            tombol.disabled = false;
+            tombol.textContent = aksi === 'masuk' ? '◎ Presensi Masuk' : '◎ Presensi Pulang';
+        }
+    }, (error) => {
+        pesan.className = 'attendance-message error';
+        pesan.textContent = error.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk presensi.' : (error.code === 2 ? 'Lokasi tidak ditemukan. Coba aktifkan GPS.' : 'Permintaan lokasi terlalu lama. Coba lagi.');
+        tombol.disabled = false;
+        tombol.textContent = aksi === 'masuk' ? '◎ Presensi Masuk' : '◎ Presensi Pulang';
+    }, {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+</script>
 @endsection
