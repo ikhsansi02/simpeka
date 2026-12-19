@@ -46,6 +46,11 @@ class Pengguna extends Authenticatable
         return $this->hasMany(RiwayatSkors::class, 'pengguna_id');
     }
 
+    public function riwayatStatusKepegawaian()
+    {
+        return $this->hasMany(RiwayatStatusKepegawaian::class, 'pengguna_id');
+    }
+
     public function presensi()
     {
         return $this->hasMany(Presensi::class, 'pengguna_id');
