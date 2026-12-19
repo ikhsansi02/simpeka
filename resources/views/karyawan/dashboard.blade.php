@@ -217,10 +217,10 @@
 <script>
 const attendanceSection = document.querySelector('.employee-attendance');
 const attendanceTimezone = attendanceSection?.dataset.timezone || 'Asia/Jakarta';
+const serverTimeOffset = attendanceSection ? (Number(attendanceSection.dataset.serverNow) * 1000) - Date.now() : 0;
 function updateLiveClock() {
     if (!attendanceSection) return;
-    const serverOffset = (Number(attendanceSection.dataset.serverNow) * 1000) - Date.now();
-    const now = new Date(Date.now() + serverOffset);
+    const now = new Date(Date.now() + serverTimeOffset);
     document.getElementById('liveClock').textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(now);
     document.getElementById('liveDate').textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, weekday:'long', day:'2-digit', month:'long', year:'numeric'}).format(now);
 }
