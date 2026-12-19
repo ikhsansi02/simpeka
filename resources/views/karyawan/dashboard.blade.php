@@ -47,13 +47,13 @@
     <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
-            <span class="status-pill {{ $presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting')) }}">
-                {{ $presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi')) }}
+            <span class="status-pill {{ !$hariKerjaHariIni ? 'status-waiting' : ($presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting'))) }}">
+                {{ !$hariKerjaHariIni ? 'Hari Libur' : ($presensiTidakHadir ? 'Tidak Hadir' : ($sudahPulang ? 'Selesai' : ($sudahMasuk ? 'Sudah Masuk' : 'Belum Presensi'))) }}
             </span>
         </div>
 
         <div class="live-clock-card"><span>WAKTU</span><strong id="liveClock">--:--:--</strong><small id="liveDate">{{ now()->translatedFormat('l, d F Y') }}</small></div>
-        <div class="location-status-card" id="locationStatusCard"><div class="location-status-icon">⌖</div><div class="location-status-copy"><strong id="locationStatusTitle">Lokasi belum diperiksa</strong><span id="locationStatusText">Lokasi GPS akan diperiksa saat kamu menekan tombol presensi.</span></div><span class="location-status-dot"></span><button type="button" class="location-check-button" onclick="periksaLokasi()">Periksa lokasi</button></div>
+        <div class="location-status-card" id="locationStatusCard"><div class="location-status-icon">⌖</div><div class="location-status-copy"><strong id="locationStatusTitle">Lokasi belum diperiksa</strong><span id="locationStatusText">Lokasi GPS akan diperiksa saat kamu menekan tombol presensi.</span></div><span class="location-status-dot"></span>@if ($hariKerjaHariIni)<button type="button" class="location-check-button" onclick="periksaLokasi()">Periksa lokasi</button>@endif</div>
         <div class="location-detail-card"><div><span>Lokasi kantor</span><strong>{{ $lokasiKantor?->nama_lokasi ?? 'Belum diatur' }}</strong></div><div><span>Radius presensi</span><strong>{{ $lokasiKantor?->radius_meter ?? 100 }} meter</strong></div><div><span>Koordinat perangkat</span><strong id="deviceCoordinates">Belum tersedia</strong></div><div><span>Jarak dari kantor</span><strong id="officeDistance">Belum dihitung</strong></div></div>
         <div class="shift-info-card"><div><span>Shift reguler</span><strong>{{ $jamKerja?->nama_pengaturan ?? "Belum diatur" }}</strong></div><div><span>Jam kerja</span><strong>{{ $jamKerja?->jam_masuk ? substr($jamKerja->jam_masuk, 0, 5) : "--:--" }} – {{ $jamKerja?->jam_pulang ? substr($jamKerja->jam_pulang, 0, 5) : "--:--" }}</strong></div></div>
         <div class="time-cards">
@@ -62,7 +62,9 @@
         </div>
 
         <div class="attendance-action">
-            @if ($presensiTidakHadir)
+            @if (!$hariKerjaHariIni)
+                <div class="attendance-message">Hari ini bukan jadwal kerja kantor. Kamu tidak perlu melakukan presensi.</div>
+            @elseif ($presensiTidakHadir)
                 <div class="attendance-message error">Status kehadiran hari ini sudah ditetapkan Tidak Hadir oleh admin. Jika ada kekeliruan, hubungi admin.</div>
             @elseif (!$sudahMasuk)
                 <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
