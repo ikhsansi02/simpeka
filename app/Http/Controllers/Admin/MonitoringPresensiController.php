@@ -3,16 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PengaturanJamKerja;
+use App\Models\Pengguna;
 use App\Models\Presensi;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MonitoringPresensiController extends Controller
 {
     public function index()
     {
-        $hariIni = now()->toDateString();
+        $pengaturan = PengaturanJamKerja::query()->first();
+        $zonaWaktu = $pengaturan?->zona_waktu ?: config('app.timezone');
+        $waktuSekarang = Carbon::now($zonaWaktu);
+        $tanggal = $waktuSekarang->toDateString();
 
         $presensi = Presensi::with('pengguna')
-            ->whereDate('tanggal', $hariIni)
+            ->whereDate('tanggal', $tanggal)
             ->orderByRaw('CASE WHEN waktu_masuk IS NULL THEN 1 ELSE 0 END')
             ->orderBy('waktu_masuk')
             ->get();
@@ -21,11 +30,129 @@ class MonitoringPresensiController extends Controller
         $totalTerlambat = $presensi->where('menit_terlambat', '>', 0)->count();
         $belumPulang = $presensi->filter(fn ($item) => $item->waktu_masuk && !$item->waktu_pulang)->count();
 
+        $jamPulang = $pengaturan
+            ? Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu)
+            : null;
+
+        $sudahLewatJamPulang = $jamPulang !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulang);
+        $perluVerifikasi = collect();
+
+        if ($sudahLewatJamPulang) {
+            $perluVerifikasi = Pengguna::query()
+                ->where('role', 'karyawan')
+                ->where('status_akun', 'Aktif')
+                ->where('status_kepegawaian', 'Aktif')
+                ->whereDoesntHave('presensi', fn ($query) => $query->whereDate('tanggal', $tanggal))
+                ->whereDoesntHave('cuti', function ($query) use ($tanggal) {
+                    $query->where('status', 'Disetujui')
+                        ->whereDate('tanggal_mulai', '<=', $tanggal)
+                        ->whereDate('tanggal_selesai', '>=', $tanggal);
+                })
+                ->with(['cuti' => function ($query) use ($tanggal) {
+                    $query->where('status', 'Menunggu')
+                        ->whereDate('tanggal_mulai', '<=', $tanggal)
+                        ->whereDate('tanggal_selesai', '>=', $tanggal);
+                }])
+                ->orderBy('nama')
+                ->get();
+        }
+
         return view('admin.monitoring-presensi.index', compact(
             'presensi',
             'totalPresensi',
             'totalTerlambat',
-            'belumPulang'
+            'belumPulang',
+            'pengaturan',
+            'jamPulang',
+            'sudahLewatJamPulang',
+            'perluVerifikasi'
         ));
+    }
+
+    public function tandaiTidakHadir(Request $request, Pengguna $pengguna)
+    {
+        abort_unless($pengguna->role === 'karyawan', 404);
+        abort_unless(
+            $pengguna->status_akun === 'Aktif' && $pengguna->status_kepegawaian === 'Aktif',
+            422,
+            'Hanya karyawan aktif yang dapat diverifikasi.'
+        );
+
+        $validated = $request->validate([
+            'catatan_verifikasi' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $pengaturan = PengaturanJamKerja::query()->first();
+        if (!$pengaturan) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Pengaturan jam kerja belum tersedia.',
+            ]);
+        }
+
+        $zonaWaktu = $pengaturan->zona_waktu ?: config('app.timezone');
+        $waktuSekarang = Carbon::now($zonaWaktu);
+        $tanggal = $waktuSekarang->toDateString();
+        $jamPulang = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+
+        if ($waktuSekarang->lt($jamPulang)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Verifikasi ketidakhadiran hanya tersedia setelah jam kerja berakhir.',
+            ]);
+        }
+
+        DB::transaction(function () use ($pengguna, $pengaturan, $waktuSekarang, $tanggal, $validated) {
+            Pengguna::query()->whereKey($pengguna->id)->lockForUpdate()->firstOrFail();
+
+            if (Presensi::query()->where('pengguna_id', $pengguna->id)->whereDate('tanggal', $tanggal)->exists()) {
+                throw ValidationException::withMessages([
+                    'presensi' => 'Karyawan ini sudah memiliki catatan presensi hari ini.',
+                ]);
+            }
+
+            $adaCutiDisetujui = $pengguna->cuti()
+                ->where('status', 'Disetujui')
+                ->whereDate('tanggal_mulai', '<=', $tanggal)
+                ->whereDate('tanggal_selesai', '>=', $tanggal)
+                ->exists();
+
+            if ($adaCutiDisetujui) {
+                throw ValidationException::withMessages([
+                    'presensi' => 'Karyawan memiliki cuti atau izin yang sudah disetujui pada tanggal ini.',
+                ]);
+            }
+
+            $adaCutiMenunggu = $pengguna->cuti()
+                ->where('status', 'Menunggu')
+                ->whereDate('tanggal_mulai', '<=', $tanggal)
+                ->whereDate('tanggal_selesai', '>=', $tanggal)
+                ->exists();
+
+            if ($adaCutiMenunggu) {
+                throw ValidationException::withMessages([
+                    'presensi' => 'Selesaikan pengajuan cuti atau izin yang masih menunggu keputusan terlebih dahulu.',
+                ]);
+            }
+
+            Presensi::query()->create([
+                'pengguna_id' => $pengguna->id,
+                'pengaturan_jam_kerja_id' => $pengaturan->id,
+                'tanggal' => $tanggal,
+                'waktu_masuk' => null,
+                'waktu_pulang' => null,
+                'latitude_masuk' => null,
+                'longitude_masuk' => null,
+                'latitude_pulang' => null,
+                'longitude_pulang' => null,
+                'status_kehadiran' => 'Tidak Hadir',
+                'menit_terlambat' => 0,
+                'diverifikasi_oleh' => auth()->id(),
+                'diverifikasi_pada' => $waktuSekarang,
+                'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.monitoring-presensi')
+            ->with('success', 'Status karyawan berhasil ditetapkan sebagai Tidak Hadir.');
     }
 }
