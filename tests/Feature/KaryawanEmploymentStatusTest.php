@@ -166,6 +166,14 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
 
         $this->assertSame('2026-12-27', $employee->fresh()->tanggal_akhir_skors->toDateString());
+
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Skors',
+            'status_baru' => 'Aktif',
+            'keterangan' => 'Masa skors selesai otomatis pada 28-12-2026.',
+            'diubah_oleh' => null,
+        ]);
     }
 
     public function test_suspension_is_not_ended_before_the_day_after_its_end_date(): void
