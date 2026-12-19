@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Karyawan;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cuti;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+class CutiController extends Controller
+{
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
+            'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'alasan' => ['required', 'string', 'min:5', 'max:2000'],
+        ], [
+            'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
+            'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'alasan.min' => 'Alasan minimal 5 karakter.',
+        ]);
+
+        $bentrok = $request->user()->cuti()
+            ->whereIn('status', ['Menunggu', 'Disetujui'])
+            ->whereDate('tanggal_mulai', '<=', $data['tanggal_selesai'])
+            ->whereDate('tanggal_selesai', '>=', $data['tanggal_mulai'])
+            ->exists();
+
+        if ($bentrok) {
+            throw ValidationException::withMessages([
+                'tanggal_mulai' => 'Tanggal tersebut bertabrakan dengan pengajuan cuti yang masih menunggu atau sudah disetujui.',
+            ]);
+        }
+
+        $request->user()->cuti()->create([
+            'tanggal_mulai' => $data['tanggal_mulai'],
+            'tanggal_selesai' => $data['tanggal_selesai'],
+            'alasan' => trim($data['alasan']),
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        return redirect()->route('karyawan.dashboard')
+            ->with('success', 'Pengajuan cuti berhasil dikirim dan menunggu persetujuan admin.');
+    }
+}
