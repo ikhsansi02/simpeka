@@ -102,6 +102,23 @@
                     </select>
                 </div>
             </div>
+
+            @php
+                $hariPilihan = old('hari_kerja', $jamKerja?->hari_kerja ?? [1, 2, 3, 4, 5]);
+                $daftarHari = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
+            @endphp
+            <div style="margin-top:8px;">
+                <label style="display:block;margin-bottom:10px;">Hari kerja</label>
+                <p class="muted" style="font-size:13px;margin-bottom:12px;">Pilih hari ketika karyawan dijadwalkan bekerja. Hari yang tidak dipilih tidak akan dihitung sebagai ketidakhadiran.</p>
+                <div class="working-days-grid">
+                    @foreach ($daftarHari as $nomorHari => $namaHari)
+                        <label class="working-day-option">
+                            <input type="checkbox" name="hari_kerja[]" value="{{ $nomorHari }}" @checked(in_array($nomorHari, array_map('intval', $hariPilihan), true))>
+                            <span>{{ $namaHari }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
         </section>
 
         <button type="submit" class="logout-button" style="background:#2563eb;padding:13px 22px;">
@@ -111,6 +128,10 @@
 
     <style>
         .settings-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+        .working-days-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
+        .working-day-option { display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer; }
+        .working-day-option input { width:16px;height:16px;accent-color:#2563eb; }
+        @media(max-width:600px) { .working-days-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         @media(max-width:600px) { .settings-grid { grid-template-columns:1fr;gap:0; } }
     </style>
 @endsection
