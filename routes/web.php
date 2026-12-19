@@ -47,6 +47,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'karyawan'])->name('dashboard');
+    Route::get('/presensi', [DashboardController::class, 'karyawan'])->name('presensi');
+    Route::get('/riwayat', [DashboardController::class, 'karyawan'])->name('riwayat');
+    Route::get('/cuti', [DashboardController::class, 'karyawan'])->name('cuti.index');
     Route::post('/cuti', [KaryawanCutiController::class, 'store'])->name('cuti.store');
     Route::post('/presensi/masuk', [PresensiController::class, 'masuk'])->middleware('throttle:10,1')->name('presensi.masuk');
     Route::post('/presensi/pulang', [PresensiController::class, 'pulang'])->middleware('throttle:10,1')->name('presensi.pulang');
