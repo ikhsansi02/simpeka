@@ -23,8 +23,8 @@ class KaryawanCutiTest extends TestCase
 
         $this->assertDatabaseHas('cuti', [
             'pengguna_id' => $employee->id,
-            'tanggal_mulai' => '2026-12-22',
-            'tanggal_selesai' => '2026-12-23',
+            'tanggal_mulai' => '2026-12-22 00:00:00',
+            'tanggal_selesai' => '2026-12-23 00:00:00',
             'alasan' => 'Keperluan keluarga',
             'status' => 'Menunggu',
         ]);
