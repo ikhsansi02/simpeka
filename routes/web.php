@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\CutiController;
 use App\Http\Controllers\Admin\KaryawanController;
+use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PresensiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -29,9 +31,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/cuti', [CutiController::class, 'index'])->name('cuti.index');
     Route::put('/cuti/{cuti}/status', [CutiController::class, 'updateStatus'])->name('cuti.updateStatus');
+
+    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 });
 
-Route::middleware(['auth', 'role:karyawan'])->group(function () {
-    Route::get('/karyawan/dashboard', [DashboardController::class, 'karyawan'])
-        ->name('karyawan.dashboard');
+Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'karyawan'])->name('dashboard');
+    Route::post('/presensi/masuk', [PresensiController::class, 'masuk'])->middleware('throttle:10,1')->name('presensi.masuk');
+    Route::post('/presensi/pulang', [PresensiController::class, 'pulang'])->middleware('throttle:10,1')->name('presensi.pulang');
 });
