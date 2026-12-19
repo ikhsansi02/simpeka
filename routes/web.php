@@ -1,14 +1,14 @@
 <?php
 
-use App\\Http\\Controllers\\Admin\\CutiController;
-use App\\Http\\Controllers\\Admin\\KaryawanController;
-use App\\Http\\Controllers\\Admin\\LaporanController;
-use App\\Http\\Controllers\\Admin\\PengaturanController;
-use App\\Http\\Controllers\\AuthController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\Karyawan\\CutiController as KaryawanCutiController;
-use App\\Http\\Controllers\\PresensiController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Admin\CutiController;
+use App\Http\Controllers\Admin\KaryawanController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Karyawan\CutiController as KaryawanCutiController;
+use App\Http\Controllers\PresensiController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
 
