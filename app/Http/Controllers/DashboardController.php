@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use App\Models\Presensi;
 use App\Models\PengaturanLokasi;
 use App\Models\PengaturanJamKerja;
+use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
@@ -68,6 +69,8 @@ class DashboardController extends Controller
         $waktuSekarang = now($zonaWaktu);
         $hariIni = $waktuSekarang->toDateString();
         $hariKerjaHariIni = $jamKerja?->bekerjaPada($waktuSekarang) ?? false;
+        $jamPulangHariIni = $jamKerja ? Carbon::parse($hariIni.' '.$jamKerja->jam_pulang, $zonaWaktu) : null;
+        $sudahLewatJamPulangHariIni = $hariKerjaHariIni && $jamPulangHariIni !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulangHariIni);
 
         $presensiHariIni = $pengguna->presensi()
             ->whereDate('tanggal', $hariIni)
@@ -108,7 +111,8 @@ class DashboardController extends Controller
             'jumlahCutiMenunggu',
             'lokasiKantor',
             'jamKerja',
-            'hariKerjaHariIni'
+            'hariKerjaHariIni',
+            'sudahLewatJamPulangHariIni'
         ));
     }
 }
