@@ -18,6 +18,9 @@ class Pengguna extends Authenticatable
         'password',
         'role',
         'status_akun',
+        'status_kepegawaian',
+        'tanggal_keluar',
+        'alasan_keluar',
     ];
 
     protected $hidden = [
@@ -29,6 +32,7 @@ class Pengguna extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'tanggal_keluar' => 'date',
         ];
     }
 
