@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Models\Pengguna;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use App\\Models\\Pengguna;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Tests\\TestCase;
 
 class AuthenticationTest extends TestCase
 {
@@ -68,5 +68,40 @@ class AuthenticationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('karyawan.dashboard'))
             ->assertForbidden();
+    }
+
+    public function test_deactivated_employee_is_logged_out_and_cannot_continue_existing_session(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($employee);
+
+        $employee->update(['status_akun' => 'Nonaktif']);
+
+        $this->get(route('karyawan.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_admin_is_logged_out_and_cannot_continue_existing_session(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin);
+
+        $admin->update(['status_akun' => 'Nonaktif']);
+
+        $this->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 }
