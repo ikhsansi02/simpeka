@@ -164,4 +164,33 @@ class RoleAccessTest extends TestCase
         ]);
     }
 
+
+    public function test_admin_cannot_create_employee_with_tampered_role_or_account_status(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.karyawan.store'), [
+                'nama' => 'Karyawan Baru',
+                'jabatan' => 'Staff',
+                'no_telp' => '081234567890',
+                'email' => 'karyawan-baru@example.test',
+                'password' => 'StrongPassword123!',
+                'role' => 'admin',
+                'status_akun' => 'Nonaktif',
+                'status_kepegawaian' => 'Resign',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'nama' => 'Karyawan Baru',
+            'email' => 'karyawan-baru@example.test',
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+            'status_kepegawaian' => 'Aktif',
+        ]);
+    }
+
 }
