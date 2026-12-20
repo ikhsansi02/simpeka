@@ -17,7 +17,7 @@ class DashboardDataTest extends TestCase
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
-        $scheduleId = \Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
+        $scheduleId = \Illuminate\Support\Facades\\Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
             'nama_pengaturan' => 'Reguler',
             'jam_masuk' => '08:00:00',
             'jam_pulang' => '17:00:00',
@@ -60,7 +60,7 @@ class DashboardDataTest extends TestCase
     public function test_admin_dashboard_uses_office_timezone_for_daily_attendance(): void
     {
         config(['app.timezone' => 'UTC']);
-        $this->travelTo(\\Illuminate\\Support\\Carbon::parse('2026-12-20 17:30:00', 'UTC'));
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-20 17:30:00', 'UTC'));
 
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
