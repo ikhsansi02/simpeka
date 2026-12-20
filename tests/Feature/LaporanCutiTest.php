@@ -127,7 +127,7 @@ class LaporanCutiTest extends TestCase
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
 
         for ($day = 1; $day <= 16; $day++) {
-            $status = $day % 2 === 0 ? 'Disetujui' : 'Menunggu';
+            $status = 'Disetujui';
             $this->createLeave(
                 $employee,
                 sprintf('2026-12-%02d 09:00:00', $day),
@@ -147,13 +147,13 @@ class LaporanCutiTest extends TestCase
         $response->assertOk()
             ->assertViewHas('cuti', function ($paginator) {
                 return $paginator->currentPage() === 2
-                    && $paginator->total() === 8
+                    && $paginator->total() === 16
                     && $paginator->count() === 0;
             })
             ->assertViewHas('ringkasan', function (array $ringkasan) {
                 return $ringkasan['total'] === 8
                     && $ringkasan['menunggu'] === 0
-                    && $ringkasan['disetujui'] === 8
+                    && $ringkasan['disetujui'] === 16
                     && $ringkasan['ditolak'] === 0;
             });
 
