@@ -16,11 +16,8 @@
 .report-summary article{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
 .report-summary span{color:#64748b;font-size:12px}
 .report-summary strong{color:#172554;font-size:25px}
-.report-table-wrap{overflow-x:auto}
 .report-table{width:100%;border-collapse:collapse;min-width:900px}
 .report-table-attendance{min-width:1000px}
-.report-table th,.report-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #e8edf4;font-size:12px}
-.report-table th{background:#f1f5f9;color:#475569;font-size:11px;white-space:nowrap}
 .report-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
 .report-on-time{background:#ecfdf5;color:#047857}
 .report-late{background:#fffbeb;color:#b45309}
