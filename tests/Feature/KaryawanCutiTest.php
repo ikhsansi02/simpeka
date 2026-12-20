@@ -324,4 +324,20 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
+    public function test_employee_cannot_submit_leave_with_whitespace_only_reason(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
+            ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti tahunan',
+                'tanggal_mulai' => '2026-12-22',
+                'tanggal_selesai' => '2026-12-23',
+                'alasan' => '     ',
+            ])->assertRedirect(route('karyawan.cuti.index'))
+              ->assertSessionHasErrors('alasan');
+
+        $this->assertDatabaseCount('cuti', 0);
+    }
+
 }
