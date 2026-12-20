@@ -36,6 +36,29 @@ class KaryawanEmploymentStatusTest extends TestCase
         $this->assertFalse(Hash::check('OldPassword123!', $employee->password));
     }
 
+    public function test_admin_cannot_change_employee_password_to_a_value_shorter_than_eight_characters(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'password' => 'OldPassword123!',
+        ]);
+
+        $oldPasswordHash = $employee->password;
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+                'password' => 'short',
+            ])
+            ->assertSessionHasErrors('password');
+
+        $this->assertSame($oldPasswordHash, $employee->fresh()->password);
+    }
+
     public function test_omitting_employee_password_keeps_the_existing_password(): void
     {
         $admin = Pengguna::factory()->admin()->create();
