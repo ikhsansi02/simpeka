@@ -591,4 +591,50 @@ class KaryawanEmploymentStatusTest extends TestCase
         $this->assertDatabaseCount('riwayat_skors', 0);
     }
 
+
+    public function test_updating_an_existing_suspension_updates_its_history_instead_of_duplicating_it(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Alasan awal',
+        ]);
+
+        $riwayatSkors = $employee->riwayatSkors()->create([
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_akhir' => '2026-12-27',
+            'alasan' => 'Alasan awal',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+                'tanggal_mulai_skors' => '2026-12-21',
+                'tanggal_akhir_skors' => '2026-12-29',
+                'alasan_skors' => 'Alasan diperbarui',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseCount('riwayat_skors', 1);
+        $this->assertDatabaseHas('riwayat_skors', [
+            'id' => $riwayatSkors->id,
+            'pengguna_id' => $employee->id,
+            'tanggal_mulai' => '2026-12-21',
+            'tanggal_akhir' => '2026-12-29',
+            'alasan' => 'Alasan diperbarui',
+        ]);
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'tanggal_mulai_skors' => '2026-12-21',
+            'tanggal_akhir_skors' => '2026-12-29',
+            'alasan_skors' => 'Alasan diperbarui',
+        ]);
+    }
+
 }
