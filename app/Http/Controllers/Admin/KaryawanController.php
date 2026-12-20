@@ -15,15 +15,15 @@ class KaryawanController extends Controller
     {
         $skorsService->aktifkanSkorsSelesai();
 
-        $search = trim((string) $request->query('search', ''));
-        $statusKepegawaian = $request->query('status_kepegawaian');
-        $statusAkun = $request->query('status_akun');
-
-        $request->validate([
+        $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status_kepegawaian' => ['nullable', Rule::in(['Aktif', 'Skors', 'Resign', 'Diberhentikan', 'Kontrak Berakhir'])],
             'status_akun' => ['nullable', Rule::in(['Aktif', 'Nonaktif'])],
         ]);
+
+        $search = trim($filters['search'] ?? '');
+        $statusKepegawaian = $filters['status_kepegawaian'] ?? null;
+        $statusAkun = $filters['status_akun'] ?? null;
 
         $karyawan = Pengguna::where('role', 'karyawan')
             ->when($statusKepegawaian, fn ($query, $status) => $query->where('status_kepegawaian', $status))
