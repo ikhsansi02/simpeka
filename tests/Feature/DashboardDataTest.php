@@ -52,7 +52,7 @@ class DashboardDataTest extends TestCase
             ->assertOk()
             ->assertSee('Karyawan Aktif')
             ->assertSee('Presensi Hari Ini')
-            ->assertSee('Terlambat Hari Ini')
+            ->assertSee('Terlambat</p>', false)
             ->assertSee('Keperluan keluarga')
             ->assertSee($employee->nama);
     }
