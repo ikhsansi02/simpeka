@@ -1,6 +1,44 @@
 const attendanceSection = document.querySelector('.employee-attendance');
 const attendanceTimezone = attendanceSection?.dataset.timezone || 'Asia/Jakarta';
 const serverTimeOffset = attendanceSection ? (Number(attendanceSection.dataset.serverNow) * 1000) - Date.now() : 0;
+function updateClockOutAvailability() {
+    const container = document.getElementById('clockOutAvailability');
+    if (!attendanceSection || !container) return;
+
+    const opensAt = Number(attendanceSection.dataset.clockOutOpensAt);
+    const deadline = Number(attendanceSection.dataset.clockOutDeadline);
+    if (!Number.isFinite(opensAt) || !Number.isFinite(deadline) || opensAt <= 0 || deadline <= 0) return;
+
+    const now = Math.floor((Date.now() + serverTimeOffset) / 1000);
+    const state = now < opensAt ? 'waiting' : (now < deadline ? 'available' : 'expired');
+    if (container.dataset.state === state) return;
+
+    container.dataset.state = state;
+    container.replaceChildren();
+
+    if (state === 'available') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'primary-action';
+        button.id = 'clockOutButton';
+        button.innerHTML = '<span>◎</span> Presensi Pulang';
+        button.addEventListener('click', () => kirimPresensi('pulang'));
+        container.append(button);
+
+        const note = document.createElement('div');
+        note.className = 'attendance-message';
+        note.textContent = 'Batas presensi pulang sampai pukul ' + new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(deadline * 1000));
+        container.append(note);
+    } else {
+        const note = document.createElement('div');
+        note.className = state === 'expired' ? 'attendance-message error' : 'attendance-message';
+        note.textContent = state === 'expired'
+            ? 'Batas presensi pulang telah lewat. Presensimu menunggu verifikasi admin.'
+            : 'Presensi pulang tersedia mulai pukul ' + new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(opensAt * 1000));
+        container.append(note);
+    }
+}
+
 function updateLiveClock() {
     if (!attendanceSection) return;
     const now = new Date(Date.now() + serverTimeOffset);
@@ -9,6 +47,7 @@ function updateLiveClock() {
     if (!clock || !date) return;
     clock.textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(now);
     date.textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, weekday:'long', day:'2-digit', month:'long', year:'numeric'}).format(now);
+    updateClockOutAvailability();
 }
 updateLiveClock();
 if (attendanceSection) window.setInterval(updateLiveClock, 1000);
