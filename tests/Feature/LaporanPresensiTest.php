@@ -59,6 +59,7 @@ class LaporanPresensiTest extends TestCase
             ->assertSee($other->nama)
             ->assertSee('Terlambat')
             ->assertSee('Total catatan')
+            ->assertSee('Hadir')
             ->assertSee('Verifikator')
             ->assertSee('Catatan verifikasi')
             ->assertViewHas('ringkasan', function (array $ringkasan) {
