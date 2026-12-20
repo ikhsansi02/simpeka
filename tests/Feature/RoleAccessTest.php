@@ -116,4 +116,18 @@ class RoleAccessTest extends TestCase
         $this->assertGuest();
     }
 
+
+    public function test_inactive_admin_cannot_continue_using_admin_routes(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Nonaktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
 }
