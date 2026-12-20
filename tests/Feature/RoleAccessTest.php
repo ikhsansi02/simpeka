@@ -27,7 +27,9 @@ class RoleAccessTest extends TestCase
             route('admin.karyawan.edit', $employee),
             route('admin.cuti.index'),
             route('admin.laporan.index'),
+            route('admin.laporan.export'),
             route('admin.laporan.cuti'),
+            route('admin.laporan.cuti.export'),
             route('admin.pengaturan.index'),
         ];
 
@@ -56,6 +58,35 @@ class RoleAccessTest extends TestCase
         foreach ($employeePages as $url) {
             $this->get($url)->assertForbidden();
         }
+    }
+
+    public function test_employee_cannot_invoke_admin_mutation_endpoints(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($employee);
+
+        $this->post(route('admin.karyawan.store'))->assertForbidden();
+
+        $this->put(route('admin.pengaturan.update'))->assertForbidden();
+    }
+
+    public function test_admin_cannot_invoke_employee_mutation_endpoints(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin);
+
+        $this->post(route('karyawan.cuti.store'))->assertForbidden();
+
+        $this->post(route('karyawan.presensi.masuk'))->assertForbidden();
+
+        $this->post(route('karyawan.presensi.pulang'))->assertForbidden();
     }
 
     public function test_guest_is_redirected_from_admin_pages_to_login(): void
