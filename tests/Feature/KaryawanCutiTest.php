@@ -437,4 +437,20 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
+
+    public function test_admin_cannot_submit_employee_leave_request_through_employee_endpoint(): void
+    {
+        $admin = Pengguna::factory()->admin()->create(['status_akun' => 'Aktif']);
+
+        $this->actingAs($admin)
+            ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti tahunan',
+                'tanggal_mulai' => '2026-12-22',
+                'tanggal_selesai' => '2026-12-23',
+                'alasan' => 'Pengujian akses admin.',
+            ])->assertForbidden();
+
+        $this->assertDatabaseCount('cuti', 0);
+    }
+
 }
