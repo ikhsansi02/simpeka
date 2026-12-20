@@ -15,12 +15,29 @@
         @if (session('success'))
             <div style="padding:12px;margin-bottom:16px;background:#dcfce7;color:#166534;border-radius:8px;">{{ session('success') }}</div>
         @endif
-        <form method="GET" action="{{ route('admin.karyawan.index') }}" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
-            <input type="search" name="search" value="{{ $search }}" placeholder="Cari nama atau email karyawan..." aria-label="Cari nama atau email karyawan"
-                   style="flex:1;min-width:220px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;">
-            <button type="submit" style="background:#2563eb;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer;">Cari</button>
-            @if ($search !== '')
-                <a href="{{ route('admin.karyawan.index') }}" style="background:#e2e8f0;color:#334155;padding:10px 16px;border-radius:8px;text-decoration:none;">Reset</a>
+        <form method="GET" action="{{ route('admin.karyawan.index') }}" style="display:grid;grid-template-columns:minmax(220px,2fr) repeat(2,minmax(160px,1fr)) auto auto;gap:10px;align-items:end;margin-bottom:18px;">
+            <label style="display:grid;gap:6px;color:#475569;font-size:12px;font-weight:600;">Cari karyawan
+                <input type="search" name="search" value="{{ $search }}" placeholder="Nama atau email..." aria-label="Cari nama atau email karyawan"
+                       style="width:100%;min-width:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;">
+            </label>
+            <label style="display:grid;gap:6px;color:#475569;font-size:12px;font-weight:600;">Status kepegawaian
+                <select name="status_kepegawaian" style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+                    <option value="">Semua status</option>
+                    @foreach (['Aktif', 'Skors', 'Resign', 'Diberhentikan', 'Kontrak Berakhir'] as $status)
+                        <option value="{{ $status }}" @selected($statusKepegawaian === $status)>{{ $status }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label style="display:grid;gap:6px;color:#475569;font-size:12px;font-weight:600;">Status akun
+                <select name="status_akun" style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;background:white;">
+                    <option value="">Semua status</option>
+                    <option value="Aktif" @selected($statusAkun === 'Aktif')>Aktif</option>
+                    <option value="Nonaktif" @selected($statusAkun === 'Nonaktif')>Nonaktif</option>
+                </select>
+            </label>
+            <button type="submit" style="background:#2563eb;color:white;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;">Terapkan</button>
+            @if ($search !== '' || $statusKepegawaian || $statusAkun)
+                <a href="{{ route('admin.karyawan.index') }}" style="background:#e2e8f0;color:#334155;padding:11px 16px;border-radius:8px;text-decoration:none;text-align:center;">Reset</a>
             @endif
         </form>
         <div style="overflow-x:auto;">
@@ -51,7 +68,7 @@
                         <td style="padding:12px;white-space:nowrap;"><a href="{{ route('admin.karyawan.show', $item->id) }}" style="color:#0f766e;text-decoration:none;margin-right:10px;">Detail</a><a href="{{ route('admin.karyawan.edit', $item->id) }}" style="color:#2563eb;text-decoration:none;">Edit</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="padding:24px;text-align:center;color:#64748b;">{{ $search !== '' ? 'Karyawan tidak ditemukan.' : 'Belum ada data karyawan.' }}</td></tr>
+                    <tr><td colspan="6" style="padding:24px;text-align:center;color:#64748b;">{{ $search !== '' || $statusKepegawaian || $statusAkun ? 'Tidak ada karyawan yang sesuai dengan filter.' : 'Belum ada data karyawan.' }}</td></tr>
                 @endforelse
                 </tbody>
             </table>
