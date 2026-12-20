@@ -4,10 +4,10 @@
 
 @section('content')
 <div class="admin-dashboard">
-    <header class="page-intro">
-        <h1>Dashboard Admin</h1>
-        <p>Ringkasan aktivitas, kehadiran, dan informasi operasional SIMPEKA hari ini.</p>
-    </header>
+    @include('admin.partials.page-intro', [
+        'title' => 'Dashboard Admin',
+        'description' => 'Ringkasan aktivitas, kehadiran, dan informasi operasional SIMPEKA hari ini.',
+    ])
 
     <section class="dashboard-section">
         <div class="section-heading"><div><h2>Ringkasan Karyawan</h2><p>Informasi akun karyawan yang terdaftar.</p></div>
