@@ -4,8 +4,6 @@
 .report-filters{display:grid;gap:14px;align-items:end}
 .report-filters-attendance{grid-template-columns:repeat(3,minmax(0,1fr))}
 .report-filters-leave{grid-template-columns:repeat(4,minmax(0,1fr))}
-.report-filters label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:600}
-.report-filters input,.report-filters select{width:100%;min-width:0;padding:10px 11px;border:1px solid #d8e1ed;border-radius:8px;background:#fff;color:#172554;font:inherit}
 .report-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .report-button,.report-reset{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
 .report-reset{background:#eef2f7;color:#475569}
