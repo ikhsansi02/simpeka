@@ -7,10 +7,10 @@
 <link rel="stylesheet" href="{{ asset('css/admin-monitoring-presensi.css') }}">
 <script src="{{ asset('js/admin-monitoring-presensi.js') }}" defer></script>
 
-<header class="page-intro">
-    <h1>Monitoring Presensi</h1>
-    <p>Pantau kehadiran karyawan dan status presensi pada {{ $tanggalTampilan }}.</p>
-</header>
+@include('admin.partials.page-intro', [
+        'title' => 'Monitoring Presensi',
+        'description' => 'Pantau kehadiran karyawan dan status presensi pada '.$tanggalTampilan.,
+    ])
 
 @include('admin.partials.flash-alerts', [
     'successClass' => 'admin-monitoring-alert admin-monitoring-alert--success',
