@@ -1,6 +1,6 @@
 .record-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;align-items:end}
 .record-actions{grid-column:1/-1;display:flex;gap:9px}
-.record-actions button,.record-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.record-actions button,.record-actions a{padding:10px 16px;background:#2563eb;color:#fff}
 .record-actions a{background:#eef2f7;color:#475569}
 .record-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .record-summary article{display:flex;flex-direction:column;gap:8px;min-width:0;padding:17px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
