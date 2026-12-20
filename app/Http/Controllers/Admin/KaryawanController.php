@@ -25,6 +25,10 @@ class KaryawanController extends Controller
         $statusKepegawaian = $filters['status_kepegawaian'] ?? null;
         $statusAkun = $filters['status_akun'] ?? null;
 
+        $totalKaryawan = Pengguna::where('role', 'karyawan')->count();
+        $karyawanAktif = Pengguna::where('role', 'karyawan')->where('status_akun', 'Aktif')->count();
+        $karyawanNonaktif = Pengguna::where('role', 'karyawan')->where('status_akun', 'Nonaktif')->count();
+
         $karyawan = Pengguna::where('role', 'karyawan')
             ->when($statusKepegawaian, fn ($query, $status) => $query->where('status_kepegawaian', $status))
             ->when($statusAkun, fn ($query, $status) => $query->where('status_akun', $status))
@@ -40,7 +44,7 @@ class KaryawanController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.karyawan.index', compact('karyawan', 'search', 'statusKepegawaian', 'statusAkun'));
+        return view('admin.karyawan.index', compact('karyawan', 'search', 'statusKepegawaian', 'statusAkun', 'totalKaryawan', 'karyawanAktif', 'karyawanNonaktif'));
     }
 
     public function create()
