@@ -4,10 +4,10 @@
 @section('page-title', 'Laporan')
 
 @section('content')
-    <div class="welcome">
-        <h2>Laporan Presensi Karyawan</h2>
-        <p>Rekap kehadiran berdasarkan rentang tanggal dan karyawan.</p>
-    </div>
+    <header class="page-intro">
+        <h1>Laporan Presensi Karyawan</h1>
+        <p>Lihat dan unduh rekap kehadiran karyawan berdasarkan periode dan nama karyawan.</p>
+    </header>
 
     <nav class="report-tabs" aria-label="Jenis laporan">
         <a class="active" href="{{ route('admin.laporan.index') }}">Laporan Presensi</a>
