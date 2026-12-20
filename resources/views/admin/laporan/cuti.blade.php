@@ -78,7 +78,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="report-pagination">{{ $cuti->links() }}</div>
+        @include('admin.partials.pagination', ['paginator' => $cuti, 'class' => 'report-pagination'])
     </section>
 @endsection
 
