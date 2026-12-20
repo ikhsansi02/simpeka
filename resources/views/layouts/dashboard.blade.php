@@ -282,7 +282,7 @@
             .admin-sidebar{position:static;width:100%;min-height:auto;padding:14px;display:block}
             .sidebar-brand{padding:4px 8px 14px;font-size:22px}
             .sidebar-logout{margin-top:12px;padding:8px 0 0}
-            .sidebar-logout form{display:flex;justify-content:flex-end}
+            .sidebar-logout form{display:flex;justify-content:flex-start}
             .sidebar-logout button{width:auto}
 
             .sidebar-caption {
@@ -434,7 +434,7 @@
                 <div class="topbar-title">@yield('page-title', 'Dashboard Admin')</div>
                 <div class="topbar-meta">
                     <div class="topbar-date">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
-                    <div class="topbar-user"><strong>{{ auth()->user()->nama }}</strong><span>{{ auth()->user()->jabatan ?: 'Administrator' }}</span></div>
+                    <div class="topbar-user"><strong>{{ auth()->user()->nama }}</strong><span>Administrator</span></div>
                 </div>
             </header>
 
