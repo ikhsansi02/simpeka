@@ -122,7 +122,7 @@ class MonitoringPresensiTest extends TestCase
             ->assertRedirect(route('admin.monitoring-presensi'))
             ->assertSessionHas('success');
 
-        $presensiTidakHadir = \\App\\Models\\Presensi::query()
+        $presensiTidakHadir = \App\Models\Presensi::query()
             ->where('pengguna_id', $employee->id)
             ->whereDate('tanggal', '2026-12-20')
             ->whereNull('waktu_masuk')
