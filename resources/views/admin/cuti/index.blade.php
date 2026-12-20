@@ -88,8 +88,6 @@
             </table>
         </div>
 
-        <div class="admin-cuti-pagination">
-            {{ $cuti->links() }}
-        </div>
+        @include('admin.partials.pagination', ['paginator' => $cuti, 'class' => 'admin-cuti-pagination'])
     </div>
 @endsection
