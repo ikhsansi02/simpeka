@@ -122,16 +122,18 @@ class MonitoringPresensiTest extends TestCase
             ->assertRedirect(route('admin.monitoring-presensi'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('presensi', [
-            'pengguna_id' => $employee->id,
-            'tanggal' => '2026-12-20',
-            'waktu_masuk' => null,
-            'latitude_masuk' => null,
-            'longitude_masuk' => null,
-            'status_kehadiran' => 'Tidak Hadir',
-            'diverifikasi_oleh' => $admin->id,
-            'catatan_verifikasi' => 'Tidak ada kabar sampai jam kerja selesai.',
-        ]);
+        $presensiTidakHadir = \\App\\Models\\Presensi::query()
+            ->where('pengguna_id', $employee->id)
+            ->whereDate('tanggal', '2026-12-20')
+            ->whereNull('waktu_masuk')
+            ->whereNull('latitude_masuk')
+            ->whereNull('longitude_masuk')
+            ->where('status_kehadiran', 'Tidak Hadir')
+            ->where('diverifikasi_oleh', $admin->id)
+            ->where('catatan_verifikasi', 'Tidak ada kabar sampai jam kerja selesai.')
+            ->exists();
+
+        $this->assertTrue($presensiTidakHadir, 'Presensi Tidak Hadir seharusnya tersimpan untuk karyawan pada tanggal tersebut.');
     }
 
     public function test_admin_cannot_finalize_absence_while_leave_request_is_pending(): void
