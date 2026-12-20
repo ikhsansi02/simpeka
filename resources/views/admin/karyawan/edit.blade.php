@@ -17,9 +17,24 @@
                 <label for="nama" style="display:block;margin-bottom:8px;font-weight:600;">Nama Karyawan</label>
                 <input type="text" id="nama" name="nama" value="{{ old('nama', $karyawan->nama) }}" required maxlength="100" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
             </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px;">
+                <div>
+                    <label for="jabatan" style="display:block;margin-bottom:8px;font-weight:600;">Jabatan</label>
+                    <input type="text" id="jabatan" name="jabatan" value="{{ old('jabatan', $karyawan->jabatan) }}" maxlength="100" placeholder="Contoh: Staf Administrasi" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
+                </div>
+                <div>
+                    <label for="no_telp" style="display:block;margin-bottom:8px;font-weight:600;">Nomor Telepon</label>
+                    <input type="tel" id="no_telp" name="no_telp" value="{{ old('no_telp', $karyawan->no_telp) }}" maxlength="20" placeholder="Contoh: 081234567890" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
+                </div>
+            </div>
             <div style="margin-bottom:18px;">
                 <label for="email" style="display:block;margin-bottom:8px;font-weight:600;">Email</label>
                 <input type="email" id="email" name="email" value="{{ old('email', $karyawan->email) }}" required maxlength="150" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;">
+            </div>
+            <div style="margin-bottom:18px;">
+                <label for="peran" style="display:block;margin-bottom:8px;font-weight:600;">Peran</label>
+                <input type="text" id="peran" value="{{ ucfirst($karyawan->role) }}" disabled style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#64748b;">
+                <small style="display:block;margin-top:6px;color:#64748b;">Peran akun dikelola berdasarkan jenis akun dan tidak diubah dari formulir data karyawan.</small>
             </div>
             <div style="margin-bottom:18px;">
                 <label for="password" style="display:block;margin-bottom:8px;font-weight:600;">Password Baru (Opsional)</label>
