@@ -177,7 +177,27 @@ class MonitoringPresensiTest extends TestCase
             ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
             ->assertForbidden();
 
-        $this->assertDatabaseCount('presensi', 0);
+        $attendance = \\App\\Models\\Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-20',
+            'waktu_masuk' => Carbon::parse('2026-12-20 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($employee)
+            ->post(route('admin.monitoring-presensi.verifikasi-lupa-pulang', $attendance))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('presensi', [
+            'id' => $attendance->id,
+            'status_kehadiran' => 'Hadir',
+            'diverifikasi_oleh' => null,
+        ]);
+        $this->assertDatabaseCount('presensi', 1);
     }
 
     public function test_admin_can_verify_employee_who_forgot_to_clock_out(): void
@@ -198,6 +218,13 @@ class MonitoringPresensiTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.monitoring-presensi.verifikasi-lupa-pulang', $attendance), [
                 'catatan_verifikasi' => 'Dikonfirmasi oleh admin.',
+                'pengguna_id' => 999999,
+                'tanggal' => '2020-01-01',
+                'waktu_masuk' => '2020-01-01 00:00:00',
+                'waktu_pulang' => '2020-01-01 17:00:00',
+                'status_kehadiran' => 'Hadir',
+                'diverifikasi_oleh' => 999999,
+                'diverifikasi_pada' => '2020-01-01 17:00:00',
             ])
             ->assertRedirect(route('admin.monitoring-presensi'))
             ->assertSessionHas('success');
