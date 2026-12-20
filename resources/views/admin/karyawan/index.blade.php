@@ -4,133 +4,56 @@
 @section('page-title', 'Data Karyawan')
 
 @section('content')
-    <div class="welcome">
-        <h2>Data Karyawan</h2>
-        <p>Kelola informasi, peran, dan status kepegawaian seluruh karyawan.</p>
-    </div>
-
-    @if (session('success'))
-        <div class="employee-alert employee-alert-success">{{ session('success') }}</div>
-    @endif
-
-    <section class="employee-toolbar">
-        <div>
-            <h3>Daftar Karyawan</h3>
-            <p>Informasi karyawan yang terdaftar dalam sistem SIMPEKA.</p>
-        </div>
+    <section class="employee-page-heading">
+        <div><h1>Kelola Data Karyawan</h1><p>Kelola identitas, jabatan, peran, dan akses akun karyawan.</p></div>
         <button class="employee-button employee-button-primary" type="button" id="openEmployeeModal">＋ Tambah Karyawan</button>
+    </section>
+    @if (session('success'))<div class="employee-alert employee-alert-success">{{ session('success') }}</div>@endif
+
+    <section class="employee-search-panel">
+        <form method="GET" action="{{ route('admin.karyawan.index') }}" class="employee-filters">
+            <label class="employee-field employee-search-field"><span>Nama / Email</span><input type="search" name="search" value="{{ $search }}" placeholder="Cari nama atau email karyawan..."></label>
+            <label class="employee-field"><span>Status Akun</span><select name="status_akun"><option value="">Semua status</option><option value="Aktif" @selected($statusAkun === 'Aktif')>Aktif</option><option value="Nonaktif" @selected($statusAkun === 'Nonaktif')>Nonaktif</option></select></label>
+            <div class="employee-filter-actions"><button class="employee-button employee-button-primary" type="submit">Cari</button>@if ($search !== '' || $statusAkun)<a class="employee-button employee-button-light" href="{{ route('admin.karyawan.index') }}">Reset</a>@endif</div>
+        </form>
+    </section>
+
+    <section class="employee-stats">
+        <article class="employee-stat-card"><span>Total Karyawan</span><div><strong>{{ $totalKaryawan }}</strong><small>Seluruh akun terdaftar</small></div></article>
+        <article class="employee-stat-card"><span>Karyawan Aktif</span><div><strong class="stat-active">{{ $karyawanAktif }}</strong><small>Dapat melakukan presensi</small></div></article>
+        <article class="employee-stat-card"><span>Karyawan Nonaktif</span><div><strong class="stat-inactive">{{ $karyawanNonaktif }}</strong><small>Akses presensi dinonaktifkan</small></div></article>
     </section>
 
     <section class="panel employee-list-panel">
-        <form method="GET" action="{{ route('admin.karyawan.index') }}" class="employee-filters">
-            <label class="employee-field employee-search-field">
-                <span>Pencarian</span>
-                <input type="search" name="search" value="{{ $search }}" placeholder="Cari nama, email, jabatan, atau no. telepon...">
-            </label>
-            <label class="employee-field">
-                <span>Status Kepegawaian</span>
-                <select name="status_kepegawaian">
-                    <option value="">Semua status</option>
-                    @foreach (['Aktif', 'Skors', 'Resign', 'Diberhentikan', 'Kontrak Berakhir'] as $status)
-                        <option value="{{ $status }}" @selected($statusKepegawaian === $status)>{{ $status }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <label class="employee-field">
-                <span>Status Akun</span>
-                <select name="status_akun">
-                    <option value="">Semua status</option>
-                    <option value="Aktif" @selected($statusAkun === 'Aktif')>Aktif</option>
-                    <option value="Nonaktif" @selected($statusAkun === 'Nonaktif')>Nonaktif</option>
-                </select>
-            </label>
-            <div class="employee-filter-actions">
-                <button class="employee-button employee-button-primary" type="submit">Terapkan</button>
-                @if ($search !== '' || $statusKepegawaian || $statusAkun)
-                    <a class="employee-button employee-button-light" href="{{ route('admin.karyawan.index') }}">Reset</a>
-                @endif
-            </div>
-        </form>
-
+        <div class="employee-list-heading"><div><h2>Daftar Karyawan</h2><p>{{ $totalKaryawan }} karyawan terdaftar · {{ $karyawanAktif }} aktif · {{ $karyawanNonaktif }} nonaktif</p></div></div>
         <div class="employee-table-wrap">
             <table class="employee-table">
-                <thead>
-                    <tr>
-                        <th class="employee-number">No.</th>
-                        <th>Nama Karyawan</th>
-                        <th>Jabatan</th>
-                        <th>No. Telepon</th>
-                        <th>Peran</th>
-                        <th>Status</th>
-                        <th>Status Akun</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Nama</th><th>Email / Identitas</th><th>Jabatan</th><th>No. Telepon</th><th>Peran</th><th>Status Akun</th><th>Aksi</th></tr></thead>
                 <tbody>
                     @forelse ($karyawan as $item)
                         <tr>
-                            <td class="employee-number">{{ $karyawan->firstItem() + $loop->index }}</td>
-                            <td>
-                                <div class="employee-name">{{ $item->nama }}</div>
-                                <div class="employee-secondary">{{ $item->email }}</div>
-                            </td>
+                            <td class="employee-name">{{ $item->nama }}</td>
+                            <td><div>{{ $item->email }}</div><small class="employee-id">KRY-{{ str_pad($item->id, 3, '0', STR_PAD_LEFT) }}</small></td>
                             <td>{{ $item->jabatan ?: '—' }}</td>
-                            <td>
-                                @if ($item->no_telp)
-                                    <a class="employee-phone" href="tel:{{ preg_replace('/[^0-9+]/', '', $item->no_telp) }}">{{ $item->no_telp }}</a>
-                                @else
-                                    <span class="employee-secondary">Belum diisi</span>
-                                @endif
-                            </td>
+                            <td>@if ($item->no_telp)<a class="employee-phone" href="tel:{{ preg_replace('/[^0-9+]/', '', $item->no_telp) }}">{{ $item->no_telp }}</a>@else<span class="employee-muted">—</span>@endif</td>
                             <td><span class="employee-role">{{ ucfirst($item->role) }}</span></td>
-                            <td>
-                                @php
-                                    $employmentTone = ($item->status_kepegawaian ?? 'Aktif') === 'Aktif' ? 'success' : (($item->status_kepegawaian ?? '') === 'Skors' ? 'warning' : 'danger');
-                                @endphp
-                                <span class="employee-status employee-status-{{ $employmentTone }}">{{ $item->status_kepegawaian ?? 'Aktif' }}</span>
-                                @if ($item->status_kepegawaian === 'Skors' && $item->tanggal_mulai_skors && $item->tanggal_akhir_skors)
-                                    <div class="employee-secondary employee-status-note">{{ $item->tanggal_mulai_skors->format('d/m/Y') }} – {{ $item->tanggal_akhir_skors->format('d/m/Y') }}</div>
-                                @elseif ($item->tanggal_keluar)
-                                    <div class="employee-secondary employee-status-note">Keluar: {{ $item->tanggal_keluar->format('d/m/Y') }}</div>
-                                @endif
-                            </td>
-                            <td><span class="employee-status employee-status-{{ $item->status_akun === 'Aktif' ? 'success' : 'danger' }}">{{ $item->status_akun }}</span></td>
-                            <td>
-                                <div class="employee-row-actions">
-                                    <a href="{{ route('admin.karyawan.show', $item->id) }}">Detail</a>
-                                    <a href="{{ route('admin.karyawan.edit', $item->id) }}">Edit</a>
-                                </div>
-                            </td>
+                            <td><span class="employee-status employee-status-{{ $item->status_akun === 'Aktif' ? 'success' : 'inactive' }}">{{ $item->status_akun }}</span></td>
+                            <td><a class="employee-edit-link" href="{{ route('admin.karyawan.edit', $item->id) }}">Ubah</a></td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="employee-empty">
-                                {{ $search !== '' || $statusKepegawaian || $statusAkun ? 'Tidak ada karyawan yang sesuai dengan filter.' : 'Belum ada data karyawan.' }}
-                            </td>
-                        </tr>
+                        <tr><td colspan="7" class="employee-empty">{{ $search !== '' || $statusAkun ? 'Tidak ada karyawan yang sesuai dengan pencarian.' : 'Belum ada data karyawan.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-        <div class="employee-pagination">
-            <span class="employee-secondary">
-                Menampilkan {{ $karyawan->firstItem() ?? 0 }}–{{ $karyawan->lastItem() ?? 0 }} dari {{ $karyawan->total() }} karyawan
-            </span>
-            {{ $karyawan->links() }}
-        </div>
+        <div class="employee-pagination"><span>Menampilkan {{ $karyawan->firstItem() ?? 0 }}–{{ $karyawan->lastItem() ?? 0 }} dari {{ $karyawan->total() }} karyawan</span>{{ $karyawan->onEachSide(1)->links() }}</div>
+        <p class="employee-footnote">Akun nonaktif tidak dapat masuk atau melakukan presensi. Riwayat presensi tetap tersimpan.</p>
     </section>
-
 
     <div class="employee-modal-backdrop" id="employeeModal" aria-hidden="true">
         <section class="employee-modal" role="dialog" aria-modal="true" aria-labelledby="employeeModalTitle">
-            <div class="employee-modal-header">
-                <div><h3 id="employeeModalTitle">Tambah Karyawan</h3><p>Lengkapi informasi untuk membuat akun karyawan baru.</p></div>
-                <button type="button" class="employee-modal-close" id="closeEmployeeModal" aria-label="Tutup">&times;</button>
-            </div>
-            @if ($errors->any())
-                <div class="employee-form-alert"><strong>Data belum berhasil disimpan.</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-            @endif
+            <div class="employee-modal-header"><div><h3 id="employeeModalTitle">Tambah Karyawan</h3><p>Lengkapi informasi untuk membuat akun karyawan baru.</p></div><button type="button" class="employee-modal-close" id="closeEmployeeModal" aria-label="Tutup">&times;</button></div>
+            @if ($errors->any())<div class="employee-form-alert"><strong>Data belum berhasil disimpan.</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             <form action="{{ route('admin.karyawan.store') }}" method="POST">
                 @csrf
                 <div class="employee-form-grid">
@@ -141,90 +64,64 @@
                     <label class="employee-input-group"><span>Peran</span><input type="text" value="Karyawan" disabled><small>Peran ditetapkan sebagai Karyawan untuk akun yang dibuat melalui menu ini.</small></label>
                     <label class="employee-input-group"><span>Password <b>*</b></span><input type="password" name="password" placeholder="Minimal 8 karakter" required minlength="8" autocomplete="new-password"><small>Password digunakan untuk login ke SIMPEKA.</small></label>
                 </div>
-                <div class="employee-modal-actions">
-                    <button type="button" class="employee-button employee-button-light" id="cancelEmployeeModal">Batal</button>
-                    <button type="submit" class="employee-button employee-button-primary">Simpan Karyawan</button>
-                </div>
+                <div class="employee-modal-actions"><button type="button" class="employee-button employee-button-light" id="cancelEmployeeModal">Batal</button><button type="submit" class="employee-button employee-button-primary">Simpan Karyawan</button></div>
             </form>
         </section>
     </div>
 
     <style>
-
-        .employee-modal-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}
-        .employee-modal-backdrop.is-open{display:flex}
+        .employee-page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 20px}
+        .employee-page-heading h1{margin:0 0 6px;font-size:21px;letter-spacing:-.5px;color:#111827}.employee-page-heading p{margin:0;color:#94a3b8;font-size:11px}
+        .employee-button{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:10px 15px;border:0;border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+        .employee-button-primary{background:#2563eb;color:#fff}.employee-button-primary:hover{background:#1d4ed8}.employee-button-light{background:#f1f5f9;color:#475569}
+        .employee-alert{padding:12px 15px;margin-bottom:16px;border-radius:8px;font-size:12px}.employee-alert-success{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+        .employee-search-panel{padding:13px 15px;margin-bottom:14px;border:1px solid #e8edf3;border-radius:9px;background:#fff}
+        .employee-filters{display:grid;grid-template-columns:minmax(220px,1.8fr) minmax(160px,.7fr) minmax(110px,.6fr);gap:12px;align-items:end}
+        .employee-field{display:grid;gap:6px;min-width:0}.employee-field span{font-size:10px;color:#64748b}
+        .employee-field input,.employee-field select{width:100%;height:38px;padding:0 11px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;color:#1e293b;font:inherit;font-size:11px;outline:none}
+        .employee-field input:focus,.employee-field select:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe}.employee-filter-actions{display:flex;gap:7px}.employee-filter-actions .employee-button{width:100%;height:38px}
+        .employee-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:15px}
+        .employee-stat-card{padding:15px;border:1px solid #e8edf3;border-radius:9px;background:#fff}.employee-stat-card>span{display:block;margin-bottom:8px;color:#64748b;font-size:10px}
+        .employee-stat-card>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.employee-stat-card strong{font-size:23px;line-height:1;color:#111827}.employee-stat-card small{color:#94a3b8;font-size:9px}
+        .employee-stat-card .stat-active{color:#16834a}.employee-stat-card .stat-inactive{color:#64748b}
+        .employee-list-panel{padding:15px 0 12px;margin-bottom:0}.employee-list-heading{padding:0 15px 13px}.employee-list-heading h2{margin:0 0 5px;font-size:14px;color:#1e293b}.employee-list-heading p{margin:0;color:#94a3b8;font-size:10px}
+        .employee-table-wrap{overflow-x:auto}.employee-table{width:100%;min-width:850px;border-collapse:collapse;text-align:left;font-size:10px}
+        .employee-table th{padding:11px 13px;background:#f8fafc;color:#64748b;font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+        .employee-table td{padding:10px 13px;border-bottom:1px solid #eef2f6;color:#334155;vertical-align:middle}.employee-table tbody tr:last-child td{border-bottom:0}.employee-table tbody tr:hover{background:#fbfdff}
+        .employee-name{font-weight:650;color:#1e293b;white-space:nowrap}.employee-id{display:block;margin-top:4px;color:#94a3b8;font-size:8px}
+        .employee-muted{color:#94a3b8}.employee-phone{color:#64748b;text-decoration:none;white-space:nowrap}.employee-phone:hover{color:#2563eb}
+        .employee-role{display:inline-flex;padding:4px 7px;border-radius:5px;background:#f1f5f9;color:#475569;font-size:9px}
+        .employee-status{display:inline-flex;padding:4px 8px;border-radius:5px;font-size:9px;font-weight:650;white-space:nowrap}.employee-status-success{background:#ecfdf5;color:#16834a}.employee-status-inactive{background:#f1f5f9;color:#64748b}
+        .employee-edit-link{display:inline-flex;padding:5px 11px;border-radius:5px;background:#eff6ff;color:#2563eb;font-size:9px;font-weight:650}
+        .employee-empty{text-align:center!important;padding:30px!important;color:#94a3b8!important}
+        .employee-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px 0;color:#64748b;font-size:9px}
+        .employee-pagination nav{display:flex;align-items:center;gap:5px}.employee-pagination nav a,.employee-pagination nav span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border:1px solid #e2e8f0;border-radius:6px;color:#475569;background:#fff;font-size:10px}
+        .employee-pagination nav [aria-current="page"] span{background:#2563eb;color:#fff;border-color:#2563eb}.employee-pagination nav [aria-disabled="true"] span{color:#cbd5e1;background:#f8fafc}
+        .employee-footnote{margin:10px 15px 0;color:#94a3b8;font-size:9px}
+        .employee-modal-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}.employee-modal-backdrop.is-open{display:flex}
         .employee-modal{width:min(100%,720px);max-height:calc(100vh - 40px);overflow-y:auto;padding:26px;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(15,23,42,.24)}
-        .employee-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
-        .employee-modal-header h3{margin:0 0 6px;color:#1e293b;font-size:19px}.employee-modal-header p{margin:0;color:#64748b;font-size:13px}
+        .employee-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}.employee-modal-header h3{margin:0 0 6px;color:#1e293b;font-size:19px}.employee-modal-header p{margin:0;color:#64748b;font-size:13px}
         .employee-modal-close{width:34px;height:34px;border:0;border-radius:8px;background:#f1f5f9;color:#64748b;font-size:25px;line-height:1;cursor:pointer}
-        .employee-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-        .employee-input-group{display:grid;align-content:start;gap:8px;min-width:0}.employee-input-group>span{font-size:13px;font-weight:600;color:#334155}.employee-input-group b{color:#dc2626}
+        .employee-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.employee-input-group{display:grid;align-content:start;gap:8px;min-width:0}
+        .employee-input-group>span{font-size:13px;font-weight:600;color:#334155}.employee-input-group b{color:#dc2626}
         .employee-input-group input{box-sizing:border-box;width:100%;height:43px;padding:0 12px;border:1px solid #dbe2ea;border-radius:8px;background:#fff;color:#1e293b;font:inherit;font-size:13px}
         .employee-input-group input:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe}.employee-input-group input:disabled{background:#f8fafc;color:#64748b}
-        .employee-input-group small{font-size:11px;line-height:1.5;color:#94a3b8}
-        .employee-form-alert{padding:12px 14px;margin-bottom:18px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13px}.employee-form-alert ul{margin:7px 0 0;padding-left:20px}
-        .employee-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:25px;padding-top:18px;border-top:1px solid #eef2f6}
-        body.employee-modal-open{overflow:hidden}
-        .employee-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 18px}
-        .employee-toolbar h3{margin:0 0 5px;font-size:18px}.employee-toolbar p{margin:0;color:#64748b;font-size:13px}
-        .employee-button{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:10px 15px;border:0;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
-        .employee-button-primary{background:#2563eb;color:#fff}.employee-button-primary:hover{background:#1d4ed8}
-        .employee-button-light{background:#f1f5f9;color:#475569}
-        .employee-alert{padding:13px 16px;margin-bottom:18px;border-radius:9px;font-size:14px}.employee-alert-success{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
-        .employee-list-panel{padding:22px}
-        .employee-filters{display:grid;grid-template-columns:minmax(220px,1.6fr) minmax(170px,1fr) minmax(150px,.8fr) auto;gap:12px;align-items:end;margin-bottom:22px}
-        .employee-field{display:grid;gap:7px;min-width:0}.employee-field span{font-size:12px;font-weight:600;color:#475569}
-        .employee-field input,.employee-field select{width:100%;height:42px;padding:0 12px;border:1px solid #dbe2ea;border-radius:8px;background:#fff;color:#1e293b;font:inherit;font-size:13px;outline:none}
-        .employee-field input:focus,.employee-field select:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe}
-        .employee-filter-actions{display:flex;gap:8px;align-items:center}
-        .employee-table-wrap{overflow-x:auto;border:1px solid #e8edf3;border-radius:10px}
-        .employee-table{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0;text-align:left;font-size:13px}
-        .employee-table th{padding:14px 13px;background:#f8fafc;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;border-bottom:1px solid #e8edf3;white-space:nowrap}
-        .employee-table td{padding:14px 13px;border-bottom:1px solid #eef2f6;color:#334155;vertical-align:middle}
-        .employee-table tbody tr:last-child td{border-bottom:0}.employee-table tbody tr:hover{background:#fbfdff}
-        .employee-number{width:48px;color:#94a3b8!important}
-        .employee-name{font-weight:650;color:#1e293b;margin-bottom:4px}.employee-secondary{font-size:11px;color:#94a3b8}
-        .employee-phone{color:#2563eb;text-decoration:none}.employee-phone:hover{text-decoration:underline}
-        .employee-role{display:inline-flex;padding:5px 9px;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:650}
-        .employee-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:650;white-space:nowrap}
-        .employee-status-success{background:#ecfdf5;color:#047857}.employee-status-warning{background:#fffbeb;color:#b45309}.employee-status-danger{background:#fef2f2;color:#b91c1c}
-        .employee-status-note{margin-top:6px;white-space:nowrap}
-        .employee-row-actions{display:flex;gap:12px;white-space:nowrap}.employee-row-actions a{font-size:12px;font-weight:600;color:#2563eb}.employee-row-actions a:first-child{color:#0f766e}
-        .employee-empty{text-align:center!important;padding:35px!important;color:#94a3b8!important}
-        .employee-pagination{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12px}
-        @media(max-width:640px){.employee-modal-backdrop{padding:10px}.employee-modal{padding:19px;border-radius:12px;max-height:calc(100vh - 20px)}.employee-form-grid{grid-template-columns:1fr;gap:15px}.employee-modal-actions>*{flex:1}}
-        @media(max-width:900px){.employee-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.employee-search-field{grid-column:1/-1}.employee-filter-actions{grid-column:1/-1}}
-        @media(max-width:600px){.employee-toolbar{align-items:flex-start;flex-direction:column}.employee-toolbar .employee-button{width:100%}.employee-list-panel{padding:15px}.employee-filters{grid-template-columns:1fr}.employee-search-field,.employee-filter-actions{grid-column:auto}.employee-filter-actions .employee-button{flex:1}.employee-pagination{align-items:flex-start;flex-direction:column}}
+        .employee-input-group small{font-size:11px;line-height:1.5;color:#94a3b8}.employee-form-alert{padding:12px 14px;margin-bottom:18px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13px}.employee-form-alert ul{margin:7px 0 0;padding-left:20px}
+        .employee-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:25px;padding-top:18px;border-top:1px solid #eef2f6}body.employee-modal-open{overflow:hidden}
+        @media(max-width:900px){.employee-filters{grid-template-columns:1fr 1fr}.employee-search-field{grid-column:1/-1}.employee-filter-actions{grid-column:1/-1}}
+        @media(max-width:640px){.employee-page-heading{align-items:flex-start;flex-direction:column}.employee-page-heading .employee-button{width:100%}.employee-stats{grid-template-columns:1fr}.employee-search-panel{padding:12px}.employee-filters{grid-template-columns:1fr}.employee-search-field,.employee-filter-actions{grid-column:auto}.employee-modal-backdrop{padding:10px}.employee-modal{padding:19px;max-height:calc(100vh - 20px)}.employee-form-grid{grid-template-columns:1fr;gap:15px}.employee-modal-actions>*{flex:1}}
     </style>
     <script>
         (() => {
-            const modal = document.getElementById('employeeModal');
-            const openButton = document.getElementById('openEmployeeModal');
-            const closeButton = document.getElementById('closeEmployeeModal');
-            const cancelButton = document.getElementById('cancelEmployeeModal');
-            if (!modal || !openButton) return;
-            const openModal = () => {
-                modal.classList.add('is-open');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.classList.add('employee-modal-open');
-                modal.querySelector('input[name="nama"]')?.focus();
-            };
-            const closeModal = () => {
-                modal.classList.remove('is-open');
-                modal.setAttribute('aria-hidden', 'true');
-                document.body.classList.remove('employee-modal-open');
-                openButton.focus();
-            };
-            openButton.addEventListener('click', openModal);
-            closeButton?.addEventListener('click', closeModal);
-            cancelButton?.addEventListener('click', closeModal);
-            modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
-            });
-            @if ($errors->any())
-                openModal();
-            @endif
+            const modal=document.getElementById('employeeModal'), openButton=document.getElementById('openEmployeeModal');
+            const closeButton=document.getElementById('closeEmployeeModal'), cancelButton=document.getElementById('cancelEmployeeModal');
+            if(!modal||!openButton)return;
+            const openModal=()=>{modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('employee-modal-open');modal.querySelector('input[name="nama"]')?.focus();};
+            const closeModal=()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('employee-modal-open');openButton.focus();};
+            openButton.addEventListener('click',openModal);closeButton?.addEventListener('click',closeModal);cancelButton?.addEventListener('click',closeModal);
+            modal.addEventListener('click',event=>{if(event.target===modal)closeModal();});
+            document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))closeModal();});
+            @if ($errors->any()) openModal(); @endif
         })();
     </script>
 @endsection
