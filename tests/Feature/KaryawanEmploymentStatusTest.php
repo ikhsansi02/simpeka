@@ -802,4 +802,56 @@ class KaryawanEmploymentStatusTest extends TestCase
     }
 
 
+
+    public function test_suspension_start_date_must_be_a_valid_date(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+                'tanggal_mulai_skors' => 'bukan-tanggal',
+                'tanggal_akhir_skors' => '2026-12-27',
+                'alasan_skors' => 'Pelanggaran disiplin',
+            ])
+            ->assertSessionHasErrors('tanggal_mulai_skors');
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Aktif',
+            'status_akun' => 'Aktif',
+        ]);
+        $this->assertDatabaseCount('riwayat_skors', 0);
+    }
+
+    public function test_suspension_end_date_must_be_a_valid_date(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Skors',
+                'tanggal_mulai_skors' => '2026-12-20',
+                'tanggal_akhir_skors' => 'tanggal-ngaco',
+                'alasan_skors' => 'Pelanggaran disiplin',
+            ])
+            ->assertSessionHasErrors('tanggal_akhir_skors');
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Aktif',
+            'status_akun' => 'Aktif',
+        ]);
+        $this->assertDatabaseCount('riwayat_skors', 0);
+    }
+
+
 }
