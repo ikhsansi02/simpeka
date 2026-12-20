@@ -1,0 +1,2 @@
+.record-filters label,.report-filters label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:600}
+.record-filters input,.record-filters select,.report-filters input,.report-filters select{width:100%;min-width:0;padding:10px 11px;border:1px solid #d8e1ed;border-radius:8px;background:#fff;color:#172554;font:inherit}
