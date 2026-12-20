@@ -31,7 +31,9 @@ class KaryawanController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($builder) use ($search) {
                     $builder->where('nama', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('jabatan', 'like', "%{$search}%")
+                        ->orWhere('no_telp', 'like', "%{$search}%");
                 });
             })
             ->orderBy('nama')
@@ -50,6 +52,8 @@ class KaryawanController extends Controller
     {
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'no_telp' => ['nullable', 'string', 'max:20'],
             'email' => ['required', 'email', 'max:150', 'unique:pengguna,email'],
             'password' => ['required', 'string', 'min:8'],
         ]);
@@ -126,6 +130,8 @@ class KaryawanController extends Controller
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'no_telp' => ['nullable', 'string', 'max:20'],
             'email' => [
                 'required',
                 'email',
