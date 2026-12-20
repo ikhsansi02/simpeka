@@ -13,7 +13,7 @@ class EnsureRole
     {
         $pengguna = $request->user();
 
-        if (!$pengguna || $pengguna->status_akun !== 'Aktif') {
+        if (! $pengguna || $pengguna->status_akun !== 'Aktif') {
             Auth::logout();
 
             $request->session()->invalidate();

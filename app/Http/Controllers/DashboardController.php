@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cuti;
+use App\Models\PengaturanJamKerja;
+use App\Models\PengaturanLokasi;
 use App\Models\Pengguna;
 use App\Models\Presensi;
-use App\Models\PengaturanLokasi;
-use App\Models\PengaturanJamKerja;
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller

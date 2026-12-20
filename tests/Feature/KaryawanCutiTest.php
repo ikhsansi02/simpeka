@@ -30,7 +30,7 @@ class KaryawanCutiTest extends TestCase
             'tanggal_selesai' => '2026-12-23',
             'alasan' => 'Keperluan keluarga',
         ])->assertRedirect(route('karyawan.cuti.index'))
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('cuti', [
             'pengguna_id' => $employee->id,
@@ -53,7 +53,7 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2020-01-02',
                 'alasan' => 'Keperluan keluarga',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('tanggal_mulai');
+            ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 0);
     }
@@ -76,7 +76,7 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-25',
                 'alasan' => 'Pengajuan kedua',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('tanggal_mulai');
+            ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 1);
     }
@@ -170,7 +170,6 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
-
     public function test_employee_cannot_submit_leave_overlapping_approved_leave(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
@@ -191,11 +190,10 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-25',
                 'alasan' => 'Ada keperluan pribadi',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('tanggal_mulai');
+            ->assertSessionHasErrors('tanggal_mulai');
 
         $this->assertDatabaseCount('cuti', 1);
     }
-
 
     public function test_employee_cannot_submit_leave_when_end_date_is_before_start_date(): void
     {
@@ -208,12 +206,10 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-22',
                 'alasan' => 'Keperluan keluarga',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('tanggal_selesai');
+            ->assertSessionHasErrors('tanggal_selesai');
 
         $this->assertDatabaseCount('cuti', 0);
     }
-
-
 
     public function test_employee_can_submit_leave_overlapping_rejected_leave(): void
     {
@@ -234,7 +230,7 @@ class KaryawanCutiTest extends TestCase
             'tanggal_selesai' => '2026-12-25',
             'alasan' => 'Mengajukan kembali setelah ditolak',
         ])->assertRedirect(route('karyawan.cuti.index'))
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertDatabaseCount('cuti', 2);
         $this->assertDatabaseHas('cuti', [
@@ -244,8 +240,6 @@ class KaryawanCutiTest extends TestCase
             'status' => 'Menunggu',
         ]);
     }
-
-
 
     public function test_employee_cannot_submit_leave_with_unsupported_leave_type(): void
     {
@@ -258,12 +252,10 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-23',
                 'alasan' => 'Keperluan keluarga',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('jenis_cuti');
+            ->assertSessionHasErrors('jenis_cuti');
 
         $this->assertDatabaseCount('cuti', 0);
     }
-
-
 
     public function test_admin_cannot_review_leave_with_unsupported_status(): void
     {
@@ -284,7 +276,7 @@ class KaryawanCutiTest extends TestCase
                 'status' => 'Selesai',
                 'catatan_admin' => 'Status tidak valid.',
             ])->assertRedirect(route('admin.cuti.index'))
-              ->assertSessionHasErrors('status');
+            ->assertSessionHasErrors('status');
 
         $this->assertDatabaseHas('cuti', [
             'id' => $cuti->id,
@@ -293,7 +285,6 @@ class KaryawanCutiTest extends TestCase
             'id_peninjau' => null,
         ]);
     }
-
 
     public function test_admin_cannot_review_leave_with_an_overlong_note(): void
     {
@@ -314,7 +305,7 @@ class KaryawanCutiTest extends TestCase
                 'status' => 'Disetujui',
                 'catatan_admin' => str_repeat('a', 5001),
             ])->assertRedirect(route('admin.cuti.index'))
-              ->assertSessionHasErrors('catatan_admin');
+            ->assertSessionHasErrors('catatan_admin');
 
         $this->assertDatabaseHas('cuti', [
             'id' => $cuti->id,
@@ -335,11 +326,10 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-23',
                 'alasan' => '     ',
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('alasan');
+            ->assertSessionHasErrors('alasan');
 
         $this->assertDatabaseCount('cuti', 0);
     }
-
 
     public function test_employee_cannot_submit_leave_with_reason_over_2000_characters(): void
     {
@@ -352,11 +342,10 @@ class KaryawanCutiTest extends TestCase
                 'tanggal_selesai' => '2026-12-23',
                 'alasan' => str_repeat('a', 2001),
             ])->assertRedirect(route('karyawan.cuti.index'))
-              ->assertSessionHasErrors('alasan');
+            ->assertSessionHasErrors('alasan');
 
         $this->assertDatabaseCount('cuti', 0);
     }
-
 
     public function test_employee_can_submit_leave_with_reason_at_maximum_length(): void
     {
@@ -369,7 +358,7 @@ class KaryawanCutiTest extends TestCase
             'tanggal_selesai' => '2026-12-23',
             'alasan' => $reason,
         ])->assertRedirect(route('karyawan.cuti.index'))
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('cuti', [
             'pengguna_id' => $employee->id,
@@ -377,7 +366,6 @@ class KaryawanCutiTest extends TestCase
             'status' => 'Menunggu',
         ]);
     }
-
 
     public function test_admin_can_review_leave_with_note_at_maximum_length(): void
     {
@@ -398,7 +386,7 @@ class KaryawanCutiTest extends TestCase
             'status' => 'Disetujui',
             'catatan_admin' => $note,
         ])->assertRedirect(route('admin.cuti.index'))
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('cuti', [
             'id' => $cuti->id,
@@ -407,7 +395,6 @@ class KaryawanCutiTest extends TestCase
             'id_peninjau' => $admin->id,
         ]);
     }
-
 
     public function test_employee_cannot_review_leave_request_through_admin_endpoint(): void
     {
@@ -437,7 +424,6 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
-
     public function test_admin_cannot_submit_employee_leave_request_through_employee_endpoint(): void
     {
         $admin = Pengguna::factory()->admin()->create(['status_akun' => 'Aktif']);
@@ -452,7 +438,6 @@ class KaryawanCutiTest extends TestCase
 
         $this->assertDatabaseCount('cuti', 0);
     }
-
 
     public function test_guest_cannot_submit_or_review_leave_requests(): void
     {
@@ -490,5 +475,4 @@ class KaryawanCutiTest extends TestCase
             'id_peninjau' => null,
         ]);
     }
-
 }

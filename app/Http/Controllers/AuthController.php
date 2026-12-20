@@ -47,8 +47,8 @@ class AuthController extends Controller
         $pengguna = Pengguna::where('email', $credentials['email'])->first();
 
         if (
-            !$pengguna ||
-            !Hash::check($credentials['password'], $pengguna->password)
+            ! $pengguna ||
+            ! Hash::check($credentials['password'], $pengguna->password)
         ) {
             RateLimiter::hit($key, 60);
 
@@ -67,7 +67,7 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        if (!in_array($pengguna->role, ['admin', 'karyawan'], true)) {
+        if (! in_array($pengguna->role, ['admin', 'karyawan'], true)) {
             return back()
                 ->withErrors([
                     'email' => 'Role akun tidak valid. Hubungi administrator.',

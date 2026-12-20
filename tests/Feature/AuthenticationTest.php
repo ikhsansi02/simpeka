@@ -178,7 +178,6 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($employee);
     }
 
-
     public function test_authenticated_user_is_logged_out_and_cannot_reuse_protected_session(): void
     {
         $employee = Pengguna::factory()->create([
@@ -226,7 +225,6 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-
     public function test_user_password_is_hashed_and_hidden_from_serialized_data(): void
     {
         $plainPassword = 'StrongPassword123!';
@@ -239,5 +237,4 @@ class AuthenticationTest extends TestCase
         $this->assertTrue(Hash::check($plainPassword, $user->password));
         $this->assertArrayNotHasKey('password', $user->toArray());
     }
-
 }

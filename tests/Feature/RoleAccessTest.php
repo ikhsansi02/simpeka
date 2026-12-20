@@ -116,7 +116,6 @@ class RoleAccessTest extends TestCase
         $this->assertGuest();
     }
 
-
     public function test_inactive_admin_cannot_continue_using_admin_routes(): void
     {
         $admin = Pengguna::factory()->admin()->create([
@@ -129,7 +128,6 @@ class RoleAccessTest extends TestCase
 
         $this->assertGuest();
     }
-
 
     public function test_admin_cannot_change_employee_role_or_account_status_through_tampered_update_payload(): void
     {
@@ -163,7 +161,6 @@ class RoleAccessTest extends TestCase
             'status_kepegawaian' => 'Aktif',
         ]);
     }
-
 
     public function test_admin_cannot_view_or_modify_another_admin_through_employee_routes(): void
     {
@@ -222,5 +219,4 @@ class RoleAccessTest extends TestCase
             'status_kepegawaian' => 'Aktif',
         ]);
     }
-
 }

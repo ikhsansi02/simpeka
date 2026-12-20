@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Pengguna;
 use App\Services\SkorsService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class KaryawanController extends Controller
 {

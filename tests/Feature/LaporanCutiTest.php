@@ -132,7 +132,7 @@ class LaporanCutiTest extends TestCase
                 $employee,
                 sprintf('2026-12-%02d 09:00:00', $day),
                 $status,
-                'Pengajuan hari ke-' . $day
+                'Pengajuan hari ke-'.$day
             );
         }
 
@@ -159,7 +159,7 @@ class LaporanCutiTest extends TestCase
 
         $response->assertSee('tanggal_mulai=2026-12-01', false)
             ->assertSee('tanggal_selesai=2026-12-31', false)
-            ->assertSee('pengguna_id=' . $employee->id, false)
+            ->assertSee('pengguna_id='.$employee->id, false)
             ->assertSee('status=Disetujui', false);
     }
 
@@ -189,5 +189,4 @@ class LaporanCutiTest extends TestCase
 
         $this->assertStringContainsString("' \t=HYPERLINK", $content);
     }
-
 }

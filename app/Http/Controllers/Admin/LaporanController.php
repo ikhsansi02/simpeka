@@ -30,7 +30,7 @@ class LaporanController extends Controller
     {
         $filters = $this->validatedAttendanceFilters($request);
         $query = $this->attendanceQuery($filters)->orderBy('tanggal')->orderBy('pengguna_id');
-        $filename = 'laporan-presensi-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'laporan-presensi-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $output = fopen('php://output', 'w');
@@ -81,7 +81,7 @@ class LaporanController extends Controller
     {
         $filters = $this->validatedLeaveFilters($request);
         $query = $this->leaveQuery($filters)->orderBy('tanggal_diajukan')->orderBy('pengguna_id');
-        $filename = 'laporan-cuti-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'laporan-cuti-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $output = fopen('php://output', 'w');
@@ -147,6 +147,6 @@ class LaporanController extends Controller
 
     private function safeSpreadsheetValue(string $value): string
     {
-        return preg_match('/^(?:[\x00-\x20\p{Z}]*[=+\-@]|[\t\r\n])/u', $value) ? "'" . $value : $value;
+        return preg_match('/^(?:[\x00-\x20\p{Z}]*[=+\-@]|[\t\r\n])/u', $value) ? "'".$value : $value;
     }
 }

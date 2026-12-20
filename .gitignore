@@ -48,3 +48,6 @@ _ide_helper.php
 # Other
 Homestead.json
 Homestead.yaml
+
+# Local SQLite database
+/simpeka_21

@@ -182,7 +182,7 @@ class PresensiGpsTest extends TestCase
             'latitude' => 0,
             'longitude' => 0,
         ])->assertOk()->assertJsonPath('status', 'Terlambat')
-          ->assertJsonPath('menit_terlambat', 5);
+            ->assertJsonPath('menit_terlambat', 5);
 
         $this->assertDatabaseHas('presensi', [
             'pengguna_id' => $employee->id,
@@ -316,7 +316,6 @@ class PresensiGpsTest extends TestCase
             'longitude_pulang' => null,
         ]);
     }
-
 
     public function test_inactive_employee_cannot_clock_in_or_clock_out(): void
     {

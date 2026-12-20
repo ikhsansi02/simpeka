@@ -31,7 +31,7 @@ class PresensiController extends Controller
         ]);
 
         $lokasi = PengaturanLokasi::kantor();
-        if (!$lokasi || $lokasi->latitude === null || $lokasi->longitude === null) {
+        if (! $lokasi || $lokasi->latitude === null || $lokasi->longitude === null) {
             throw ValidationException::withMessages([
                 'lokasi' => 'Lokasi kantor belum diatur oleh admin.',
             ]);
@@ -51,7 +51,7 @@ class PresensiController extends Controller
         }
 
         $pengaturan = PengaturanJamKerja::query()->first();
-        if (!$pengaturan) {
+        if (! $pengaturan) {
             throw ValidationException::withMessages([
                 'jam_kerja' => 'Pengaturan jam kerja belum tersedia. Hubungi admin.',
             ]);
@@ -62,7 +62,7 @@ class PresensiController extends Controller
         $tanggal = $waktuSekarang->toDateString();
         $penggunaId = $request->user()->id;
 
-        if (!$pengaturan->bekerjaPada($waktuSekarang)) {
+        if (! $pengaturan->bekerjaPada($waktuSekarang)) {
             throw ValidationException::withMessages([
                 'presensi' => 'Hari ini bukan jadwal hari kerja kantor. Kamu tidak perlu melakukan presensi.',
             ]);
@@ -123,7 +123,7 @@ class PresensiController extends Controller
             ->whereDate('tanggal', $tanggal)
             ->first();
 
-        if (!$presensi) {
+        if (! $presensi) {
             throw ValidationException::withMessages([
                 'presensi' => 'Kamu belum melakukan presensi masuk hari ini.',
             ]);

@@ -172,5 +172,4 @@ class PengaturanJamKerjaTest extends TestCase
         $this->put(route('admin.pengaturan.update'), [])
             ->assertRedirect(route('login'));
     }
-
 }

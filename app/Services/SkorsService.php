@@ -31,10 +31,10 @@ class SkorsService
                 // Cek ulang setelah memperoleh lock agar pemanggilan bersamaan
                 // tidak membuat riwayat aktivasi ganda.
                 if (
-                    !$karyawan ||
+                    ! $karyawan ||
                     $karyawan->role !== 'karyawan' ||
                     $karyawan->status_kepegawaian !== 'Skors' ||
-                    !$karyawan->tanggal_akhir_skors ||
+                    ! $karyawan->tanggal_akhir_skors ||
                     $karyawan->tanggal_akhir_skors->toDateString() >= $tanggalHariIni
                 ) {
                     return;

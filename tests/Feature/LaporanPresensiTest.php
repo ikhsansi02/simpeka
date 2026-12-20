@@ -28,8 +28,8 @@ class LaporanPresensiTest extends TestCase
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => $scheduleId,
             'tanggal' => $date,
-            'waktu_masuk' => $date . ' 08:00:00',
-            'waktu_pulang' => $date . ' 17:00:00',
+            'waktu_masuk' => $date.' 08:00:00',
+            'waktu_pulang' => $date.' 17:00:00',
             'latitude_masuk' => 0,
             'longitude_masuk' => 0,
             'latitude_pulang' => 0,
@@ -115,7 +115,7 @@ class LaporanPresensiTest extends TestCase
 
         $attendance = Presensi::where('pengguna_id', $employee->id)->firstOrFail();
         $attendance->update([
-            'catatan_verifikasi' => "  =HYPERLINK(\"https://example.com\")",
+            'catatan_verifikasi' => '  =HYPERLINK("https://example.com")',
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.laporan.export'));
@@ -193,7 +193,7 @@ class LaporanPresensiTest extends TestCase
 
         $response->assertSee('tanggal_mulai=2026-12-01', false)
             ->assertSee('tanggal_selesai=2026-12-31', false)
-            ->assertSee('pengguna_id=' . $employee->id, false);
+            ->assertSee('pengguna_id='.$employee->id, false);
     }
 
     public function test_attendance_summary_distinguishes_present_late_and_absent_records(): void
@@ -262,5 +262,4 @@ class LaporanPresensiTest extends TestCase
             ->assertRedirect(route('admin.laporan.index'))
             ->assertSessionHasErrors('pengguna_id');
     }
-
 }

@@ -379,7 +379,6 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->assertSessionHasErrors('status_kepegawaian');
     }
 
-
     public function test_admin_can_create_employee_with_job_title_and_phone_number(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -430,7 +429,6 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->assertSeeText('Budi Santoso')
             ->assertDontSeeText('Andi Pratama');
     }
-
 
     public function test_admin_cannot_change_employee_email_to_another_accounts_email(): void
     {
@@ -591,7 +589,6 @@ class KaryawanEmploymentStatusTest extends TestCase
         $this->assertDatabaseCount('riwayat_skors', 0);
     }
 
-
     public function test_updating_an_existing_suspension_updates_its_history_instead_of_duplicating_it(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -636,7 +633,6 @@ class KaryawanEmploymentStatusTest extends TestCase
             'alasan_skors' => 'Alasan diperbarui',
         ]);
     }
-
 
     public function test_suspended_employee_can_resign_and_suspension_details_are_cleared_without_deleting_history(): void
     {
@@ -746,7 +742,6 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
-
     public function test_suspended_employee_can_be_reactivated_and_suspension_details_are_cleared_without_deleting_history(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -801,8 +796,6 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
-
-
     public function test_suspension_start_date_must_be_a_valid_date(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -852,8 +845,6 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
         $this->assertDatabaseCount('riwayat_skors', 0);
     }
-
-
 
     public function test_exit_date_must_be_a_valid_date(): void
     {
@@ -919,7 +910,6 @@ class KaryawanEmploymentStatusTest extends TestCase
         $this->assertDatabaseCount('riwayat_status_kepegawaian', 0);
     }
 
-
     public function test_exit_date_cannot_be_in_the_future(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -941,5 +931,4 @@ class KaryawanEmploymentStatusTest extends TestCase
         $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
         $this->assertDatabaseCount('riwayat_status_kepegawaian', 0);
     }
-
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\PengaturanJamKerja;
 use App\Models\Pengguna;
+use App\Models\Presensi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -107,7 +108,6 @@ class MonitoringPresensiTest extends TestCase
             ->assertDontSee('Karyawan Cuti');
     }
 
-
     public function test_admin_cannot_mark_employee_absent_when_leave_is_approved(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -149,7 +149,7 @@ class MonitoringPresensiTest extends TestCase
             ->assertRedirect(route('admin.monitoring-presensi'))
             ->assertSessionHas('success');
 
-        $presensiTidakHadir = \App\Models\Presensi::query()
+        $presensiTidakHadir = Presensi::query()
             ->where('pengguna_id', $employee->id)
             ->whereDate('tanggal', '2026-12-20')
             ->whereNull('waktu_masuk')
@@ -204,7 +204,7 @@ class MonitoringPresensiTest extends TestCase
             ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
             ->assertForbidden();
 
-        $attendance = \App\Models\Presensi::create([
+        $attendance = Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -231,7 +231,7 @@ class MonitoringPresensiTest extends TestCase
     {
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        $attendance = \App\Models\Presensi::create([
+        $attendance = Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -270,7 +270,7 @@ class MonitoringPresensiTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        $attendance = \App\Models\Presensi::create([
+        $attendance = Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -295,7 +295,7 @@ class MonitoringPresensiTest extends TestCase
     public function test_employee_can_see_missing_clock_out_status_in_attendance_history(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        \App\Models\Presensi::create([
+        Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -312,7 +312,6 @@ class MonitoringPresensiTest extends TestCase
             ->assertSee('Belum Presensi Pulang');
     }
 
-
     public function test_admin_monitoring_lists_employee_who_has_not_clocked_out(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -321,7 +320,7 @@ class MonitoringPresensiTest extends TestCase
             'role' => 'karyawan',
             'status_akun' => 'Aktif',
         ]);
-        \App\Models\Presensi::create([
+        Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -343,7 +342,7 @@ class MonitoringPresensiTest extends TestCase
     public function test_employee_sees_admin_verification_result_for_forgotten_clock_out(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        \App\Models\Presensi::create([
+        Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -360,12 +359,11 @@ class MonitoringPresensiTest extends TestCase
             ->assertSee('Lupa Presensi Pulang');
     }
 
-
     public function test_admin_cannot_verify_the_same_forgotten_clock_out_twice(): void
     {
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        $attendance = \App\Models\Presensi::create([
+        $attendance = Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -401,7 +399,7 @@ class MonitoringPresensiTest extends TestCase
     {
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
-        \App\Models\Presensi::create([
+        Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
@@ -458,7 +456,6 @@ class MonitoringPresensiTest extends TestCase
         $this->assertDatabaseCount('presensi', 0);
     }
 
-
     public function test_admin_cannot_finalize_the_same_absence_verification_twice(): void
     {
         $admin = Pengguna::factory()->admin()->create();
@@ -490,5 +487,4 @@ class MonitoringPresensiTest extends TestCase
             'catatan_verifikasi' => 'Verifikasi pertama.',
         ]);
     }
-
 }
