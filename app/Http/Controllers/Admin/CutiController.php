@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Cuti;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Cuti;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\ValidationException;
 
 class CutiController extends Controller
 {
@@ -35,12 +36,24 @@ class CutiController extends Controller
             'catatan_admin' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $cuti->update([
-            'status' => $validated['status'],
-            'catatan_admin' => $validated['catatan_admin'] ?? null,
-            'id_peninjau' => auth()->id(),
-            'tanggal_ditinjau' => now(),
-        ]);
+        DB::transaction(function () use ($cuti, $validated) {
+            $lockedCuti = Cuti::query()
+                ->lockForUpdate()
+                ->findOrFail($cuti->id);
+
+            if ($lockedCuti->status !== 'Menunggu') {
+                throw ValidationException::withMessages([
+                    'status' => 'Pengajuan cuti ini sudah ditinjau dan tidak dapat diubah lagi.',
+                ]);
+            }
+
+            $lockedCuti->update([
+                'status' => $validated['status'],
+                'catatan_admin' => $validated['catatan_admin'] ?? null,
+                'id_peninjau' => auth()->id(),
+                'tanggal_ditinjau' => now(),
+            ]);
+        });
 
         return redirect()
             ->route('admin.cuti.index')
