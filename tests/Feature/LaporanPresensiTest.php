@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Pengguna;
 use App\Models\Presensi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class LaporanPresensiTest extends TestCase
@@ -13,7 +14,7 @@ class LaporanPresensiTest extends TestCase
 
     private function createAttendance(Pengguna $employee, string $date, int $late = 0): void
     {
-        $scheduleId = \Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
+        $scheduleId = DB::table('pengaturan_jam_kerja')->insertGetId([
             'nama_pengaturan' => 'Reguler',
             'jam_masuk' => '08:00:00',
             'jam_pulang' => '17:00:00',
@@ -55,11 +56,13 @@ class LaporanPresensiTest extends TestCase
 
         $response->assertOk()
             ->assertSee($employee->nama)
-            ->assertSee($other->nama) // All employees remain available in the filter dropdown.
+            ->assertSee($other->nama)
             ->assertSee('Terlambat')
-            ->assertSee('Total catatan');
+            ->assertSee('Total catatan')
+            ->assertSee('Verifikator')
+            ->assertSee('Catatan verifikasi');
 
-        preg_match('/<tbody>(.*?)<\\/tbody>/s', $response->getContent(), $tableBody);
+        preg_match('/<tbody>(.*?)<\/tbody>/s', $response->getContent(), $tableBody);
         $this->assertNotEmpty($tableBody[1] ?? null, 'Attendance report table body should be rendered.');
         $this->assertStringContainsString($employee->nama, $tableBody[1]);
         $this->assertStringNotContainsString($other->nama, $tableBody[1]);
@@ -70,7 +73,14 @@ class LaporanPresensiTest extends TestCase
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
         $other = Pengguna::factory()->create(['role' => 'karyawan']);
+        $verifier = Pengguna::factory()->admin()->create();
         $this->createAttendance($employee, '2026-12-18', 5);
+        $attendance = Presensi::where('pengguna_id', $employee->id)->firstOrFail();
+        $attendance->update([
+            'diverifikasi_oleh' => $verifier->id,
+            'diverifikasi_pada' => now(),
+            'catatan_verifikasi' => 'Dikonfirmasi admin',
+        ]);
         $this->createAttendance($other, '2026-12-19');
 
         $response = $this->actingAs($admin)->get(route('admin.laporan.export', [
@@ -84,6 +94,9 @@ class LaporanPresensiTest extends TestCase
 
         $content = $response->streamedContent();
         $this->assertStringContainsString('Nama Karyawan', $content);
+        $this->assertStringContainsString('Diverifikasi Oleh', $content);
+        $this->assertStringContainsString('Dikonfirmasi admin', $content);
+        $this->assertStringContainsString($verifier->nama, $content);
         $this->assertStringContainsString($employee->nama, $content);
         $this->assertStringNotContainsString($other->nama, $content);
     }
