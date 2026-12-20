@@ -17,7 +17,7 @@ class LaporanController extends Controller
         $query = $this->attendanceQuery($filters);
         $ringkasan = [
             'total' => (clone $query)->count(),
-            'hadir' => (clone $query)->where('status_kehadiran', 'Hadir')->count(),
+            'hadir' => (clone $query)->whereNotNull('waktu_masuk')->count(),
             'terlambat' => (clone $query)->where('menit_terlambat', '>', 0)->count(),
         ];
         $presensi = $query->orderByDesc('tanggal')->orderBy('pengguna_id')->paginate(15)->withQueryString();
