@@ -184,6 +184,37 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
+    public function test_running_suspension_expiry_twice_creates_only_one_activation_history(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-12-28 00:10:00'));
+
+        $this->artisan('karyawan:akhiri-skors')->assertExitCode(0);
+        $this->artisan('karyawan:akhiri-skors')->assertExitCode(0);
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Aktif',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->assertDatabaseCount('riwayat_status_kepegawaian', 1);
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Skors',
+            'status_baru' => 'Aktif',
+            'diubah_oleh' => null,
+        ]);
+    }
+
     public function test_suspension_is_not_ended_before_the_day_after_its_end_date(): void
     {
         $employee = Pengguna::factory()->create([
