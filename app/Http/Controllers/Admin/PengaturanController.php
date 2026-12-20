@@ -35,7 +35,7 @@ class PengaturanController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-                    PengaturanLokasi::query()->updateOrCreate(
+            PengaturanLokasi::query()->updateOrCreate(
                 ['id' => 1],
                 [
                     'nama_lokasi' => $validated['nama_lokasi'],
@@ -44,7 +44,7 @@ class PengaturanController extends Controller
                     'radius_meter' => $validated['radius_meter'],
                 ]
             );
-    
+
             PengaturanJamKerja::query()->updateOrCreate(
                 ['id' => 1],
                 [
