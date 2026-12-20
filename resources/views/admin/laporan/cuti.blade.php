@@ -51,10 +51,10 @@
     </section>
 
     <section class="report-summary report-summary-leave">
-        <article><span>Total pengajuan</span><strong>{{ $ringkasan['total'] }}</strong></article>
-        <article><span>Menunggu</span><strong>{{ $ringkasan['menunggu'] }}</strong></article>
-        <article><span>Disetujui</span><strong>{{ $ringkasan['disetujui'] }}</strong></article>
-        <article><span>Ditolak</span><strong>{{ $ringkasan['ditolak'] }}</strong></article>
+        @include('admin.partials.summary-stat', ['label' => 'Total pengajuan', 'value' => $ringkasan['total']])
+        @include('admin.partials.summary-stat', ['label' => 'Menunggu', 'value' => $ringkasan['menunggu']])
+        @include('admin.partials.summary-stat', ['label' => 'Disetujui', 'value' => $ringkasan['disetujui']])
+        @include('admin.partials.summary-stat', ['label' => 'Ditolak', 'value' => $ringkasan['ditolak']])
     </section>
 
     <section class="panel">
