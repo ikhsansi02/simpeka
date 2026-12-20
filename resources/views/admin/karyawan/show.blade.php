@@ -69,7 +69,7 @@
                 </small>
             </div>
         @empty
-            <div style="padding:22px;text-align:center;background:#f8fafc;border-radius:8px;color:#64748b;">Belum ada riwayat perubahan status.</div>
+            @include('admin.karyawan.partials.empty-state', ['message' => 'Belum ada riwayat perubahan status.'])
         @endforelse
     </div>
 
@@ -96,7 +96,7 @@
                             <td style="padding:11px;">{{ (int) $presensi->menit_terlambat }} menit</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" style="padding:22px;text-align:center;color:#64748b;">Belum ada data presensi.</td></tr>
+                        <tr><td colspan="5">@include('admin.karyawan.partials.empty-state', ['message' => 'Belum ada data presensi.'])</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -129,7 +129,7 @@
                 </small>
             </div>
         @empty
-            <div style="padding:22px;text-align:center;background:#f8fafc;border-radius:8px;color:#64748b;">Belum ada pengajuan cuti.</div>
+            @include('admin.karyawan.partials.empty-state', ['message' => 'Belum ada pengajuan cuti.'])
         @endforelse
     </div>
 
@@ -155,7 +155,7 @@
                 <div style="white-space:pre-line;color:#334155;">{{ $riwayat->alasan }}</div>
             </div>
         @empty
-            <div style="padding:22px;text-align:center;background:#f8fafc;border-radius:8px;color:#64748b;">Belum ada riwayat skors.</div>
+            @include('admin.karyawan.partials.empty-state', ['message' => 'Belum ada riwayat skors.'])
         @endforelse
     </div>
 @endsection
