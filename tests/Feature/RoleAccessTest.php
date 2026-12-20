@@ -130,4 +130,38 @@ class RoleAccessTest extends TestCase
         $this->assertGuest();
     }
 
+
+    public function test_admin_cannot_change_employee_role_or_account_status_through_tampered_update_payload(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+            'status_kepegawaian' => 'Aktif',
+            'email' => 'employee-update@example.test',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'jabatan' => $employee->jabatan,
+                'no_telp' => $employee->no_telp,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+                'role' => 'admin',
+                'status_akun' => 'Nonaktif',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+            'status_kepegawaian' => 'Aktif',
+        ]);
+    }
+
 }
