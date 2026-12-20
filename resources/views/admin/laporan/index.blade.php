@@ -73,7 +73,7 @@
                             <td class="report-note">{{ $item->catatan_verifikasi ?: '-' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="report-empty">Belum ada data presensi untuk filter ini.</td></tr>
+                        @include('admin.partials.table-empty-row', ['colspan' => 8, 'class' => 'report-empty', 'message' => 'Belum ada data presensi untuk filter ini.'])
                     @endforelse
                 </tbody>
             </table>
