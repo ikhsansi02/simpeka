@@ -1,0 +1,69 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pengguna;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RoleAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_employee_cannot_access_any_admin_page_directly(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $adminPages = [
+            route('admin.dashboard'),
+            route('admin.monitoring-presensi'),
+            route('admin.rekam-presensi'),
+            route('admin.karyawan.index'),
+            route('admin.karyawan.create'),
+            route('admin.karyawan.show', $employee),
+            route('admin.karyawan.edit', $employee),
+            route('admin.cuti.index'),
+            route('admin.laporan.index'),
+            route('admin.laporan.cuti'),
+            route('admin.pengaturan.index'),
+        ];
+
+        $this->actingAs($employee);
+
+        foreach ($adminPages as $url) {
+            $this->get($url)->assertForbidden();
+        }
+    }
+
+    public function test_admin_cannot_access_employee_pages_directly(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $employeePages = [
+            route('karyawan.dashboard'),
+            route('karyawan.presensi'),
+            route('karyawan.riwayat'),
+            route('karyawan.cuti.index'),
+        ];
+
+        $this->actingAs($admin);
+
+        foreach ($employeePages as $url) {
+            $this->get($url)->assertForbidden();
+        }
+    }
+
+    public function test_guest_is_redirected_from_admin_pages_to_login(): void
+    {
+        $this->get(route('admin.laporan.index'))
+            ->assertRedirect(route('login'));
+
+        $this->get(route('admin.pengaturan.index'))
+            ->assertRedirect(route('login'));
+    }
+}
