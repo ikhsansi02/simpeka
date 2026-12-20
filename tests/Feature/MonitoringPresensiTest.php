@@ -431,4 +431,37 @@ class MonitoringPresensiTest extends TestCase
         $this->assertDatabaseCount('presensi', 0);
     }
 
+
+    public function test_admin_cannot_finalize_the_same_absence_verification_twice(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee), [
+                'catatan_verifikasi' => 'Verifikasi pertama.',
+            ])
+            ->assertRedirect(route('admin.monitoring-presensi'));
+
+        $this->actingAs($admin)
+            ->from(route('admin.monitoring-presensi'))
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee), [
+                'catatan_verifikasi' => 'Percobaan verifikasi ulang.',
+            ])
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHasErrors('presensi');
+
+        $this->assertDatabaseCount('presensi', 1);
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'tanggal' => '2026-12-20',
+            'status_kehadiran' => 'Tidak Hadir',
+            'diverifikasi_oleh' => $admin->id,
+            'catatan_verifikasi' => 'Verifikasi pertama.',
+        ]);
+    }
+
 }
