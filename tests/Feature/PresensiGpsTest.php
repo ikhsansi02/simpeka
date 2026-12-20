@@ -317,4 +317,78 @@ class PresensiGpsTest extends TestCase
         ]);
     }
 
+
+    public function test_inactive_employee_cannot_clock_in_or_clock_out(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 17:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+        ]);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.masuk'), [
+                'latitude' => 0,
+                'longitude' => 0,
+            ])
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('presensi', 0);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.pulang'), [
+                'latitude' => 0,
+                'longitude' => 0,
+            ])
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_duplicate_clock_out_is_rejected_without_overwriting_original_time(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 17:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $attendance = Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-19',
+            'waktu_masuk' => Carbon::parse('2026-12-19 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.pulang'), [
+                'latitude' => 0,
+                'longitude' => 0,
+            ])
+            ->assertOk();
+
+        $waktuPulangPertama = $attendance->fresh()->waktu_pulang;
+
+        $this->travel(5)->minutes();
+
+        $this->actingAs($employee)
+            ->postJson(route('karyawan.presensi.pulang'), [
+                'latitude' => 0.0001,
+                'longitude' => 0,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('presensi');
+
+        $this->assertEquals(
+            $waktuPulangPertama->toDateTimeString(),
+            $attendance->fresh()->waktu_pulang->toDateTimeString()
+        );
+    }
 }
