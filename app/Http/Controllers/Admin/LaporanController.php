@@ -147,6 +147,6 @@ class LaporanController extends Controller
 
     private function safeSpreadsheetValue(string $value): string
     {
-        return preg_match('/^[=+\-@\t\r]/u', $value) ? "'" . $value : $value;
+        return preg_match('/^(?:[\x00-\x20\p{Z}]*[=+\-@]|[\t\r\n])/u', $value) ? "'" . $value : $value;
     }
 }
