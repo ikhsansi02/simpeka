@@ -198,6 +198,26 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_logout_invalidates_the_session_and_regenerates_the_csrf_token(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($employee);
+
+        $sessionIdBeforeLogout = session()->getId();
+        $csrfTokenBeforeLogout = session()->token();
+
+        $this->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+        $this->assertNotSame($sessionIdBeforeLogout, session()->getId());
+        $this->assertNotSame($csrfTokenBeforeLogout, session()->token());
+    }
+
     public function test_guest_cannot_call_logout_endpoint(): void
     {
         $this->post(route('logout'))
