@@ -43,7 +43,7 @@
                     <div class="dashboard-list-item">
                         <div class="list-avatar">{{ strtoupper(substr($cuti->pengguna?->nama ?? '?', 0, 1)) }}</div>
                         <div class="list-content"><strong>{{ $cuti->pengguna?->nama ?? 'Akun tidak tersedia' }}</strong><p>{{ $cuti->jenis_cuti ?? 'Permohonan' }} · {{ $cuti->tanggal_mulai->format('d/m/Y') }} – {{ $cuti->tanggal_selesai->format('d/m/Y') }}</p><small>{{ $cuti->alasan }}</small></div>
-                        <span class="status-pill status-{{ \Illuminate\Support\Str::slug($cuti->status) }}">{{ $cuti->status }}</span>
+                        @include('admin.partials.status-pill', ['status' => $cuti->status])
                     </div>
                 @empty <p class="dashboard-empty">Belum ada pengajuan cuti.</p> @endforelse
             </div>
@@ -61,7 +61,7 @@
                         <td><strong>{{ $item->pengguna?->nama ?? 'Akun tidak tersedia' }}</strong></td>
                         <td>{{ $item->waktu_masuk?->format('H:i') ?? '—' }}</td>
                         <td>{{ $item->waktu_pulang?->format('H:i') ?? '—' }}</td>
-                        <td><span class="status-pill status-{{ \Illuminate\Support\Str::slug($item->status_kehadiran) }}">{{ $item->status_kehadiran }}</span></td>
+                        <td>@include('admin.partials.status-pill', ['status' => $item->status_kehadiran])</td>
                         <td>{{ $item->menit_terlambat }} menit</td>
                     </tr>
                 @empty <tr><td colspan="5" class="dashboard-empty">Belum ada catatan presensi hari ini.</td></tr> @endforelse
@@ -77,7 +77,7 @@
                 <thead><tr><th>Nama</th><th>Email</th><th>Status Akun</th></tr></thead>
                 <tbody>
                 @forelse($karyawanTerbaru as $karyawan)
-                    <tr><td><strong>{{ $karyawan->nama }}</strong></td><td>{{ $karyawan->email }}</td><td><span class="status-pill status-{{ \Illuminate\Support\Str::slug($karyawan->status_akun) }}">{{ $karyawan->status_akun }}</span></td></tr>
+                    <tr><td><strong>{{ $karyawan->nama }}</strong></td><td>{{ $karyawan->email }}</td><td>@include('admin.partials.status-pill', ['status' => $karyawan->status_akun])</td></tr>
                 @empty <tr><td colspan="3" class="dashboard-empty">Belum ada data karyawan.</td></tr> @endforelse
                 </tbody>
             </table>
