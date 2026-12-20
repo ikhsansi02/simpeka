@@ -165,6 +165,36 @@ class RoleAccessTest extends TestCase
     }
 
 
+    public function test_admin_cannot_view_or_modify_another_admin_through_employee_routes(): void
+    {
+        $admin = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+            'email' => 'admin-target@example.test',
+        ]);
+
+        $actor = Pengguna::factory()->admin()->create([
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($actor);
+
+        $this->get(route('admin.karyawan.show', $admin))->assertNotFound();
+        $this->get(route('admin.karyawan.edit', $admin))->assertNotFound();
+
+        $this->put(route('admin.karyawan.update', $admin), [
+            'nama' => 'Nama Diubah',
+            'email' => 'admin-target@example.test',
+            'status_kepegawaian' => 'Aktif',
+        ])->assertNotFound();
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $admin->id,
+            'nama' => $admin->nama,
+            'role' => 'admin',
+            'status_akun' => 'Aktif',
+        ]);
+    }
+
     public function test_admin_cannot_create_employee_with_tampered_role_or_account_status(): void
     {
         $admin = Pengguna::factory()->admin()->create([
