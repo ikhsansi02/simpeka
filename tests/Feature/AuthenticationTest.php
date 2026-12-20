@@ -104,4 +104,55 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_active_employee_can_log_in_and_is_redirected_to_employee_dashboard(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'employee@example.test',
+            'password' => 'StrongPassword123!',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->post(route('login.process'), [
+            'email' => $employee->email,
+            'password' => 'StrongPassword123!',
+        ])->assertRedirect(route('karyawan.dashboard'));
+
+        $this->assertAuthenticatedAs($employee);
+    }
+
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'limited@example.test',
+            'password' => 'StrongPassword123!',
+            'status_akun' => 'Aktif',
+        ]);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login.process'), [
+                'email' => $employee->email,
+                'password' => 'WrongPassword123!',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('login.process'), [
+            'email' => $employee->email,
+            'password' => 'StrongPassword123!',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        $this->travel(61)->seconds();
+
+        $this->post(route('login.process'), [
+            'email' => $employee->email,
+            'password' => 'StrongPassword123!',
+        ])->assertRedirect(route('karyawan.dashboard'));
+
+        $this->assertAuthenticatedAs($employee);
+    }
+
 }
