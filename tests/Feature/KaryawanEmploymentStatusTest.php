@@ -432,6 +432,37 @@ class KaryawanEmploymentStatusTest extends TestCase
     }
 
 
+    public function test_admin_cannot_change_employee_email_to_another_accounts_email(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'employee.one@example.test',
+        ]);
+        $otherEmployee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'employee.two@example.test',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $otherEmployee->email,
+                'status_kepegawaian' => 'Aktif',
+            ])
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'email' => 'employee.one@example.test',
+        ]);
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $otherEmployee->id,
+            'email' => 'employee.two@example.test',
+        ]);
+    }
+
     public function test_admin_can_change_employee_email_to_an_unused_email(): void
     {
         $admin = Pengguna::factory()->admin()->create();
