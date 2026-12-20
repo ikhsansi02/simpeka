@@ -16,6 +16,28 @@ class AuthenticationTest extends TestCase
         $this->get('/')->assertRedirect(route('login'));
     }
 
+    public function test_login_regenerates_the_session_id(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'session@example.test',
+            'password' => 'StrongPassword123!',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->get(route('login'));
+
+        $sessionIdBeforeLogin = session()->getId();
+
+        $this->post(route('login.process'), [
+            'email' => $employee->email,
+            'password' => 'StrongPassword123!',
+        ])->assertRedirect(route('karyawan.dashboard'));
+
+        $this->assertAuthenticatedAs($employee);
+        $this->assertNotSame($sessionIdBeforeLogin, session()->getId());
+    }
+
     public function test_active_admin_can_log_in_and_is_redirected_to_admin_dashboard(): void
     {
         $admin = Pengguna::factory()->admin()->create([
