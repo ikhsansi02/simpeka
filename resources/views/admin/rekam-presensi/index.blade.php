@@ -96,7 +96,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="record-pagination">{{ $presensi->links() }}</div>
+        @include('admin.partials.pagination', ['paginator' => $presensi, 'class' => 'record-pagination'])
     </section>
 @endsection
 
