@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends(request()->boolean('modal') ? 'layouts.modal-fragment' : 'layouts.dashboard')
 
 @section('title', 'Edit Karyawan - SIMPEKA')
 
@@ -79,7 +79,11 @@
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="submit" style="background:#2563eb;color:white;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;">Simpan Perubahan</button>
-                <a href="{{ route('admin.karyawan.index') }}" style="background:#e2e8f0;color:#334155;padding:11px 18px;border-radius:8px;text-decoration:none;">Batal</a>
+                @if (request()->boolean('modal'))
+                    <button type="button" data-close-employee-modal style="background:#e2e8f0;color:#334155;padding:11px 18px;border:0;border-radius:8px;cursor:pointer;">Batal</button>
+                @else
+                                    <a href="{{ route('admin.karyawan.index') }}" style="background:#e2e8f0;color:#334155;padding:11px 18px;border-radius:8px;text-decoration:none;">Batal</a>
+                @endif
             </div>
         </form>
     </div>
