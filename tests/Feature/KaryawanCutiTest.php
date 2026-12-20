@@ -170,4 +170,31 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
+
+    public function test_employee_cannot_submit_leave_overlapping_approved_leave(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-24',
+            'alasan' => 'Cuti yang sudah disetujui',
+            'status' => 'Disetujui',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
+            ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Izin',
+                'tanggal_mulai' => '2026-12-23',
+                'tanggal_selesai' => '2026-12-25',
+                'alasan' => 'Ada keperluan pribadi',
+            ])->assertRedirect(route('karyawan.cuti.index'))
+              ->assertSessionHasErrors('tanggal_mulai');
+
+        $this->assertDatabaseCount('cuti', 1);
+    }
+
+
 }
