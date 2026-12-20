@@ -3,10 +3,10 @@
 @section('title', 'Pengajuan Cuti - SIMPEKA')
 
 @section('content')
-    <header class="page-intro">
-        <h1>Pengajuan Cuti</h1>
-        <p>Kelola dan tinjau permohonan cuti yang diajukan oleh karyawan.</p>
-    </header>
+    @include('admin.partials.page-intro', [
+        'title' => 'Pengajuan Cuti',
+        'description' => 'Kelola dan tinjau permohonan cuti yang diajukan oleh karyawan.',
+    ])
 
     <link rel="stylesheet" href="{{ asset('css/admin-cuti.css') }}">
 
