@@ -79,7 +79,8 @@ class DashboardDataTest extends TestCase
             ->assertSee('Catat kehadiranmu')
             ->assertSee('liveClock')
             ->assertSee('locationStatusCard')
-            ->assertSee('Periksa lokasi')
+            ->assertSee('Lokasi GPS akan diperiksa saat kamu menekan tombol presensi.')
+            ->assertDontSee('Periksa lokasi')
             ->assertSee('Presensi masuk berhasil')
             ->assertSee('Presensi pulang berhasil')
             ->assertDontSee('Ajukan cuti / izin');
