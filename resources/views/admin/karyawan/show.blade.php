@@ -13,6 +13,7 @@
             <div>
                 <h3 style="margin:0 0 8px;">{{ $karyawan->nama }}</h3>
                 <div style="color:#64748b;">{{ $karyawan->email }}</div>
+                <div style="margin-top:6px;color:#64748b;font-size:13px;">{{ $karyawan->jabatan ?: "Jabatan belum diisi" }} · {{ $karyawan->no_telp ?: "Nomor telepon belum diisi" }}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a href="{{ route('admin.karyawan.edit', $karyawan) }}" style="background:#2563eb;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;">Edit Karyawan</a>
@@ -20,6 +21,9 @@
             </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:22px;">
+            <div style="padding:14px;background:#f8fafc;border-radius:8px;"><small style="display:block;color:#64748b;margin-bottom:6px;">Jabatan</small><strong>{{ $karyawan->jabatan ?: "Belum diisi" }}</strong></div>
+            <div style="padding:14px;background:#f8fafc;border-radius:8px;"><small style="display:block;color:#64748b;margin-bottom:6px;">Nomor Telepon</small><strong>{{ $karyawan->no_telp ?: "Belum diisi" }}</strong></div>
+            <div style="padding:14px;background:#f8fafc;border-radius:8px;"><small style="display:block;color:#64748b;margin-bottom:6px;">Peran</small><strong>{{ ucfirst($karyawan->role) }}</strong></div>
             <div style="padding:14px;background:#f8fafc;border-radius:8px;">
                 <small style="display:block;color:#64748b;margin-bottom:6px;">Status Kepegawaian</small>
                 <strong>{{ $karyawan->status_kepegawaian ?? 'Aktif' }}</strong>
