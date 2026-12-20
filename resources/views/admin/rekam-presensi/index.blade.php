@@ -4,6 +4,7 @@
 @section('page-title', 'Rekam Presensi')
 
 @section('content')
+    <link rel="stylesheet" href="{{ asset('css/admin-form-controls.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-rekam-presensi.css') }}">
     @include('admin.partials.page-intro', [
         'title' => 'Rekam Presensi Karyawan',
