@@ -4,8 +4,11 @@ const serverTimeOffset = attendanceSection ? (Number(attendanceSection.dataset.s
 function updateLiveClock() {
     if (!attendanceSection) return;
     const now = new Date(Date.now() + serverTimeOffset);
-    document.getElementById('liveClock').textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(now);
-    document.getElementById('liveDate').textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, weekday:'long', day:'2-digit', month:'long', year:'numeric'}).format(now);
+    const clock = document.getElementById('liveClock');
+    const date = document.getElementById('liveDate');
+    if (!clock || !date) return;
+    clock.textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(now);
+    date.textContent = new Intl.DateTimeFormat('id-ID', {timeZone: attendanceTimezone, weekday:'long', day:'2-digit', month:'long', year:'numeric'}).format(now);
 }
 updateLiveClock();
 if (attendanceSection) window.setInterval(updateLiveClock, 1000);
@@ -20,6 +23,7 @@ function bukaModal(id) {
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     const dialog = modal.querySelector('[role="dialog"]');
+    if (!dialog) return;
     const first = dialog?.querySelector(modalFocusableSelector) || dialog;
     first?.focus();
 }
@@ -38,6 +42,7 @@ function jagaFokusModal(event) {
     const modal = [...document.querySelectorAll('.simpeka-modal.is-open')].at(-1);
     if (!modal) return;
     const dialog = modal.querySelector('[role="dialog"]');
+    if (!dialog) return;
     const items = [...dialog.querySelectorAll(modalFocusableSelector)].filter(item => item.getClientRects().length > 0);
     if (!items.length) {
         event.preventDefault();
@@ -54,25 +59,33 @@ function jagaFokusModal(event) {
     }
 }
 function updateLocationDisplay(latitude, longitude) {
-    document.getElementById('deviceCoordinates').textContent = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
+    if (!attendanceSection) return;
+    const coordinates = document.getElementById('deviceCoordinates');
+    if (coordinates) coordinates.textContent = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
     const officeLat = Number(attendanceSection.dataset.officeLat), officeLng = Number(attendanceSection.dataset.officeLng);
     const card = document.getElementById('locationStatusCard');
     if (attendanceSection.dataset.officeLat === '' || attendanceSection.dataset.officeLng === '' || !Number.isFinite(officeLat) || !Number.isFinite(officeLng)) {
-        document.getElementById('officeDistance').textContent = 'Belum tersedia';
-        document.getElementById('locationStatusTitle').textContent = 'Lokasi kantor belum diatur';
-        document.getElementById('locationStatusText').textContent = 'Admin perlu mengatur koordinat kantor terlebih dahulu.';
-        card.classList.add('is-error'); return;
+        const distanceLabel = document.getElementById('officeDistance');
+        const title = document.getElementById('locationStatusTitle');
+        const detail = document.getElementById('locationStatusText');
+        if (distanceLabel) distanceLabel.textContent = 'Belum tersedia';
+        if (title) title.textContent = 'Lokasi kantor belum diatur';
+        if (detail) detail.textContent = 'Admin perlu mengatur koordinat kantor terlebih dahulu.';
+        card?.classList.add('is-error'); return;
     }
     const rad = value => value * Math.PI / 180;
     const dLat = rad(officeLat - latitude), dLng = rad(officeLng - longitude);
     const a = Math.sin(dLat/2)**2 + Math.cos(rad(latitude))*Math.cos(rad(officeLat))*Math.sin(dLng/2)**2;
     const distance = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     const radius = Number(attendanceSection.dataset.officeRadius || 100);
-    document.getElementById('officeDistance').textContent = Math.round(distance) + ' meter';
-    card.classList.remove('is-error', 'is-success');
-    card.classList.add(distance <= radius ? 'is-success' : 'is-error');
-    document.getElementById('locationStatusTitle').textContent = distance <= radius ? 'Lokasi dalam radius kantor' : 'Lokasi di luar radius kantor';
-    document.getElementById('locationStatusText').textContent = 'Jarak ' + Math.round(distance) + ' meter dari ' + attendanceSection.dataset.officeName + '. Radius diizinkan ' + radius + ' meter.';
+    const distanceLabel = document.getElementById('officeDistance');
+    const title = document.getElementById('locationStatusTitle');
+    const detail = document.getElementById('locationStatusText');
+    if (distanceLabel) distanceLabel.textContent = Math.round(distance) + ' meter';
+    card?.classList.remove('is-error', 'is-success');
+    card?.classList.add(distance <= radius ? 'is-success' : 'is-error');
+    if (title) title.textContent = distance <= radius ? 'Lokasi dalam radius kantor' : 'Lokasi di luar radius kantor';
+    if (detail) detail.textContent = 'Jarak ' + Math.round(distance) + ' meter dari ' + attendanceSection.dataset.officeName + '. Radius diizinkan ' + radius + ' meter.';
 }
 function showLocationError(message) {
     const messageBox = document.getElementById('attendanceMessage');
@@ -87,6 +100,7 @@ function periksaLokasi() {
     const title = document.getElementById('locationStatusTitle');
     const detail = document.getElementById('locationStatusText');
     if (!navigator.geolocation) { showLocationError('Browser tidak mendukung GPS.'); return; }
+    if (!title || !detail || !attendanceSection) return;
     title.textContent = 'Sedang memeriksa lokasi...';
     detail.textContent = 'Mohon tunggu, perangkat sedang menentukan posisi kamu.';
     navigator.geolocation.getCurrentPosition(posisi => {
@@ -111,18 +125,25 @@ async function kirimPresensi(aksi) {
                 headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':attendanceSection.dataset.csrfToken},
                 body: JSON.stringify({latitude:lat, longitude:lng})
             });
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Presensi gagal disimpan.');
-            document.getElementById('attendanceModalTitle').textContent = aksi === 'masuk' ? attendanceSection.dataset.clockInTitle : attendanceSection.dataset.clockOutTitle;
-            document.getElementById('attendanceModalMessage').textContent = data.message;
-            document.getElementById('attendanceModalTime').textContent = (data.waktu || '--:--') + ' WIB';
-            document.getElementById('attendanceModalStatus').textContent = data.status || 'Tercatat';
+            const modalTitle = document.getElementById('attendanceModalTitle');
+            const modalMessage = document.getElementById('attendanceModalMessage');
+            const modalTime = document.getElementById('attendanceModalTime');
+            const modalStatus = document.getElementById('attendanceModalStatus');
+            if (!document.getElementById('attendanceModal')) throw new Error('Presensi berhasil dicatat, tetapi notifikasi tidak tersedia. Muat ulang halaman untuk melihat status terbaru.');
+            if (modalTitle) modalTitle.textContent = aksi === 'masuk' ? attendanceSection.dataset.clockInTitle : attendanceSection.dataset.clockOutTitle;
+            if (modalMessage) modalMessage.textContent = data.message || 'Presensi berhasil dicatat.';
+            if (modalTime) modalTime.textContent = (data.waktu || '--:--') + ' WIB';
+            if (modalStatus) modalStatus.textContent = data.status || 'Tercatat';
             bukaModal('attendanceModal');
         } catch (error) {
             pesan.className = 'attendance-message error'; pesan.textContent = error.message;
-            document.getElementById('locationStatusTitle').textContent = 'Presensi belum berhasil';
-            document.getElementById('locationStatusText').textContent = error.message;
-            document.getElementById('locationStatusCard').classList.add('is-error');
+            const locationTitle = document.getElementById('locationStatusTitle');
+            const locationDetail = document.getElementById('locationStatusText');
+            if (locationTitle) locationTitle.textContent = 'Presensi belum berhasil';
+            if (locationDetail) locationDetail.textContent = error.message;
+            document.getElementById('locationStatusCard')?.classList.add('is-error');
             tombol.disabled = false; tombol.textContent = aksi === 'masuk' ? '◎ Presensi Masuk' : '◎ Presensi Pulang';
         }
     }, error => {
@@ -136,12 +157,14 @@ function escapeSummary(value) {
 }
 function bukaKonfirmasiCuti() {
     const form = document.querySelector('.leave-form');
-    if (!form.reportValidity()) return;
+    if (!form || !form.reportValidity()) return;
     const data = new FormData(form), mulai = data.get('tanggal_mulai'), selesai = data.get('tanggal_selesai');
     if (selesai < mulai) { alert('Tanggal selesai harus sama atau setelah tanggal mulai.'); return; }
     const durasi = Math.round((new Date(selesai+'T00:00:00') - new Date(mulai+'T00:00:00')) / 86400000) + 1;
     const format = value => new Intl.DateTimeFormat('id-ID', {day:'2-digit', month:'short', year:'numeric'}).format(new Date(value+'T00:00:00'));
-    document.getElementById('leaveConfirmSummary').innerHTML =
+    const summary = document.getElementById('leaveConfirmSummary');
+    if (!summary) return;
+    summary.innerHTML =
         '<div><span>Jenis cuti</span><strong>'+escapeSummary(data.get('jenis_cuti'))+'</strong></div>' +
         '<div><span>Durasi</span><strong>'+durasi+' hari kalender</strong></div>' +
         '<div><span>Tanggal</span><strong>'+format(mulai)+' – '+format(selesai)+'</strong></div>' +
