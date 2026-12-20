@@ -4,7 +4,7 @@
 @section('page-title', 'Data Karyawan')
 
 @section('content')
-    <section class="employee-page-heading">
+    <section class="employee-page-heading page-intro">
         <div><h1>Kelola Data Karyawan</h1><p>Kelola identitas, jabatan, peran, dan akses akun karyawan.</p></div>
         <button class="employee-button employee-button-primary" type="button" id="openEmployeeModal">＋ Tambah Karyawan</button>
     </section>
