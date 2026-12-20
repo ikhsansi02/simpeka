@@ -28,7 +28,7 @@ class PengaturanController extends Controller
             'nama_pengaturan' => ['required', 'string', 'max:100'],
             'jam_masuk' => ['required', 'date_format:H:i'],
             'jam_pulang' => ['required', 'date_format:H:i', 'after:jam_masuk'],
-            'batas_presensi_pulang_menit' => ['required', 'integer', 'between:0,360'],
+            'batas_presensi_pulang_menit' => ['required', 'integer', 'between:1,360'],
             'toleransi_menit' => ['required', 'integer', 'between:0,180'],
             'zona_waktu' => ['required', 'timezone'],
             'hari_kerja' => ['required', 'array', 'min:1'],
