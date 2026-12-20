@@ -131,7 +131,10 @@ async function kirimPresensi(aksi) {
             const modalMessage = document.getElementById('attendanceModalMessage');
             const modalTime = document.getElementById('attendanceModalTime');
             const modalStatus = document.getElementById('attendanceModalStatus');
-            if (!document.getElementById('attendanceModal')) throw new Error('Presensi berhasil dicatat, tetapi notifikasi tidak tersedia. Muat ulang halaman untuk melihat status terbaru.');
+            if (!document.getElementById('attendanceModal')) {
+                window.location.reload();
+                return;
+            }
             if (modalTitle) modalTitle.textContent = aksi === 'masuk' ? attendanceSection.dataset.clockInTitle : attendanceSection.dataset.clockOutTitle;
             if (modalMessage) modalMessage.textContent = data.message || 'Presensi berhasil dicatat.';
             if (modalTime) modalTime.textContent = (data.waktu || '--:--') + ' WIB';
