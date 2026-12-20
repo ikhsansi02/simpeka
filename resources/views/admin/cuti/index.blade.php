@@ -82,11 +82,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="9" class="admin-cuti-empty">
-                                Belum ada pengajuan cuti dari karyawan.
-                            </td>
-                        </tr>
+                        @include('admin.partials.table-empty-row', ['colspan' => 9, 'class' => 'admin-cuti-empty', 'message' => 'Belum ada pengajuan cuti dari karyawan.'])
                     @endforelse
                 </tbody>
             </table>
