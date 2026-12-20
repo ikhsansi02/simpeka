@@ -854,4 +854,69 @@ class KaryawanEmploymentStatusTest extends TestCase
     }
 
 
+
+    public function test_exit_date_must_be_a_valid_date(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Resign',
+                'tanggal_keluar' => 'bukan-tanggal',
+                'alasan_keluar' => 'Mengundurkan diri',
+            ])
+            ->assertSessionHasErrors('tanggal_keluar');
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_kepegawaian' => 'Aktif',
+            'status_akun' => 'Aktif',
+            'tanggal_keluar' => null,
+            'alasan_keluar' => null,
+        ]);
+        $this->assertDatabaseCount('riwayat_status_kepegawaian', 0);
+    }
+
+    public function test_resigned_employee_must_have_an_exit_date(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Resign',
+                'alasan_keluar' => 'Mengundurkan diri',
+            ])
+            ->assertSessionHasErrors('tanggal_keluar');
+
+        $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
+        $this->assertDatabaseCount('riwayat_status_kepegawaian', 0);
+    }
+
+    public function test_dismissed_employee_must_have_an_exit_date(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Diberhentikan',
+                'alasan_keluar' => 'Pelanggaran berat',
+            ])
+            ->assertSessionHasErrors('tanggal_keluar');
+
+        $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
+        $this->assertDatabaseCount('riwayat_status_kepegawaian', 0);
+    }
+
 }
