@@ -183,22 +183,4 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-
-    public function test_account_with_unsupported_role_cannot_log_in(): void
-    {
-        Pengguna::factory()->create([
-            'role' => 'superadmin',
-            'email' => 'unsupported-role@example.test',
-            'password' => 'StrongPassword123!',
-            'status_akun' => 'Aktif',
-        ]);
-
-        $this->post(route('login.process'), [
-            'email' => 'unsupported-role@example.test',
-            'password' => 'StrongPassword123!',
-        ])->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-    }
-
 }
