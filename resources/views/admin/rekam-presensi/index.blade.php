@@ -91,7 +91,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="record-empty">Tidak ada rekam presensi pada periode dan filter ini.</td></tr>
+                        @include('admin.partials.table-empty-row', ['colspan' => 7, 'class' => 'record-empty', 'message' => 'Tidak ada rekam presensi pada periode dan filter ini.'])
                     @endforelse
                 </tbody>
             </table>
