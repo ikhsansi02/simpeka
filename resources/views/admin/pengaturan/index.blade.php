@@ -9,22 +9,11 @@
         <p>Atur lokasi kantor, radius validasi GPS, dan jadwal kerja karyawan.</p>
     </header>
 
-    @if (session('success'))
-        <div class="panel settings-alert settings-alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="panel settings-alert settings-alert-error">
-            <strong>Periksa kembali data berikut:</strong>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('admin.partials.flash-alerts', [
+        'successClass' => 'panel settings-alert settings-alert-success',
+        'errorClass' => 'panel settings-alert settings-alert-error',
+        'errorHeading' => 'Periksa kembali data berikut:',
+    ])
 
     <form method="POST" action="{{ route('admin.pengaturan.update') }}">
         @csrf
