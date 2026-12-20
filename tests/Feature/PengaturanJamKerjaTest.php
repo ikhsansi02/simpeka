@@ -25,6 +25,8 @@ class PengaturanJamKerjaTest extends TestCase
                 'jam_masuk' => '08:00',
                 'jam_pulang' => '17:00',
                 'toleransi_menit' => 10,
+            'batas_presensi_pulang_menit' => 60,
+                'batas_presensi_pulang_menit' => 60,
                 'zona_waktu' => 'Asia/Jakarta',
                 'hari_kerja' => ['1', '2', '3', '4', '5', '6'],
             ])
@@ -52,6 +54,8 @@ class PengaturanJamKerjaTest extends TestCase
                 'jam_masuk' => '08:00',
                 'jam_pulang' => '17:00',
                 'toleransi_menit' => 10,
+            'batas_presensi_pulang_menit' => 60,
+                'batas_presensi_pulang_menit' => 60,
                 'zona_waktu' => 'Asia/Jakarta',
                 'hari_kerja' => [],
             ])
@@ -88,6 +92,8 @@ class PengaturanJamKerjaTest extends TestCase
                 'jam_masuk' => '17:00',
                 'jam_pulang' => '08:00',
                 'toleransi_menit' => 10,
+            'batas_presensi_pulang_menit' => 60,
+                'batas_presensi_pulang_menit' => 60,
                 'zona_waktu' => 'Asia/Jakarta',
                 'hari_kerja' => ['1', '2', '3', '4', '5'],
             ])
@@ -113,6 +119,7 @@ class PengaturanJamKerjaTest extends TestCase
             'jam_masuk' => '08:00',
             'jam_pulang' => '17:00',
             'toleransi_menit' => 10,
+            'batas_presensi_pulang_menit' => 60,
             'zona_waktu' => 'Asia/Jakarta',
             'hari_kerja' => ['1', '2', '3', '4', '5'],
         ];
@@ -154,6 +161,8 @@ class PengaturanJamKerjaTest extends TestCase
                 'jam_masuk' => '08:00',
                 'jam_pulang' => '17:00',
                 'toleransi_menit' => 10,
+            'batas_presensi_pulang_menit' => 60,
+                'batas_presensi_pulang_menit' => 60,
                 'zona_waktu' => 'Asia/Jakarta',
                 'hari_kerja' => ['1', '2', '2', '3'],
             ])
