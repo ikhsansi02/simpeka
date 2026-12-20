@@ -13,6 +13,12 @@ function updateClockOutAvailability() {
     const state = now < opensAt ? 'waiting' : (now < deadline ? 'available' : 'expired');
     if (container.dataset.state === state) return;
 
+    if (state === 'expired' && attendanceSection.dataset.clockOutPending !== '1') {
+        attendanceSection.dataset.clockOutPending = '1';
+        window.location.reload();
+        return;
+    }
+
     container.dataset.state = state;
     container.replaceChildren();
 
