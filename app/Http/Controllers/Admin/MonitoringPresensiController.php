@@ -37,9 +37,13 @@ class MonitoringPresensiController extends Controller
         $jamPulang = $pengaturan
             ? Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu)
             : null;
+        $batasPresensiPulang = $jamPulang?->copy()
+            ->addMinutes((int) ($pengaturan?->batas_presensi_pulang_menit ?? 60));
 
         $hariKerja = $pengaturan !== null && $pengaturan->bekerjaPada($waktuSekarang);
-        $sudahLewatJamPulang = $hariKerja && $jamPulang !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulang);
+        $sudahLewatJamPulang = $hariKerja
+            && $batasPresensiPulang !== null
+            && $waktuSekarang->greaterThanOrEqualTo($batasPresensiPulang);
         $perluVerifikasiPulang = $presensi->filter(fn ($item) => $item->waktu_masuk
             && ! $item->waktu_pulang
             && $item->status_kehadiran !== 'Lupa Presensi Pulang'
@@ -74,6 +78,7 @@ class MonitoringPresensiController extends Controller
             'belumPulang',
             'pengaturan',
             'jamPulang',
+            'batasPresensiPulang',
             'hariKerja',
             'sudahLewatJamPulang',
             'perluVerifikasi',
@@ -106,6 +111,8 @@ class MonitoringPresensiController extends Controller
         $waktuSekarang = Carbon::now($zonaWaktu);
         $tanggal = $waktuSekarang->toDateString();
         $jamPulang = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+        $batasPresensiPulang = $jamPulang->copy()
+            ->addMinutes((int) $pengaturan->batas_presensi_pulang_menit);
 
         if (! $pengaturan->bekerjaPada($waktuSekarang)) {
             throw ValidationException::withMessages([
@@ -113,9 +120,9 @@ class MonitoringPresensiController extends Controller
             ]);
         }
 
-        if ($waktuSekarang->lt($jamPulang)) {
+        if ($waktuSekarang->lt($batasPresensiPulang)) {
             throw ValidationException::withMessages([
-                'presensi' => 'Verifikasi ketidakhadiran hanya tersedia setelah jam kerja berakhir.',
+                'presensi' => 'Verifikasi ketidakhadiran hanya tersedia setelah batas presensi pulang berakhir pada pukul '.$batasPresensiPulang->format('H:i').'.
             ]);
         }
 
@@ -192,10 +199,12 @@ class MonitoringPresensiController extends Controller
         $waktuSekarang = Carbon::now($zonaWaktu);
         $tanggal = $waktuSekarang->toDateString();
         $jamPulang = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+        $batasPresensiPulang = $jamPulang->copy()
+            ->addMinutes((int) $pengaturan->batas_presensi_pulang_menit);
 
-        if (! $pengaturan->bekerjaPada($waktuSekarang) || $waktuSekarang->lt($jamPulang)) {
+        if (! $pengaturan->bekerjaPada($waktuSekarang) || $waktuSekarang->lt($batasPresensiPulang)) {
             throw ValidationException::withMessages([
-                'presensi' => 'Verifikasi lupa presensi pulang hanya tersedia setelah jam kerja berakhir pada hari kerja.',
+                'presensi' => 'Verifikasi lupa presensi pulang hanya tersedia setelah batas presensi pulang berakhir pada pukul '.$batasPresensiPulang->format('H:i').'.',
             ]);
         }
 
