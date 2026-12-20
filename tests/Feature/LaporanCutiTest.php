@@ -80,4 +80,24 @@ class LaporanCutiTest extends TestCase
         $this->actingAs($employee)->get(route('admin.laporan.cuti'))->assertForbidden();
         $this->actingAs($employee)->get(route('admin.laporan.cuti.export'))->assertForbidden();
     }
+
+    public function test_leave_export_rejects_invalid_status_and_formula_like_text_is_escaped(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createLeave($employee, '2026-12-18 09:00:00', 'Disetujui', " \t=HYPERLINK(\"https://example.com\")");
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.cuti'))
+            ->get(route('admin.laporan.cuti.export', ['status' => 'StatusTidakValid']))
+            ->assertRedirect(route('admin.laporan.cuti'))
+            ->assertSessionHasErrors('status');
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.cuti.export'));
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("' \t=HYPERLINK", $content);
+    }
+
 }
