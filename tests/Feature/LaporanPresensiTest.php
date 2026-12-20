@@ -195,6 +195,40 @@ class LaporanPresensiTest extends TestCase
             ->assertSee('pengguna_id=' . $employee->id, false);
     }
 
+    public function test_attendance_summary_distinguishes_present_late_and_absent_records(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $this->createAttendance($employee, '2026-12-18');
+        $this->createAttendance($employee, '2026-12-19', 5);
+        $this->createAttendance($employee, '2026-12-20');
+
+        $absent = Presensi::where('pengguna_id', $employee->id)
+            ->whereDate('tanggal', '2026-12-20')
+            ->firstOrFail();
+        $absent->update([
+            'waktu_masuk' => null,
+            'waktu_pulang' => null,
+            'status_kehadiran' => 'Tidak Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.index', [
+            'tanggal_mulai' => '2026-12-18',
+            'tanggal_selesai' => '2026-12-20',
+            'pengguna_id' => $employee->id,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Tidak Hadir')
+            ->assertViewHas('ringkasan', function (array $ringkasan) {
+                return $ringkasan['total'] === 3
+                    && $ringkasan['hadir'] === 2
+                    && $ringkasan['terlambat'] === 1;
+            });
+    }
+
     public function test_employee_cannot_access_admin_attendance_report(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
