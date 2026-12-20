@@ -71,9 +71,13 @@
             @elseif (!$sudahMasuk)
                 <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
             @elseif (!$sudahPulang && !$lupaPresensiPulang)
-                <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
-                @if ($belumPresensiPulang)
-                    <div class="attendance-message error">Kamu belum melakukan presensi pulang. Status ini akan menunggu verifikasi admin.</div>
+                @if ($presensiPulangTersediaHariIni)
+                    <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
+                    <div class="attendance-message">Batas presensi pulang sampai pukul {{ $batasPresensiPulangHariIni?->format('H:i') }}.</div>
+                @elseif ($belumPresensiPulang)
+                    <div class="attendance-message error">Batas presensi pulang telah lewat. Presensimu menunggu verifikasi admin.</div>
+                @else
+                    <div class="attendance-message">Presensi pulang tersedia mulai pukul {{ $jamKerja?->jam_pulang ? substr($jamKerja->jam_pulang, 0, 5) : '--:--' }}.</div>
                 @endif
             @elseif ($lupaPresensiPulang)
                 <div class="attendance-message error">Admin telah memverifikasi bahwa kamu lupa melakukan presensi pulang. Waktu pulang tidak tercatat.</div>
