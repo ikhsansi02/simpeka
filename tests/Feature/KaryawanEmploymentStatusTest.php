@@ -11,6 +11,52 @@ class KaryawanEmploymentStatusTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_change_employee_password_and_password_is_hashed(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'password' => 'OldPassword123!',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+                'password' => 'NewPassword123!',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $employee->refresh();
+
+        $this->assertNotSame('NewPassword123!', $employee->password);
+        $this->assertTrue(\\Illuminate\\Support\\Facades\\Hash::check('NewPassword123!', $employee->password));
+        $this->assertFalse(\\Illuminate\\Support\\Facades\\Hash::check('OldPassword123!', $employee->password));
+    }
+
+    public function test_omitting_employee_password_keeps_the_existing_password(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'password' => 'OldPassword123!',
+        ]);
+
+        $oldPasswordHash = $employee->password;
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+                'password' => '',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertSame($oldPasswordHash, $employee->fresh()->password);
+    }
+
     public function test_admin_can_mark_employee_as_resigned_and_account_is_deactivated(): void
     {
         $admin = Pengguna::factory()->admin()->create();
