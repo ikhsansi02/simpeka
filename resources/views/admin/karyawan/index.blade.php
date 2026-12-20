@@ -20,8 +20,8 @@
 
     <section class="employee-stats">
         <article class="employee-stat-card"><span>Total Karyawan</span><div><strong>{{ $totalKaryawan }}</strong><small>Seluruh akun terdaftar</small></div></article>
-        <article class="employee-stat-card"><span>Karyawan Aktif</span><div><strong class="stat-active">{{ $karyawanAktif }}</strong><small>Dapat melakukan presensi</small></div></article>
-        <article class="employee-stat-card"><span>Karyawan Nonaktif</span><div><strong class="stat-inactive">{{ $karyawanNonaktif }}</strong><small>Akses presensi dinonaktifkan</small></div></article>
+        <article class="employee-stat-card"><span>Akun Aktif</span><div><strong class="stat-active">{{ $karyawanAktif }}</strong><small>Dapat melakukan presensi</small></div></article>
+        <article class="employee-stat-card"><span>Akun Nonaktif</span><div><strong class="stat-inactive">{{ $karyawanNonaktif }}</strong><small>Akses presensi dinonaktifkan</small></div></article>
     </section>
 
     <section class="panel employee-list-panel">
