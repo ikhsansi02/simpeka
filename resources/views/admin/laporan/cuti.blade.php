@@ -5,6 +5,7 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/admin-form-controls.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-action-buttons.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-laporan.css') }}">
     @include('admin.partials.page-intro', [
         'title' => 'Laporan Cuti Karyawan',
