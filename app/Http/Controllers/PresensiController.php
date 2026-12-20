@@ -129,6 +129,22 @@ class PresensiController extends Controller
             ]);
         }
 
+        $jamPulangHariIni = Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu);
+        $batasPresensiPulang = $jamPulangHariIni->copy()
+            ->addMinutes((int) $pengaturan->batas_presensi_pulang_menit);
+
+        if ($waktuSekarang->lt($jamPulangHariIni)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Presensi pulang baru tersedia mulai pukul '.$jamPulangHariIni->format('H:i').'.',
+            ]);
+        }
+
+        if ($waktuSekarang->greaterThanOrEqualTo($batasPresensiPulang)) {
+            throw ValidationException::withMessages([
+                'presensi' => 'Batas presensi pulang telah berakhir. Silakan hubungi admin untuk verifikasi lupa presensi pulang.',
+            ]);
+        }
+
         // Atomic conditional update: hanya request pertama yang dapat mengisi waktu pulang.
         $berhasilPulang = Presensi::query()
             ->whereKey($presensi->id)
