@@ -47,7 +47,7 @@ class LaporanCutiTest extends TestCase
 
         preg_match('/<tbody>(.*?)<\/tbody>/s', $response->getContent(), $tableBody);
         $this->assertNotEmpty($tableBody[1] ?? null);
-        $this->assertStringContainsString($employee->nama, $tableBody[1]);
+        $this->assertStringContainsString(e($employee->nama), $tableBody[1]);
         $this->assertStringNotContainsString($other->nama, $tableBody[1]);
     }
 
