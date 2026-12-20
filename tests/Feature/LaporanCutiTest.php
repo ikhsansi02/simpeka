@@ -121,6 +121,48 @@ class LaporanCutiTest extends TestCase
             ->assertSessionHasErrors('pengguna_id');
     }
 
+    public function test_leave_pagination_preserves_filters_and_full_report_summary(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        for ($day = 1; $day <= 16; $day++) {
+            $status = $day % 2 === 0 ? 'Disetujui' : 'Menunggu';
+            $this->createLeave(
+                $employee,
+                sprintf('2026-12-%02d 09:00:00', $day),
+                $status,
+                'Pengajuan hari ke-' . $day
+            );
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.cuti', [
+            'tanggal_mulai' => '2026-12-01',
+            'tanggal_selesai' => '2026-12-31',
+            'pengguna_id' => $employee->id,
+            'status' => 'Disetujui',
+            'page' => 2,
+        ]));
+
+        $response->assertOk()
+            ->assertViewHas('cuti', function ($paginator) {
+                return $paginator->currentPage() === 2
+                    && $paginator->total() === 8
+                    && $paginator->count() === 0;
+            })
+            ->assertViewHas('ringkasan', function (array $ringkasan) {
+                return $ringkasan['total'] === 8
+                    && $ringkasan['menunggu'] === 0
+                    && $ringkasan['disetujui'] === 8
+                    && $ringkasan['ditolak'] === 0;
+            });
+
+        $response->assertSee('tanggal_mulai=2026-12-01', false)
+            ->assertSee('tanggal_selesai=2026-12-31', false)
+            ->assertSee('pengguna_id=' . $employee->id, false)
+            ->assertSee('status=Disetujui', false);
+    }
+
     public function test_employee_cannot_access_admin_leave_report_or_export(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
