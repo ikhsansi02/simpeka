@@ -481,6 +481,33 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
+    public function test_admin_cannot_update_employee_with_overlong_job_title_or_phone_number(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'jabatan' => 'Teknisi',
+            'no_telp' => '081234567890',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.karyawan.edit', $employee))
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'jabatan' => str_repeat('A', 101),
+                'no_telp' => str_repeat('1', 21),
+                'status_kepegawaian' => 'Aktif',
+            ])
+            ->assertSessionHasErrors(['jabatan', 'no_telp']);
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'jabatan' => 'Teknisi',
+            'no_telp' => '081234567890',
+        ]);
+    }
+
     public function test_suspension_end_date_cannot_be_before_start_date(): void
     {
         $admin = Pengguna::factory()->admin()->create();
