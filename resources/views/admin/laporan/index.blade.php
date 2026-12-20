@@ -38,7 +38,7 @@
                 <a class="report-button report-export report-export-attendance" href="{{ route('admin.laporan.export', request()->query()) }}">Unduh CSV</a>
             </div>
         </form>
-        @if ($errors->any()) <div class="report-error">{{ $errors->first() }}</div> @endif
+        @include('admin.partials.flash-alerts', ['errorClass' => 'report-error', 'errorMode' => 'first'])
         <p class="report-hint">File CSV menggunakan UTF-8 dan pemisah titik koma, sehingga dapat dibuka di Microsoft Excel.</p>
     </section>
 
