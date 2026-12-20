@@ -4,10 +4,10 @@
 @section('page-title', 'Monitoring Presensi')
 
 @section('content')
-<div class="welcome">
+<header class="page-intro">
     <h1>Monitoring Presensi</h1>
-    <p>Pemantauan presensi karyawan hari ini, {{ $tanggalTampilan }}.</p>
-</div>
+    <p>Pantau kehadiran karyawan dan status presensi pada {{ $tanggalTampilan }}.</p>
+</header>
 
 @if (session('success'))
     <div style="padding:12px;margin-bottom:16px;background:#dcfce7;color:#166534;border-radius:8px;">
