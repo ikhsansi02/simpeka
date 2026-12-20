@@ -5,7 +5,7 @@
 .report-filters-attendance{grid-template-columns:repeat(3,minmax(0,1fr))}
 .report-filters-leave{grid-template-columns:repeat(4,minmax(0,1fr))}
 .report-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
-.report-button,.report-reset{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.report-button,.report-reset{padding:10px 14px;background:#2563eb;color:#fff}
 .report-reset{background:#eef2f7;color:#475569}
 .report-export-leave{background:#16834a}
 .report-hint{margin:13px 0 0;color:#8290a5;font-size:11px}
