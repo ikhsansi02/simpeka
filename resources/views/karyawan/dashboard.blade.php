@@ -46,7 +46,7 @@
     @endif
 
     @if ($halamanKaryawan === 'presensi')
-    <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}" data-clock-in-url="{{ route('karyawan.presensi.masuk') }}" data-clock-out-url="{{ route('karyawan.presensi.pulang') }}" data-csrf-token="{{ csrf_token() }}">
+    <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}" data-clock-in-url="{{ route('karyawan.presensi.masuk') }}" data-clock-out-url="{{ route('karyawan.presensi.pulang') }}" data-csrf-token="{{ csrf_token() }}" data-clock-in-title="Presensi masuk berhasil" data-clock-out-title="Presensi pulang berhasil">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
             <span class="status-pill {{ !$hariKerjaHariIni ? 'status-waiting' : ($presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting'))) }}">
