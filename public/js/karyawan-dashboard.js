@@ -113,7 +113,7 @@ async function kirimPresensi(aksi) {
             });
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Presensi gagal disimpan.');
-            document.getElementById('attendanceModalTitle').textContent = aksi === 'masuk' ? 'Presensi masuk berhasil' : 'Presensi pulang berhasil';
+            document.getElementById('attendanceModalTitle').textContent = aksi === 'masuk' ? attendanceSection.dataset.clockInTitle : attendanceSection.dataset.clockOutTitle;
             document.getElementById('attendanceModalMessage').textContent = data.message;
             document.getElementById('attendanceModalTime').textContent = (data.waktu || '--:--') + ' WIB';
             document.getElementById('attendanceModalStatus').textContent = data.status || 'Tercatat';
