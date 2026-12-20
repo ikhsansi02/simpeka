@@ -473,6 +473,12 @@
                     Monitoring Presensi
                 </a>
 
+                <a href="{{ route('admin.rekam-presensi') }}"
+                   class="{{ request()->routeIs('admin.rekam-presensi') ? 'active' : '' }}">
+                    <span class="menu-icon">▤</span>
+                    Rekam Presensi
+                </a>
+
                 <a href="{{ route('admin.karyawan.index') }}"
                    class="{{ request()->routeIs('admin.karyawan.*') ? 'active' : '' }}">
                     <span class="menu-icon">♙</span>
