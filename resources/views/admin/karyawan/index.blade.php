@@ -179,27 +179,12 @@
                 content.innerHTML = '<div class="employee-modal-loading" role="status">Memuat...</div>';
                 focusFirst(actionModal);
                 try {
-                    const response = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                    const modalUrl = new URL(url, window.location.origin);
+                    modalUrl.searchParams.set('modal', '1');
+                    const response = await fetch(modalUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
                     if (!response.ok) throw new Error('Gagal memuat data karyawan.');
                     const html = await response.text();
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-                    const main = doc.querySelector('.admin-main main.container, main.container, main');
-                    if (!main) throw new Error('Konten tidak ditemukan.');
-                    content.innerHTML = main.innerHTML;
-                    content.querySelectorAll('a[href*="/admin/karyawan/"][href$="/edit"]').forEach(link => {
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'employee-button employee-button-primary';
-                        button.textContent = 'Ubah Data';
-                        button.dataset.employeeModalUrl = link.href;
-                        button.dataset.modalTitle = 'Ubah Karyawan';
-                        link.replaceWith(button);
-                    });
-                    content.querySelectorAll('script').forEach(old => {
-                        const script = document.createElement('script');
-                        script.textContent = old.textContent;
-                        old.replaceWith(script);
-                    });
+                    content.innerHTML = html;
                     content.querySelectorAll('form').forEach(form => {
                         form.addEventListener('submit', async event => {
                             event.preventDefault();
@@ -298,6 +283,10 @@
             closeActionButton?.addEventListener('click', closeAction);
             actionModal?.addEventListener('click', event => { if (event.target === actionModal) closeAction(); });
             document.addEventListener('click', event => {
+                if (event.target.closest('[data-close-employee-modal]')) {
+                    closeAction();
+                    return;
+                }
                 const button = event.target.closest('[data-employee-modal-url]');
                 if (button) openAction(button.dataset.employeeModalUrl, button.dataset.modalTitle || 'Informasi Karyawan', button);
             });
