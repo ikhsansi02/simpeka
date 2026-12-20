@@ -487,4 +487,45 @@ class MonitoringPresensiTest extends TestCase
             'catatan_verifikasi' => 'Verifikasi pertama.',
         ]);
     }
+
+    public function test_forgotten_clock_out_verification_uses_admin_configured_deadline(): void
+    {
+        PengaturanJamKerja::query()->first()->update([
+            'batas_presensi_pulang_menit' => 120,
+        ]);
+        $this->travelTo(Carbon::parse('2026-12-20 18:59:00', 'Asia/Jakarta'));
+
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $attendance = Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-20',
+            'waktu_masuk' => Carbon::parse('2026-12-20 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.monitoring-presensi'))
+            ->post(route('admin.monitoring-presensi.verifikasi-lupa-pulang', $attendance))
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHasErrors('presensi');
+
+        $this->travelTo(Carbon::parse('2026-12-20 19:00:00', 'Asia/Jakarta'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.monitoring-presensi.verifikasi-lupa-pulang', $attendance))
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('presensi', [
+            'id' => $attendance->id,
+            'status_kehadiran' => 'Lupa Presensi Pulang',
+            'diverifikasi_oleh' => $admin->id,
+        ]);
+    }
+
 }
