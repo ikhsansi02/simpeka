@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends(request()->boolean('modal') ? 'layouts.modal-fragment' : 'layouts.dashboard')
 
 @section('title', 'Detail Karyawan - SIMPEKA')
 
@@ -16,8 +16,13 @@
                 <div style="margin-top:6px;color:#64748b;font-size:13px;">{{ $karyawan->jabatan ?: "Jabatan belum diisi" }} · {{ $karyawan->no_telp ?: "Nomor telepon belum diisi" }}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a href="{{ route('admin.karyawan.edit', $karyawan) }}" style="background:#2563eb;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;">Edit Karyawan</a>
+                @if (request()->boolean('modal'))
+                    <button type="button" data-employee-modal-url="{{ route('admin.karyawan.edit', $karyawan) }}" data-modal-title="Ubah Karyawan" style="background:#2563eb;color:white;padding:10px 16px;border:0;border-radius:8px;cursor:pointer;">Edit Karyawan</button>
+                    <button type="button" data-close-employee-modal style="background:#e2e8f0;color:#334155;padding:10px 16px;border:0;border-radius:8px;cursor:pointer;">Kembali</button>
+                @else
+                                    <a href="{{ route('admin.karyawan.edit', $karyawan) }}" style="background:#2563eb;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;">Edit Karyawan</a>
                 <a href="{{ route('admin.karyawan.index') }}" style="background:#e2e8f0;color:#334155;padding:10px 16px;border-radius:8px;text-decoration:none;">Kembali</a>
+                @endif
             </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:22px;">
