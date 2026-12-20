@@ -15,6 +15,7 @@ class PengaturanJamKerja extends Model
         'nama_pengaturan',
         'jam_masuk',
         'jam_pulang',
+        'batas_presensi_pulang_menit',
         'toleransi_menit',
         'zona_waktu',
         'hari_kerja',
@@ -24,6 +25,7 @@ class PengaturanJamKerja extends Model
     {
         return [
             'toleransi_menit' => 'integer',
+            'batas_presensi_pulang_menit' => 'integer',
             'hari_kerja' => 'array',
         ];
     }
