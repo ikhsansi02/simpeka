@@ -79,6 +79,31 @@ class LaporanCutiTest extends TestCase
         $this->assertStringNotContainsString('Urusan pribadi', $content);
     }
 
+    public function test_leave_export_escapes_formula_like_employee_fields_and_admin_note(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => '=HYPERLINK("https://example.com")',
+            'email' => '+SUM(1,1)@example.com',
+        ]);
+        $this->createLeave($employee, '2026-12-18 09:00:00', 'Disetujui', 'Keperluan keluarga');
+
+        $leave = $employee->cuti()->firstOrFail();
+        $leave->update([
+            'catatan_admin' => '@SUM(1,1)',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.cuti.export'));
+        $response->assertOk();
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("'=HYPERLINK", $content);
+        $this->assertStringContainsString("'+SUM(1,1)@example.com", $content);
+        $this->assertStringContainsString("'@SUM(1,1)", $content);
+    }
+
     public function test_employee_cannot_access_admin_leave_report_or_export(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
