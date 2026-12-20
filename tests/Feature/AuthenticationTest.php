@@ -155,4 +155,32 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($employee);
     }
 
+
+    public function test_authenticated_user_is_logged_out_and_cannot_reuse_protected_session(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $this->actingAs($employee)
+            ->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+
+        $this->get(route('karyawan.dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_guest_cannot_call_logout_endpoint(): void
+    {
+        $this->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
 }
