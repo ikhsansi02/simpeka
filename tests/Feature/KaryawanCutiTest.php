@@ -357,4 +357,25 @@ class KaryawanCutiTest extends TestCase
         $this->assertDatabaseCount('cuti', 0);
     }
 
+
+    public function test_employee_can_submit_leave_with_reason_at_maximum_length(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $reason = str_repeat('a', 2000);
+
+        $this->actingAs($employee)->post(route('karyawan.cuti.store'), [
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => $reason,
+        ])->assertRedirect(route('karyawan.cuti.index'))
+          ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cuti', [
+            'pengguna_id' => $employee->id,
+            'alasan' => $reason,
+            'status' => 'Menunggu',
+        ]);
+    }
+
 }
