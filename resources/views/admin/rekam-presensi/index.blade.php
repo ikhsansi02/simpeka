@@ -4,10 +4,10 @@
 @section('page-title', 'Rekam Presensi')
 
 @section('content')
-    <div class="welcome">
+    <header class="page-intro">
         <h1>Rekam Presensi Karyawan</h1>
-        <p>Lihat riwayat kehadiran karyawan berdasarkan nama dan periode tanggal.</p>
-    </div>
+        <p>Telusuri riwayat kehadiran karyawan berdasarkan nama dan rentang tanggal.</p>
+    </header>
 
     <section class="panel">
         <h2 style="margin:0 0 18px;">Filter Rekam Presensi</h2>
