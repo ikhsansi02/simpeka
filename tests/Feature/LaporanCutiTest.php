@@ -43,7 +43,13 @@ class LaporanCutiTest extends TestCase
             ->assertSee($other->nama)
             ->assertSee('Keperluan keluarga')
             ->assertSee('Silakan koordinasi dengan tim.')
-            ->assertSee('Total pengajuan');
+            ->assertSee('Total pengajuan')
+            ->assertViewHas('ringkasan', function (array $ringkasan) {
+                return $ringkasan['total'] === 1
+                    && $ringkasan['menunggu'] === 0
+                    && $ringkasan['disetujui'] === 1
+                    && $ringkasan['ditolak'] === 0;
+            });
 
         preg_match('/<tbody>(.*?)<\/tbody>/s', $response->getContent(), $tableBody);
         $this->assertNotEmpty($tableBody[1] ?? null);
