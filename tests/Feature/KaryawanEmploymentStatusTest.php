@@ -539,6 +539,32 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_clear_employee_job_title_and_phone_number(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'jabatan' => 'Teknisi',
+            'no_telp' => '081234567890',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'jabatan' => '',
+                'no_telp' => '',
+                'status_kepegawaian' => 'Aktif',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'jabatan' => null,
+            'no_telp' => null,
+        ]);
+    }
+
     public function test_suspension_end_date_cannot_be_before_start_date(): void
     {
         $admin = Pengguna::factory()->admin()->create();
