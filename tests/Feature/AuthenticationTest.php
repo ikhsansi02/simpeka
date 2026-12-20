@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -181,6 +182,20 @@ class AuthenticationTest extends TestCase
             ->assertRedirect(route('login'));
 
         $this->assertGuest();
+    }
+
+
+    public function test_user_password_is_hashed_and_hidden_from_serialized_data(): void
+    {
+        $plainPassword = 'StrongPassword123!';
+
+        $user = Pengguna::factory()->create([
+            'password' => $plainPassword,
+        ]);
+
+        $this->assertNotSame($plainPassword, $user->password);
+        $this->assertTrue(Hash::check($plainPassword, $user->password));
+        $this->assertArrayNotHasKey('password', $user->toArray());
     }
 
 }
