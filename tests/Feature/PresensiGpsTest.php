@@ -228,17 +228,64 @@ class PresensiGpsTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
+        $otherEmployee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
         $this->actingAs($employee)->postJson(route('karyawan.presensi.masuk'), [
             'latitude' => 0,
             'longitude' => 0,
             'timestamp' => '2020-01-01 00:00:00',
+            'pengguna_id' => $otherEmployee->id,
             'waktu_masuk' => '2020-01-01 00:00:00',
-        ])->assertOk();
+            'status_kehadiran' => 'Tidak Hadir',
+            'menit_terlambat' => 999,
+            'diverifikasi_oleh' => $otherEmployee->id,
+            'catatan_verifikasi' => 'Data palsu dari client',
+        ])->assertOk()->assertJsonPath('status', 'Hadir');
 
         $this->assertDatabaseHas('presensi', [
             'pengguna_id' => $employee->id,
             'tanggal' => '2026-12-19 00:00:00',
             'waktu_masuk' => '2026-12-19 08:05:00',
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+            'diverifikasi_oleh' => null,
+            'catatan_verifikasi' => null,
+        ]);
+
+        $this->assertDatabaseMissing('presensi', [
+            'pengguna_id' => $otherEmployee->id,
+        ]);
+    }
+
+    public function test_employee_cannot_clock_out_another_employees_attendance(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 17:05:00', 'Asia/Jakarta'));
+        $owner = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $otherEmployee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $attendance = Presensi::create([
+            'pengguna_id' => $owner->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-19',
+            'waktu_masuk' => Carbon::parse('2026-12-19 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($otherEmployee)->postJson(route('karyawan.presensi.pulang'), [
+            'latitude' => 0,
+            'longitude' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('presensi');
+
+        $this->assertDatabaseHas('presensi', [
+            'id' => $attendance->id,
+            'pengguna_id' => $owner->id,
+            'waktu_pulang' => null,
         ]);
     }
 
