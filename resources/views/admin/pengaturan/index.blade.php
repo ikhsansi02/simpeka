@@ -4,10 +4,10 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/admin-pengaturan.css') }}">
-    <header class="page-intro">
-        <h1>Pengaturan Kantor</h1>
-        <p>Atur lokasi kantor, radius validasi GPS, dan jadwal kerja karyawan.</p>
-    </header>
+    @include('admin.partials.page-intro', [
+        'title' => 'Pengaturan Kantor',
+        'description' => 'Atur lokasi kantor, radius validasi GPS, dan jadwal kerja karyawan.',
+    ])
 
     @include('admin.partials.flash-alerts', [
         'successClass' => 'panel settings-alert settings-alert-success',
