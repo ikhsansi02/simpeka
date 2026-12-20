@@ -14,7 +14,9 @@ class Pengguna extends Authenticatable
 
     protected $fillable = [
         'nama',
+        'jabatan',
         'email',
+        'no_telp',
         'password',
         'role',
         'status_akun',
