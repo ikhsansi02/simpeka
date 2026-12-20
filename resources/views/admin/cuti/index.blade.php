@@ -13,21 +13,10 @@
     <div class="panel admin-cuti-panel">
         <h3 class="admin-cuti-heading">Daftar Pengajuan Cuti</h3>
 
-        @if (session('success'))
-            <div class="admin-cuti-alert admin-cuti-alert--success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="admin-cuti-alert admin-cuti-alert--error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @include('admin.partials.flash-alerts', [
+            'successClass' => 'admin-cuti-alert admin-cuti-alert--success',
+            'errorClass' => 'admin-cuti-alert admin-cuti-alert--error',
+        ])
 
         <div class="admin-cuti-table-wrap">
             <table class="admin-cuti-table">
