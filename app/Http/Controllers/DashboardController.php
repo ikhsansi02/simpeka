@@ -144,6 +144,7 @@ class DashboardController extends Controller
             'hariKerjaHariIni',
             'sudahLewatJamPulangHariIni',
             'presensiPulangTersediaHariIni',
+            'jamPulangHariIni',
             'batasPresensiPulangHariIni'
         ));
     }
