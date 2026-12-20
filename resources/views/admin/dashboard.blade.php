@@ -14,8 +14,8 @@
             <a href="{{ route('admin.karyawan.index') }}">Kelola karyawan <span>→</span></a>
         </div>
         <div class="dashboard-stats">
-            <article class="dashboard-stat"><span class="stat-icon blue">♙</span><div><p>Karyawan Aktif</p><strong>{{ $jumlahKaryawan }}</strong></div></article>
-            <article class="dashboard-stat"><span class="stat-icon slate">♙</span><div><p>Akun Nonaktif</p><strong>{{ $jumlahAkunNonaktif }}</strong></div></article>
+            @include('admin.partials.dashboard-stat', ['icon' => '♙', 'color' => 'blue', 'label' => 'Karyawan Aktif', 'value' => $jumlahKaryawan])
+            @include('admin.partials.dashboard-stat', ['icon' => '♙', 'color' => 'slate', 'label' => 'Akun Nonaktif', 'value' => $jumlahAkunNonaktif])
         </div>
     </section>
 
@@ -24,10 +24,10 @@
             <a href="{{ route('admin.monitoring-presensi') }}">Buka monitoring <span>→</span></a>
         </div>
         <div class="dashboard-stats attendance-stats">
-            <article class="dashboard-stat"><span class="stat-icon blue">✓</span><div><p>Sudah Presensi Masuk</p><strong>{{ $hadirHariIni }}</strong></div></article>
-            <article class="dashboard-stat"><span class="stat-icon amber">◷</span><div><p>Terlambat</p><strong>{{ $terlambatHariIni }}</strong></div></article>
-            <article class="dashboard-stat"><span class="stat-icon red">!</span><div><p>Tidak Hadir</p><strong>{{ $tidakHadirHariIni }}</strong></div></article>
-            <article class="dashboard-stat"><span class="stat-icon amber">▤</span><div><p>Pengajuan Cuti Menunggu</p><strong>{{ $cutiMenunggu }}</strong></div></article>
+            @include('admin.partials.dashboard-stat', ['icon' => '✓', 'color' => 'blue', 'label' => 'Sudah Presensi Masuk', 'value' => $hadirHariIni])
+            @include('admin.partials.dashboard-stat', ['icon' => '◷', 'color' => 'amber', 'label' => 'Terlambat', 'value' => $terlambatHariIni])
+            @include('admin.partials.dashboard-stat', ['icon' => '!', 'color' => 'red', 'label' => 'Tidak Hadir', 'value' => $tidakHadirHariIni])
+            @include('admin.partials.dashboard-stat', ['icon' => '▤', 'color' => 'amber', 'label' => 'Pengajuan Cuti Menunggu', 'value' => $cutiMenunggu])
         </div>
     </section>
 
