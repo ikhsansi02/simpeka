@@ -59,3 +59,38 @@
         .employee-edit-submit,.employee-edit-cancel{display:inline-flex;justify-content:center;align-items:center;min-height:40px;padding:10px 17px;border:0;border-radius:8px;font:inherit;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
         .employee-edit-submit{background:#2563eb;color:#fff}.employee-edit-cancel{background:#e2e8f0;color:#334155}
         @media(max-width:640px){.employee-edit-panel{padding:18px}.employee-edit-grid{grid-template-columns:1fr}.employee-edit-full{grid-column:auto}.employee-edit-actions>*{flex:1}}
+
+
+/* Detail karyawan */
+.employee-detail-panel{margin-bottom:20px;padding:22px}
+.employee-detail-panel:last-child{margin-bottom:0}
+.employee-detail-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.employee-detail-name{margin:0 0 8px;color:#1e293b;font-size:20px}
+.employee-detail-muted,.employee-detail-subtitle{color:#64748b}
+.employee-detail-subtitle{margin-top:6px;font-size:13px}
+.employee-detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.employee-detail-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:22px}
+.employee-detail-stat{padding:14px;background:#f8fafc;border-radius:8px;min-width:0}
+.employee-detail-stat small,.employee-detail-suspension-dates small{display:block;margin-bottom:6px;color:#64748b}
+.employee-detail-stat strong,.employee-detail-suspension-dates strong{color:#1e293b;overflow-wrap:anywhere}
+.employee-history-title{margin:0 0 5px;color:#1e293b;font-size:17px}
+.employee-history-description{margin:0 0 18px;color:#64748b;font-size:14px}
+.employee-history-card{padding:14px;border:1px solid #e2e8f0;border-radius:9px;margin-bottom:10px}
+.employee-history-card:last-child{margin-bottom:0}
+.employee-history-card-header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:7px}
+.employee-history-card-header strong{color:#1e293b}
+.employee-history-card-header small,.employee-history-meta{color:#64748b}
+.employee-history-copy{color:#475569;overflow-wrap:anywhere}
+.employee-history-meta{display:block;margin-top:7px}
+.employee-history-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.employee-history-section-heading .employee-history-description{margin-bottom:0}
+.employee-history-table-wrap{overflow-x:auto}
+.employee-history-table{width:100%;min-width:650px;border-collapse:collapse;text-align:left}
+.employee-history-table th{padding:11px;background:#f8fafc;color:#64748b;font-size:12px;font-weight:650}
+.employee-history-table td{padding:11px;border-top:1px solid #e2e8f0;color:#334155;font-size:13px}
+.employee-history-status{font-size:13px;color:#475569}
+.employee-history-preline{white-space:pre-line}
+.employee-history-admin-note{margin-top:9px;padding:10px;background:#f8fafc;border-radius:7px;color:#475569}
+.employee-history-label{display:block;margin-bottom:5px;color:#64748b}
+.employee-detail-suspension-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:10px}
+@media(max-width:640px){.employee-detail-panel{padding:17px}.employee-detail-header{gap:14px}.employee-detail-actions{width:100%}.employee-detail-actions>*{flex:1}.employee-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.employee-detail-stat{padding:12px}.employee-history-section-heading{align-items:flex-start}}
