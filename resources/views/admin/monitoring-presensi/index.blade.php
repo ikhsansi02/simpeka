@@ -27,10 +27,10 @@
     <div class="admin-monitoring-section-heading">
         <div>
             <h2>Perlu Verifikasi</h2>
-            <p class="muted">Karyawan yang belum memiliki presensi setelah jam kerja berakhir.</p>
+            <p class="muted">Karyawan yang belum memiliki presensi setelah batas akhir presensi pulang.</p>
         </div>
         @if ($jamPulang)
-            <span class="admin-monitoring-time">Jam pulang {{ $jamPulang->format('H:i') }}</span>
+            <span class="admin-monitoring-time">Jam pulang {{ $jamPulang->format('H:i') }} · Batas {{ $batasPresensiPulang->format('H:i') }}</span>
         @endif
     </div>
 
@@ -40,7 +40,7 @@
         <p class="muted">Hari ini bukan jadwal kerja kantor. Tidak ada karyawan yang perlu diverifikasi.</p>
     @elseif (!$sudahLewatJamPulang)
         <p class="muted">
-            Daftar ini akan muncul setelah jam kerja selesai pada pukul {{ $jamPulang->format('H:i') }}.
+            Daftar ini akan muncul setelah batas presensi pulang berakhir pada pukul {{ $batasPresensiPulang->format('H:i') }}.
         </p>
     @elseif ($perluVerifikasi->isEmpty())
         <p class="muted">Tidak ada karyawan yang perlu diverifikasi hari ini.</p>
@@ -95,10 +95,10 @@
 <div class="panel admin-monitoring-panel admin-monitoring-panel--spaced">
     <div class="admin-monitoring-subheading">
         <h2>Belum Presensi Pulang</h2>
-        <p class="muted">Karyawan yang sudah presensi masuk tetapi belum mencatat presensi pulang setelah jam kerja berakhir.</p>
+        <p class="muted">Karyawan yang sudah presensi masuk tetapi belum mencatat presensi pulang setelah batas akhir presensi pulang.</p>
     </div>
     @if (!$sudahLewatJamPulang)
-        <p class="muted">Verifikasi tersedia setelah jam pulang {{ $jamPulang?->format('H:i') ?? '' }}.</p>
+        <p class="muted">Verifikasi tersedia setelah batas presensi pulang {{ $batasPresensiPulang?->format('H:i') ?? '' }}.</p>
     @elseif ($perluVerifikasiPulang->isEmpty())
         <p class="muted">Tidak ada presensi pulang yang perlu diverifikasi.</p>
     @else
