@@ -36,6 +36,9 @@ class PengaturanJamKerjaTest extends TestCase
             [1, 2, 3, 4, 5, 6],
             PengaturanJamKerja::query()->firstOrFail()->hari_kerja
         );
+        $this->assertDatabaseHas('pengaturan_jam_kerja', [
+            'batas_presensi_pulang_menit' => 60,
+        ]);
     }
 
     public function test_admin_must_select_at_least_one_working_day(): void
