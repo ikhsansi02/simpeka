@@ -262,6 +262,33 @@
             font-size: 28px;
         }
 
+        /* HEADING HALAMAN ADMIN TANPA BANNER */
+        .admin-main .page-intro {
+            margin: 0 0 22px;
+            padding: 0;
+            background: transparent;
+            color: var(--text);
+        }
+        .admin-main .page-intro h1 {
+            margin: 0 0 6px;
+            color: #172554;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -.45px;
+        }
+        .admin-main .page-intro p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        @media (max-width: 700px) {
+            .admin-main .page-intro { margin-bottom: 18px; }
+            .admin-main .page-intro h1 { font-size: 21px; }
+            .admin-main .page-intro p { font-size: 12px; }
+        }
+
         /* TAMPILAN KARYAWAN */
         .employee-header {
             display: flex;
