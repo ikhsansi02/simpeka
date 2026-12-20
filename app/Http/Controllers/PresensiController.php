@@ -129,17 +129,23 @@ class PresensiController extends Controller
             ]);
         }
 
-        if ($presensi->waktu_pulang !== null) {
+        // Atomic conditional update: hanya request pertama yang dapat mengisi waktu pulang.
+        $berhasilPulang = Presensi::query()
+            ->whereKey($presensi->id)
+            ->whereNull('waktu_pulang')
+            ->update([
+                'waktu_pulang' => $waktuSekarang,
+                'latitude_pulang' => $data['latitude'],
+                'longitude_pulang' => $data['longitude'],
+            ]);
+
+        if ($berhasilPulang !== 1) {
             throw ValidationException::withMessages([
                 'presensi' => 'Presensi pulang hari ini sudah tercatat.',
             ]);
         }
 
-        $presensi->update([
-            'waktu_pulang' => $waktuSekarang,
-            'latitude_pulang' => $data['latitude'],
-            'longitude_pulang' => $data['longitude'],
-        ]);
+        $presensi->refresh();
 
         return response()->json([
             'message' => 'Presensi pulang berhasil disimpan.',
