@@ -37,11 +37,11 @@
     </section>
 
     <section class="record-summary">
-        <article><span>Total catatan</span><strong>{{ $ringkasan['total'] }}</strong></article>
-        <article><span>Hadir</span><strong>{{ $ringkasan['hadir'] }}</strong></article>
-        <article><span>Terlambat</span><strong>{{ $ringkasan['terlambat'] }}</strong></article>
-        <article><span>Tidak hadir</span><strong>{{ $ringkasan['tidak_hadir'] }}</strong></article>
-        <article><span>Total keterlambatan</span><strong>{{ $ringkasan['menit_terlambat'] }} <small>menit</small></strong></article>
+        @include('admin.partials.summary-stat', ['label' => 'Total catatan', 'value' => $ringkasan['total']])
+        @include('admin.partials.summary-stat', ['label' => 'Hadir', 'value' => $ringkasan['hadir']])
+        @include('admin.partials.summary-stat', ['label' => 'Terlambat', 'value' => $ringkasan['terlambat']])
+        @include('admin.partials.summary-stat', ['label' => 'Tidak hadir', 'value' => $ringkasan['tidak_hadir']])
+        @include('admin.partials.summary-stat', ['label' => 'Total keterlambatan', 'value' => $ringkasan['menit_terlambat'], 'suffix' => 'menit'])
     </section>
 
     <section class="panel">
