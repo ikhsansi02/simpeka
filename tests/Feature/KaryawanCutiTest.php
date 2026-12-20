@@ -264,4 +264,35 @@ class KaryawanCutiTest extends TestCase
     }
 
 
+
+    public function test_admin_cannot_review_leave_with_unsupported_status(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $cuti = $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)->from(route('admin.cuti.index'))
+            ->put(route('admin.cuti.updateStatus', $cuti), [
+                'status' => 'Selesai',
+                'catatan_admin' => 'Status tidak valid.',
+            ])->assertRedirect(route('admin.cuti.index'))
+              ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('cuti', [
+            'id' => $cuti->id,
+            'status' => 'Menunggu',
+            'catatan_admin' => null,
+            'id_peninjau' => null,
+        ]);
+    }
+
+
 }
