@@ -4,13 +4,14 @@
 @section('page-title', 'Rekam Presensi')
 
 @section('content')
+    <link rel="stylesheet" href="{{ asset('css/admin-rekam-presensi.css') }}">
     <header class="page-intro">
         <h1>Rekam Presensi Karyawan</h1>
         <p>Telusuri riwayat kehadiran karyawan berdasarkan nama dan rentang tanggal.</p>
     </header>
 
     <section class="panel">
-        <h2 style="margin:0 0 18px;">Filter Rekam Presensi</h2>
+        <h2 class="record-filter-title">Filter Rekam Presensi</h2>
         <form method="GET" action="{{ route('admin.rekam-presensi') }}" class="record-filters">
             <label>Karyawan
                 <select name="pengguna_id">
@@ -46,8 +47,8 @@
     <section class="panel">
         <div class="record-heading">
             <div>
-                <h2 style="margin:0 0 5px;">Riwayat Presensi</h2>
-                <p class="muted" style="margin:0;font-size:12px;">
+                <h2 class="record-history-title">Riwayat Presensi</h2>
+                <p class="muted record-period">
                     Periode {{ \Illuminate\Support\Carbon::parse($filters['tanggal_mulai'])->format('d-m-Y') }}
                     sampai {{ \Illuminate\Support\Carbon::parse($filters['tanggal_selesai'])->format('d-m-Y') }}
                 </p>
@@ -95,29 +96,7 @@
                 </tbody>
             </table>
         </div>
-        <div style="margin-top:18px;">{{ $presensi->links() }}</div>
+        <div class="record-pagination">{{ $presensi->links() }}</div>
     </section>
 @endsection
 
-<style>
-.record-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;align-items:end}
-.record-filters label{display:grid;gap:7px;color:#52627b;font-size:12px;font-weight:600}
-.record-filters input,.record-filters select{width:100%;min-width:0;padding:10px 11px;border:1px solid #d8e1ed;border-radius:8px;background:#fff;color:#172554;font:inherit}
-.record-actions{grid-column:1/-1;display:flex;gap:9px}
-.record-actions button,.record-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
-.record-actions a{background:#eef2f7;color:#475569}
-.record-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.record-summary article{display:flex;flex-direction:column;gap:8px;min-width:0;padding:17px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
-.record-summary span{color:#64748b;font-size:12px}.record-summary strong{color:#172554;font-size:25px;overflow-wrap:anywhere}
-.record-summary strong small{font-size:11px;font-weight:500;color:#64748b}
-.record-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.record-count{padding:6px 10px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700}
-.record-table-wrap{overflow-x:auto}.record-table{width:100%;border-collapse:collapse;min-width:950px}
-.record-table th,.record-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #e8edf4;font-size:12px}
-.record-table th{background:#f1f5f9;color:#475569;font-size:11px;white-space:nowrap}
-.record-table td small{display:block;margin-top:4px;color:#64748b;white-space:normal;max-width:220px;overflow-wrap:anywhere}
-.record-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;white-space:nowrap}
-.record-empty{text-align:center!important;color:#8290a5;padding:25px!important}
-@media(max-width:1000px){.record-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.record-filters{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.record-summary,.record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.record-filters label:first-child{grid-column:1/-1}.record-summary article:last-child{grid-column:1/-1}.record-actions>*{flex:1}.record-heading{align-items:flex-start;flex-direction:column}}
-</style>
