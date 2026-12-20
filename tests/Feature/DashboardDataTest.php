@@ -19,7 +19,7 @@ class DashboardDataTest extends TestCase
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
-        $scheduleId = \Illuminate\Support\Facades\\Illuminate\Support\Facades\DB::table('pengaturan_jam_kerja')->insertGetId([
+        $scheduleId = DB::table('pengaturan_jam_kerja')->insertGetId([
             'nama_pengaturan' => 'Reguler',
             'jam_masuk' => '08:00:00',
             'jam_pulang' => '17:00:00',
