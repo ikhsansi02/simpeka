@@ -5,10 +5,10 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/admin-rekam-presensi.css') }}">
-    <header class="page-intro">
-        <h1>Rekam Presensi Karyawan</h1>
-        <p>Telusuri riwayat kehadiran karyawan berdasarkan nama dan rentang tanggal.</p>
-    </header>
+    @include('admin.partials.page-intro', [
+        'title' => 'Rekam Presensi Karyawan',
+        'description' => 'Telusuri riwayat kehadiran karyawan berdasarkan nama dan rentang tanggal.',
+    ])
 
     <section class="panel">
         <h2 class="record-filter-title">Filter Rekam Presensi</h2>
