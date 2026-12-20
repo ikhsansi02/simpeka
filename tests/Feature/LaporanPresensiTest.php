@@ -161,6 +161,39 @@ class LaporanPresensiTest extends TestCase
             ->assertSessionHasErrors('pengguna_id');
     }
 
+    public function test_attendance_pagination_preserves_filters_and_full_report_summary(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        for ($day = 1; $day <= 16; $day++) {
+            $this->createAttendance($employee, sprintf('2026-12-%02d', $day), $day % 2 === 0 ? 5 : 0);
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.index', [
+            'tanggal_mulai' => '2026-12-01',
+            'tanggal_selesai' => '2026-12-31',
+            'pengguna_id' => $employee->id,
+            'page' => 2,
+        ]));
+
+        $response->assertOk()
+            ->assertViewHas('presensi', function ($paginator) {
+                return $paginator->currentPage() === 2
+                    && $paginator->total() === 16
+                    && $paginator->count() === 1;
+            })
+            ->assertViewHas('ringkasan', function (array $ringkasan) {
+                return $ringkasan['total'] === 16
+                    && $ringkasan['hadir'] === 16
+                    && $ringkasan['terlambat'] === 8;
+            });
+
+        $response->assertSee('tanggal_mulai=2026-12-01', false)
+            ->assertSee('tanggal_selesai=2026-12-31', false)
+            ->assertSee('pengguna_id=' . $employee->id, false);
+    }
+
     public function test_employee_cannot_access_admin_attendance_report(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
