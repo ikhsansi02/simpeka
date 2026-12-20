@@ -6,6 +6,8 @@ use App\Models\Cuti;
 use App\Models\Pengguna;
 use App\Models\Presensi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DashboardDataTest extends TestCase
