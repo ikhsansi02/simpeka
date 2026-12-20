@@ -24,7 +24,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
-    Route::get('/monitoring-presensi', [MonitoringPresensiController::class, 'index'])->name('monitoring-presensi');
+    Route::get('/monitoring-presensi', [MonitoringPresensiController::class, 'index'])->name('monitoring-presensi');\n    Route::get('/rekam-presensi', [RekamPresensiController::class, 'index'])->name('rekam-presensi');
     Route::post('/monitoring-presensi/{pengguna}/tidak-hadir', [MonitoringPresensiController::class, 'tandaiTidakHadir'])->name('monitoring-presensi.tidak-hadir');
     Route::post('/monitoring-presensi/{presensi}/verifikasi-lupa-pulang', [MonitoringPresensiController::class, 'verifikasiLupaPulang'])->name('monitoring-presensi.verifikasi-lupa-pulang');
 
