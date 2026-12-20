@@ -153,6 +153,7 @@ class KaryawanController extends Controller
                 'nullable',
                 'required_if:status_kepegawaian,Resign,Diberhentikan,Kontrak Berakhir',
                 'date',
+                'before_or_equal:today',
             ],
             'alasan_keluar' => [
                 'nullable',
