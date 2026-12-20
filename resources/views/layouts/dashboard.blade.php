@@ -521,7 +521,6 @@
 
         <div class="admin-main">
             <header class="topbar">
-                <div class="topbar-title">@yield('page-title', 'Dashboard Admin')</div>
                 <div class="topbar-meta">
                     <div class="topbar-date">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
                     <div class="topbar-user"><strong>{{ auth()->user()->nama }}</strong><span>Administrator</span></div>
