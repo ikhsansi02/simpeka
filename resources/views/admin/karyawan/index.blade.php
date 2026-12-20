@@ -38,7 +38,7 @@
                             <td>@if ($item->no_telp)<a class="employee-phone" href="tel:{{ preg_replace('/[^0-9+]/', '', $item->no_telp) }}">{{ $item->no_telp }}</a>@else<span class="employee-muted">—</span>@endif</td>
                             <td><span class="employee-role">{{ ucfirst($item->role) }}</span></td>
                             <td><span class="employee-status employee-status-{{ $item->status_akun === 'Aktif' ? 'success' : 'inactive' }}">{{ $item->status_akun }}</span></td>
-                            <td><a class="employee-edit-link" href="{{ route('admin.karyawan.edit', $item->id) }}">Ubah</a></td>
+                            <td><div class="employee-row-actions"><button type="button" class="employee-detail-link" data-employee-modal-url="{{ route('admin.karyawan.show', $item->id) }}" data-modal-title="Detail Karyawan">Detail</button><button type="button" class="employee-edit-link" data-employee-modal-url="{{ route('admin.karyawan.edit', $item->id) }}" data-modal-title="Ubah Karyawan">Ubah</button></div></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="employee-empty">{{ $search !== '' || $statusAkun ? 'Tidak ada karyawan yang sesuai dengan pencarian.' : 'Belum ada data karyawan.' }}</td></tr>
@@ -69,6 +69,13 @@
         </section>
     </div>
 
+    <div class="employee-modal-backdrop" id="employeeActionModal" aria-hidden="true">
+        <section class="employee-modal employee-action-modal" role="dialog" aria-modal="true" aria-labelledby="employeeActionModalTitle">
+            <div class="employee-modal-header"><div><h3 id="employeeActionModalTitle">Informasi Karyawan</h3><p id="employeeActionModalDescription">Memuat informasi karyawan...</p></div><button type="button" class="employee-modal-close" id="closeEmployeeActionModal" aria-label="Tutup">&times;</button></div>
+            <div id="employeeActionModalContent"><div class="employee-modal-loading">Memuat...</div></div>
+        </section>
+    </div>
+
     <style>
         .employee-page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 13px}
         .employee-page-heading h1{margin:0 0 6px;font-size:21px;letter-spacing:-.5px;color:#111827}.employee-page-heading p{margin:0;color:#94a3b8;font-size:11px}
@@ -92,7 +99,7 @@
         .employee-muted{color:#94a3b8}.employee-phone{color:#64748b;text-decoration:none;white-space:nowrap}.employee-phone:hover{color:#2563eb}
         .employee-role{display:inline-flex;padding:5px 9px;border-radius:5px;background:#f1f5f9;color:#475569;font-size:11px}
         .employee-status{display:inline-flex;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:650;white-space:nowrap}.employee-status-success{background:#ecfdf5;color:#16834a}.employee-status-inactive{background:#f1f5f9;color:#64748b}
-        .employee-edit-link{display:inline-flex;padding:7px 13px;border-radius:5px;background:#eff6ff;color:#2563eb;font-size:11px;font-weight:650}
+        .employee-row-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}.employee-edit-link,.employee-detail-link{display:inline-flex;padding:7px 11px;border:0;border-radius:5px;font-size:11px;font-weight:650;cursor:pointer;text-decoration:none}.employee-edit-link{background:#eff6ff;color:#2563eb}.employee-detail-link{background:#f1f5f9;color:#475569}.employee-detail-link:hover{background:#e2e8f0}.employee-modal-loading{padding:35px;text-align:center;color:#64748b}.employee-action-modal{width:min(100%,900px)}.employee-action-modal #employeeActionModalContent{max-height:calc(100vh - 190px);overflow-y:auto}.employee-action-modal #employeeActionModalContent .welcome{display:none}.employee-action-modal #employeeActionModalContent .panel{margin-bottom:14px!important}.employee-action-modal #employeeActionModalContent .panel:last-child{margin-bottom:0!important}.employee-action-modal #employeeActionModalContent form{margin:0}.employee-action-modal #employeeActionModalContent input,.employee-action-modal #employeeActionModalContent select,.employee-action-modal #employeeActionModalContent textarea{max-width:100%}.employee-modal-inline-error{padding:12px 14px;margin-bottom:16px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:12px}.employee-modal-inline-error ul{margin:6px 0 0;padding-left:18px}
         .employee-empty{text-align:center!important;padding:30px!important;color:#94a3b8!important}
         .employee-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px 0;color:#64748b;font-size:11px}
         .employee-pagination nav{display:flex;align-items:center;gap:5px}.employee-pagination nav a,.employee-pagination nav span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border:1px solid #e2e8f0;border-radius:6px;color:#475569;background:#fff;font-size:10px}
@@ -113,15 +120,61 @@
     </style>
     <script>
         (() => {
-            const modal=document.getElementById('employeeModal'), openButton=document.getElementById('openEmployeeModal');
-            const closeButton=document.getElementById('closeEmployeeModal'), cancelButton=document.getElementById('cancelEmployeeModal');
-            if(!modal||!openButton)return;
-            const openModal=()=>{modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('employee-modal-open');modal.querySelector('input[name="nama"]')?.focus();};
-            const closeModal=()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('employee-modal-open');openButton.focus();};
-            openButton.addEventListener('click',openModal);closeButton?.addEventListener('click',closeModal);cancelButton?.addEventListener('click',closeModal);
-            modal.addEventListener('click',event=>{if(event.target===modal)closeModal();});
-            document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))closeModal();});
-            @if ($errors->any()) openModal(); @endif
+            const addModal=document.getElementById('employeeModal');
+            const actionModal=document.getElementById('employeeActionModal');
+            const openAdd=document.getElementById('openEmployeeModal');
+            const closeAdd=()=>{addModal.classList.remove('is-open');addModal.setAttribute('aria-hidden','true');document.body.classList.remove('employee-modal-open');};
+            const openAction=async(url,title)=>{
+                actionModal.classList.add('is-open');actionModal.setAttribute('aria-hidden','false');document.body.classList.add('employee-modal-open');
+                document.getElementById('employeeActionModalTitle').textContent=title;
+                document.getElementById('employeeActionModalDescription').textContent='Informasi karyawan';
+                const content=document.getElementById('employeeActionModalContent');content.innerHTML='<div class="employee-modal-loading">Memuat...</div>';
+                try{
+                    const response=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'}});
+                    if(!response.ok)throw new Error('Gagal memuat data karyawan.');
+                    const html=await response.text();const doc=new DOMParser().parseFromString(html,'text/html');
+                    const main=doc.querySelector('.admin-main main.container, main.container, main');
+                    if(!main)throw new Error('Konten tidak ditemukan.');
+                    content.innerHTML=main.innerHTML;
+                    content.querySelectorAll('script').forEach(old=>{const script=document.createElement('script');script.textContent=old.textContent;old.replaceWith(script);});
+                    content.querySelectorAll('form').forEach(form=>{
+                        form.addEventListener('submit',async event=>{
+                            event.preventDefault();
+                            content.querySelector('.employee-modal-inline-error')?.remove();
+                            const submit=form.querySelector('[type="submit"]');if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent='Menyimpan...';}
+                            try{
+                                const result=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+                                if(result.ok){window.location.reload();return;}
+                                if(result.status===422){
+                                    const data=await result.json();const box=document.createElement('div');box.className='employee-modal-inline-error';
+                                    box.innerHTML='<strong>Periksa kembali data yang diisi.</strong><ul>'+Object.values(data.errors||{}).flat().map(message=>'<li></li>').join('')+'</ul>';
+                                    const items=box.querySelectorAll('li');Object.values(data.errors||{}).flat().forEach((message,index)=>items[index].textContent=message);
+                                    form.prepend(box);
+                                }else{throw new Error('Data gagal disimpan. Coba lagi.');}
+                            }catch(error){const box=document.createElement('div');box.className='employee-modal-inline-error';box.textContent=error.message;form.prepend(box);}
+                            finally{if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText;}}
+                        });
+                    });
+                    const status=content.querySelector('#status_kepegawaian');
+                    if(status){
+                        const exit=content.querySelector('#exit-details'),suspension=content.querySelector('#suspension-details');
+                        const exitInputs=[content.querySelector('#tanggal_keluar'),content.querySelector('#alasan_keluar')];
+                        const suspensionInputs=[content.querySelector('#tanggal_mulai_skors'),content.querySelector('#tanggal_akhir_skors'),content.querySelector('#alasan_skors')];
+                        const toggle=()=>{const leaving=['Resign','Diberhentikan','Kontrak Berakhir'].includes(status.value),suspended=status.value==='Skors';if(exit)exit.style.display=leaving?'grid':'none';if(suspension)suspension.style.display=suspended?'grid':'none';exitInputs.forEach(input=>{if(input)input.required=leaving;});suspensionInputs.forEach(input=>{if(input)input.required=suspended;});};
+                        status.addEventListener('change',toggle);toggle();
+                    }
+                }catch(error){content.innerHTML='<div class="employee-modal-inline-error"></div>';content.querySelector('.employee-modal-inline-error').textContent=error.message;}
+            };
+            const closeAction=()=>{actionModal.classList.remove('is-open');actionModal.setAttribute('aria-hidden','true');document.body.classList.remove('employee-modal-open');};
+            openAdd?.addEventListener('click',()=>{addModal.classList.add('is-open');addModal.setAttribute('aria-hidden','false');document.body.classList.add('employee-modal-open');addModal.querySelector('input[name="nama"]')?.focus();});
+            document.getElementById('closeEmployeeModal')?.addEventListener('click',closeAdd);
+            document.getElementById('cancelEmployeeModal')?.addEventListener('click',closeAdd);
+            addModal?.addEventListener('click',event=>{if(event.target===addModal)closeAdd();});
+            document.getElementById('closeEmployeeActionModal')?.addEventListener('click',closeAction);
+            actionModal?.addEventListener('click',event=>{if(event.target===actionModal)closeAction();});
+            document.addEventListener('click',event=>{const button=event.target.closest('[data-employee-modal-url]');if(button)openAction(button.dataset.employeeModalUrl,button.dataset.modalTitle||'Informasi Karyawan');});
+            document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeAdd();closeAction();}});
+            @if ($errors->any()) addModal.classList.add('is-open'); addModal.setAttribute('aria-hidden','false'); document.body.classList.add('employee-modal-open'); @endif
         })();
     </script>
 @endsection
