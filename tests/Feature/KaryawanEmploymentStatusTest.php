@@ -661,7 +661,7 @@ class KaryawanEmploymentStatusTest extends TestCase
                 'nama' => $employee->nama,
                 'email' => $employee->email,
                 'status_kepegawaian' => 'Resign',
-                'tanggal_keluar' => '2026-12-30',
+                'tanggal_keluar' => '2026-12-20',
                 'alasan_keluar' => 'Mengundurkan diri',
             ])
             ->assertRedirect(route('admin.karyawan.index'));
