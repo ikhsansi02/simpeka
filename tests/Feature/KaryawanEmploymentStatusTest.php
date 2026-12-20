@@ -278,4 +278,56 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->assertSessionHasErrors('status_kepegawaian');
     }
 
+
+    public function test_admin_can_create_employee_with_job_title_and_phone_number(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.karyawan.store'), [
+                'nama' => 'Andi Pratama',
+                'jabatan' => 'Staf Administrasi',
+                'no_telp' => '081234567890',
+                'email' => 'andi@example.test',
+                'password' => 'password123',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'nama' => 'Andi Pratama',
+            'jabatan' => 'Staf Administrasi',
+            'no_telp' => '081234567890',
+            'role' => 'karyawan',
+        ]);
+    }
+
+    public function test_admin_can_search_employee_by_job_title_or_phone_number(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => 'Andi Pratama',
+            'jabatan' => 'Staf Administrasi',
+            'no_telp' => '081234567890',
+        ]);
+        Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => 'Budi Santoso',
+            'jabatan' => 'Teknisi',
+            'no_telp' => '082222222222',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['search' => 'Administrasi']))
+            ->assertOk()
+            ->assertSeeText('Andi Pratama')
+            ->assertDontSeeText('Budi Santoso');
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['search' => '082222222222']))
+            ->assertOk()
+            ->assertSeeText('Budi Santoso')
+            ->assertDontSeeText('Andi Pratama');
+    }
+
 }
