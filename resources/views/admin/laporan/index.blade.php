@@ -5,10 +5,10 @@
 
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/admin-laporan.css') }}">
-    <header class="page-intro">
-        <h1>Laporan Presensi Karyawan</h1>
-        <p>Lihat dan unduh rekap kehadiran karyawan berdasarkan periode dan nama karyawan.</p>
-    </header>
+    @include('admin.partials.page-intro', [
+        'title' => 'Laporan Presensi Karyawan',
+        'description' => 'Lihat dan unduh rekap kehadiran karyawan berdasarkan periode dan nama karyawan.',
+    ])
 
     <nav class="report-tabs" aria-label="Jenis laporan">
         <a class="active" href="{{ route('admin.laporan.index') }}">Laporan Presensi</a>
