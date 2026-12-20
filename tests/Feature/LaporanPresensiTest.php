@@ -113,4 +113,25 @@ class LaporanPresensiTest extends TestCase
             ->get(route('admin.laporan.export'))
             ->assertForbidden();
     }
+
+    public function test_attendance_export_rejects_invalid_filter_values(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.index'))
+            ->get(route('admin.laporan.index', [
+                'tanggal_mulai' => '2026-12-20',
+                'tanggal_selesai' => '2026-12-19',
+            ]))
+            ->assertRedirect(route('admin.laporan.index'))
+            ->assertSessionHasErrors('tanggal_selesai');
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.index'))
+            ->get(route('admin.laporan.export', ['pengguna_id' => 'bukan-angka']))
+            ->assertRedirect(route('admin.laporan.index'))
+            ->assertSessionHasErrors('pengguna_id');
+    }
+
 }
