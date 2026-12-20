@@ -56,9 +56,9 @@
             margin-left: 210px;
         }
 
-        .topbar{min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 22px;background:#fff;border-bottom:1px solid #e8edf3}
+        .topbar{min-height:60px;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:10px 22px;background:#fff;border-bottom:1px solid #e8edf3}
         .topbar-title{font-size:15px;font-weight:700;color:#1e293b}
-        .topbar-meta{display:flex;align-items:center;gap:20px;color:#64748b;font-size:11px}
+        .topbar-meta{display:flex;align-items:center;justify-content:flex-end;gap:20px;margin-left:auto;color:#64748b;font-size:11px}
         .topbar-date{padding-right:20px;border-right:1px solid #e8edf3;white-space:nowrap}
         .topbar-user{display:grid;gap:3px;min-width:145px}
         .topbar-user strong{color:#1e293b;font-size:11px}
