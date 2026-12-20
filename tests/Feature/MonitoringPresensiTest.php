@@ -107,6 +107,33 @@ class MonitoringPresensiTest extends TestCase
             ->assertDontSee('Karyawan Cuti');
     }
 
+
+    public function test_admin_cannot_mark_employee_absent_when_leave_is_approved(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Aktif',
+        ]);
+
+        $employee->cuti()->create([
+            'jenis_cuti' => 'Sakit',
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_selesai' => '2026-12-20',
+            'alasan' => 'Sakit',
+            'status' => 'Disetujui',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.monitoring-presensi'))
+            ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
+            ->assertRedirect(route('admin.monitoring-presensi'))
+            ->assertSessionHasErrors('presensi');
+
+        $this->assertDatabaseCount('presensi', 0);
+    }
+
     public function test_admin_can_finalize_missing_attendance_as_absent(): void
     {
         $admin = Pengguna::factory()->admin()->create();
