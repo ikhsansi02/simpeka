@@ -637,4 +637,113 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
+
+    public function test_suspended_employee_can_resign_and_suspension_details_are_cleared_without_deleting_history(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $riwayatSkors = $employee->riwayatSkors()->create([
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_akhir' => '2026-12-27',
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Resign',
+                'tanggal_keluar' => '2026-12-30',
+                'alasan_keluar' => 'Mengundurkan diri',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Resign',
+            'tanggal_mulai_skors' => null,
+            'tanggal_akhir_skors' => null,
+            'alasan_skors' => null,
+            'alasan_keluar' => 'Mengundurkan diri',
+        ]);
+        $this->assertSame('2026-12-30', $employee->fresh()->tanggal_keluar->toDateString());
+
+        $this->assertDatabaseCount('riwayat_skors', 1);
+        $this->assertDatabaseHas('riwayat_skors', [
+            'id' => $riwayatSkors->id,
+            'pengguna_id' => $employee->id,
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Skors',
+            'status_baru' => 'Resign',
+            'keterangan' => 'Mengundurkan diri',
+            'diubah_oleh' => $admin->id,
+        ]);
+    }
+
+    public function test_suspended_employee_can_be_dismissed_and_suspension_details_are_cleared_without_deleting_history(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $riwayatSkors = $employee->riwayatSkors()->create([
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_akhir' => '2026-12-27',
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Diberhentikan',
+                'tanggal_keluar' => '2026-12-30',
+                'alasan_keluar' => 'Pelanggaran berat',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Diberhentikan',
+            'tanggal_mulai_skors' => null,
+            'tanggal_akhir_skors' => null,
+            'alasan_skors' => null,
+            'alasan_keluar' => 'Pelanggaran berat',
+        ]);
+        $this->assertSame('2026-12-30', $employee->fresh()->tanggal_keluar->toDateString());
+
+        $this->assertDatabaseCount('riwayat_skors', 1);
+        $this->assertDatabaseHas('riwayat_skors', [
+            'id' => $riwayatSkors->id,
+            'pengguna_id' => $employee->id,
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Skors',
+            'status_baru' => 'Diberhentikan',
+            'keterangan' => 'Pelanggaran berat',
+            'diubah_oleh' => $admin->id,
+        ]);
+    }
+
 }
