@@ -56,7 +56,7 @@
             margin-left: 210px;
         }
 
-        .topbar{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 26px;background:#fff;border-bottom:1px solid #e8edf3}
+        .topbar{min-height:60px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 22px;background:#fff;border-bottom:1px solid #e8edf3}
         .topbar-title{font-size:15px;font-weight:700;color:#1e293b}
         .topbar-meta{display:flex;align-items:center;gap:20px;color:#64748b;font-size:11px}
         .topbar-date{padding-right:20px;border-right:1px solid #e8edf3;white-space:nowrap}
@@ -66,9 +66,9 @@
 
         .container {
             width: 100%;
-            max-width: 1500px;
+            max-width: 1600px;
             margin: 0 auto;
-            padding: 28px 30px 40px;
+            padding: 20px 22px 26px;
         }
 
         /* BANNER SAMBUTAN */
