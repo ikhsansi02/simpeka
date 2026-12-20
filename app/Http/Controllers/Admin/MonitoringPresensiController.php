@@ -19,6 +19,7 @@ class MonitoringPresensiController extends Controller
         $zonaWaktu = $pengaturan?->zona_waktu ?: config('app.timezone');
         $waktuSekarang = Carbon::now($zonaWaktu);
         $tanggal = $waktuSekarang->toDateString();
+        $tanggalTampilan = $waktuSekarang->locale('id')->translatedFormat('d F Y');
 
         $presensi = Presensi::with(['pengguna', 'verifikator'])
             ->whereDate('tanggal', $tanggal)
@@ -28,7 +29,11 @@ class MonitoringPresensiController extends Controller
 
         $totalPresensi = $presensi->count();
         $totalTerlambat = $presensi->where('menit_terlambat', '>', 0)->count();
-        $belumPulang = $presensi->filter(fn ($item) => $item->waktu_masuk && !$item->waktu_pulang)->count();
+        $belumPulang = $presensi->filter(fn ($item) =>
+            $item->waktu_masuk
+            && !$item->waktu_pulang
+            && $item->status_kehadiran !== 'Lupa Presensi Pulang'
+        )->count();
 
         $jamPulang = $pengaturan
             ? Carbon::parse($tanggal.' '.$pengaturan->jam_pulang, $zonaWaktu)
@@ -74,7 +79,8 @@ class MonitoringPresensiController extends Controller
             'hariKerja',
             'sudahLewatJamPulang',
             'perluVerifikasi',
-            'perluVerifikasiPulang'
+            'perluVerifikasiPulang',
+            'tanggalTampilan'
         ));
     }
 
@@ -195,23 +201,30 @@ class MonitoringPresensiController extends Controller
             ]);
         }
 
-        if (
-            !$presensi->waktu_masuk
-            || $presensi->waktu_pulang
-            || in_array($presensi->status_kehadiran, ['Tidak Hadir', 'Lupa Presensi Pulang'], true)
-            || $presensi->tanggal->toDateString() !== $tanggal
-        ) {
-            throw ValidationException::withMessages([
-                'presensi' => 'Catatan presensi ini tidak memenuhi syarat verifikasi lupa presensi pulang.',
-            ]);
-        }
+        DB::transaction(function () use ($presensi, $tanggal, $waktuSekarang, $validated) {
+            $presensiTerkunci = Presensi::query()
+                ->whereKey($presensi->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $presensi->update([
-            'status_kehadiran' => 'Lupa Presensi Pulang',
-            'diverifikasi_oleh' => auth()->id(),
-            'diverifikasi_pada' => $waktuSekarang,
-            'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
-        ]);
+            if (
+                !$presensiTerkunci->waktu_masuk
+                || $presensiTerkunci->waktu_pulang
+                || in_array($presensiTerkunci->status_kehadiran, ['Tidak Hadir', 'Lupa Presensi Pulang'], true)
+                || $presensiTerkunci->tanggal->toDateString() !== $tanggal
+            ) {
+                throw ValidationException::withMessages([
+                    'presensi' => 'Catatan presensi ini tidak memenuhi syarat verifikasi lupa presensi pulang.',
+                ]);
+            }
+
+            $presensiTerkunci->update([
+                'status_kehadiran' => 'Lupa Presensi Pulang',
+                'diverifikasi_oleh' => auth()->id(),
+                'diverifikasi_pada' => $waktuSekarang,
+                'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
+            ]);
+        });
 
         return redirect()
             ->route('admin.monitoring-presensi')
