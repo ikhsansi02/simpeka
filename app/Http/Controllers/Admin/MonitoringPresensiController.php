@@ -122,7 +122,7 @@ class MonitoringPresensiController extends Controller
 
         if ($waktuSekarang->lt($batasPresensiPulang)) {
             throw ValidationException::withMessages([
-                'presensi' => 'Verifikasi ketidakhadiran hanya tersedia setelah batas presensi pulang berakhir pada pukul '.$batasPresensiPulang->format('H:i').'.
+                'presensi' => 'Verifikasi ketidakhadiran hanya tersedia setelah batas presensi pulang berakhir pada pukul '.$batasPresensiPulang->format('H:i').'.',
             ]);
         }
 
