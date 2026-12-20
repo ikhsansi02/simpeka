@@ -432,6 +432,28 @@ class KaryawanEmploymentStatusTest extends TestCase
     }
 
 
+    public function test_admin_can_keep_the_same_employee_email_when_updating(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'email' => 'employee@example.test',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'email' => 'employee@example.test',
+        ]);
+    }
+
     public function test_suspension_end_date_cannot_be_before_start_date(): void
     {
         $admin = Pengguna::factory()->admin()->create();
