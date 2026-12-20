@@ -43,9 +43,9 @@
     </section>
 
     <section class="report-summary report-summary-attendance">
-        <article><span>Total catatan</span><strong>{{ $ringkasan['total'] }}</strong></article>
-        <article><span>Hadir tepat waktu</span><strong>{{ $ringkasan['hadir'] }}</strong></article>
-        <article><span>Terlambat</span><strong>{{ $ringkasan['terlambat'] }}</strong></article>
+        @include('admin.partials.summary-stat', ['label' => 'Total catatan', 'value' => $ringkasan['total']])
+        @include('admin.partials.summary-stat', ['label' => 'Hadir tepat waktu', 'value' => $ringkasan['hadir']])
+        @include('admin.partials.summary-stat', ['label' => 'Terlambat', 'value' => $ringkasan['terlambat']])
     </section>
 
     <section class="panel">
