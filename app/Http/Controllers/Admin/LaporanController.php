@@ -37,7 +37,8 @@ class LaporanController extends Controller
             fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, [
                 'Tanggal', 'Nama Karyawan', 'Email', 'Jam Masuk', 'Jam Pulang',
-                'Status Kehadiran', 'Menit Terlambat',
+                'Status Kehadiran', 'Menit Terlambat', 'Diverifikasi Oleh',
+                'Waktu Verifikasi', 'Catatan Verifikasi',
             ], ';');
 
             $query->chunk(500, function ($records) use ($output) {
@@ -50,6 +51,9 @@ class LaporanController extends Controller
                         $record->waktu_pulang?->format('H:i:s') ?? '',
                         $record->status_kehadiran,
                         $record->menit_terlambat,
+                        $this->safeSpreadsheetValue($record->verifikator?->nama ?? ''),
+                        $record->diverifikasi_pada?->format('d-m-Y H:i:s') ?? '',
+                        $this->safeSpreadsheetValue($record->catatan_verifikasi ?? ''),
                     ], ';');
                 }
             });
@@ -126,7 +130,7 @@ class LaporanController extends Controller
 
     private function attendanceQuery(array $filters)
     {
-        return Presensi::query()->with('pengguna')
+        return Presensi::query()->with(['pengguna', 'verifikator'])
             ->when($filters['tanggal_mulai'] ?? null, fn ($query, $date) => $query->whereDate('tanggal', '>=', $date))
             ->when($filters['tanggal_selesai'] ?? null, fn ($query, $date) => $query->whereDate('tanggal', '<=', $date))
             ->when($filters['pengguna_id'] ?? null, fn ($query, $id) => $query->where('pengguna_id', $id));
