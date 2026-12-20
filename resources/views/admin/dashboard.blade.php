@@ -4,14 +4,10 @@
 
 @section('content')
 <div class="admin-dashboard">
-    <div class="welcome">
-        <div>
-            <span class="dashboard-eyebrow">RINGKASAN SISTEM</span>
-            <h1>Dashboard Admin</h1>
-            <p>Selamat datang, {{ auth()->user()->nama }}. Berikut ringkasan aktivitas SIMPEKA hari ini.</p>
-        </div>
-        <div class="dashboard-date">{{ now()->translatedFormat('l, d F Y') }}</div>
-    </div>
+    <header class="page-intro">
+        <h1>Dashboard Admin</h1>
+        <p>Ringkasan aktivitas, kehadiran, dan informasi operasional SIMPEKA hari ini.</p>
+    </header>
 
     <section class="dashboard-section">
         <div class="section-heading"><div><h2>Ringkasan Karyawan</h2><p>Informasi akun karyawan yang terdaftar.</p></div>
