@@ -16,8 +16,18 @@ class KaryawanController extends Controller
         $skorsService->aktifkanSkorsSelesai();
 
         $search = trim((string) $request->query('search', ''));
+        $statusKepegawaian = $request->query('status_kepegawaian');
+        $statusAkun = $request->query('status_akun');
+
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status_kepegawaian' => ['nullable', Rule::in(['Aktif', 'Skors', 'Resign', 'Diberhentikan', 'Kontrak Berakhir'])],
+            'status_akun' => ['nullable', Rule::in(['Aktif', 'Nonaktif'])],
+        ]);
 
         $karyawan = Pengguna::where('role', 'karyawan')
+            ->when($statusKepegawaian, fn ($query, $status) => $query->where('status_kepegawaian', $status))
+            ->when($statusAkun, fn ($query, $status) => $query->where('status_akun', $status))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($builder) use ($search) {
                     $builder->where('nama', 'like', "%{$search}%")
@@ -28,7 +38,7 @@ class KaryawanController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.karyawan.index', compact('karyawan', 'search'));
+        return view('admin.karyawan.index', compact('karyawan', 'search', 'statusKepegawaian', 'statusAkun'));
     }
 
     public function create()
