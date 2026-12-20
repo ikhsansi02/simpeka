@@ -67,9 +67,9 @@ class MonitoringPresensiTest extends TestCase
             ->assertDontSee('Karyawan Hari Libur');
     }
 
-    public function test_absence_verification_is_not_shown_before_working_hours_end(): void
+    public function test_absence_verification_is_not_shown_before_clock_out_deadline(): void
     {
-        $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
+        $this->travelTo(Carbon::parse('2026-12-20 17:59:00', 'Asia/Jakarta'));
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create([
             'nama' => 'Masih Dalam Jam Kerja',
@@ -80,7 +80,7 @@ class MonitoringPresensiTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.monitoring-presensi'))
             ->assertOk()
-            ->assertSee('Daftar ini akan muncul setelah jam kerja selesai')
+            ->assertSee('Daftar ini akan muncul setelah batas presensi pulang berakhir')
             ->assertDontSee('Masih Dalam Jam Kerja');
     }
 
@@ -265,9 +265,9 @@ class MonitoringPresensiTest extends TestCase
         ]);
     }
 
-    public function test_admin_cannot_verify_missing_clock_out_before_shift_ends(): void
+    public function test_admin_cannot_verify_missing_clock_out_before_clock_out_deadline(): void
     {
-        $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
+        $this->travelTo(Carbon::parse('2026-12-20 17:59:00', 'Asia/Jakarta'));
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
         $attendance = Presensi::create([
@@ -418,12 +418,12 @@ class MonitoringPresensiTest extends TestCase
         );
     }
 
-    public function test_admin_cannot_mark_absence_before_shift_ends_or_on_non_working_day(): void
+    public function test_admin_cannot_mark_absence_before_clock_out_deadline_or_on_non_working_day(): void
     {
         $admin = Pengguna::factory()->admin()->create();
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
 
-        $this->travelTo(Carbon::parse('2026-12-20 16:59:00', 'Asia/Jakarta'));
+        $this->travelTo(Carbon::parse('2026-12-20 17:59:00', 'Asia/Jakarta'));
         $this->actingAs($admin)
             ->from(route('admin.monitoring-presensi'))
             ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
