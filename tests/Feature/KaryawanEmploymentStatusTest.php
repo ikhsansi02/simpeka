@@ -246,4 +246,36 @@ class KaryawanEmploymentStatusTest extends TestCase
             ->assertSeeText('Siti Aminah')
             ->assertDontSeeText('Budi Santoso');
     }
+
+    public function test_admin_can_filter_employees_by_employment_and_account_status(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        Pengguna::factory()->create(['role' => 'karyawan', 'nama' => 'Karyawan Aktif', 'status_kepegawaian' => 'Aktif', 'status_akun' => 'Aktif']);
+        Pengguna::factory()->create(['role' => 'karyawan', 'nama' => 'Karyawan Skors', 'status_kepegawaian' => 'Skors', 'status_akun' => 'Nonaktif']);
+        Pengguna::factory()->create(['role' => 'karyawan', 'nama' => 'Karyawan Resign', 'status_kepegawaian' => 'Resign', 'status_akun' => 'Nonaktif']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['status_kepegawaian' => 'Skors']))
+            ->assertOk()
+            ->assertSeeText('Karyawan Skors')
+            ->assertDontSeeText('Karyawan Aktif')
+            ->assertDontSeeText('Karyawan Resign');
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['status_akun' => 'Nonaktif']))
+            ->assertOk()
+            ->assertSeeText('Karyawan Skors')
+            ->assertSeeText('Karyawan Resign')
+            ->assertDontSeeText('Karyawan Aktif');
+    }
+
+    public function test_employee_status_filters_reject_unknown_values(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.karyawan.index', ['status_kepegawaian' => 'Hapus']))
+            ->assertSessionHasErrors('status_kepegawaian');
+    }
+
 }
