@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class KaryawanEmploymentStatusTest extends TestCase
@@ -31,8 +32,8 @@ class KaryawanEmploymentStatusTest extends TestCase
         $employee->refresh();
 
         $this->assertNotSame('NewPassword123!', $employee->password);
-        $this->assertTrue(\\Illuminate\\Support\\Facades\\Hash::check('NewPassword123!', $employee->password));
-        $this->assertFalse(\\Illuminate\\Support\\Facades\\Hash::check('OldPassword123!', $employee->password));
+        $this->assertTrue(Hash::check('NewPassword123!', $employee->password));
+        $this->assertFalse(Hash::check('OldPassword123!', $employee->password));
     }
 
     public function test_omitting_employee_password_keeps_the_existing_password(): void
