@@ -104,6 +104,23 @@ class LaporanCutiTest extends TestCase
         $this->assertStringContainsString("'@SUM(1,1)", $content);
     }
 
+    public function test_leave_report_rejects_malformed_dates_and_unknown_employee(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.cuti'))
+            ->get(route('admin.laporan.cuti', ['tanggal_selesai' => 'bukan-tanggal']))
+            ->assertRedirect(route('admin.laporan.cuti'))
+            ->assertSessionHasErrors('tanggal_selesai');
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.cuti'))
+            ->get(route('admin.laporan.cuti.export', ['pengguna_id' => 999999]))
+            ->assertRedirect(route('admin.laporan.cuti'))
+            ->assertSessionHasErrors('pengguna_id');
+    }
+
     public function test_employee_cannot_access_admin_leave_report_or_export(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
