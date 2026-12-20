@@ -19,12 +19,20 @@ class DashboardController extends Controller
             ->where('status_akun', 'Aktif')
             ->count();
 
+        $jumlahAkunNonaktif = Pengguna::where('role', 'karyawan')
+            ->where('status_akun', 'Nonaktif')
+            ->count();
+
         $hadirHariIni = Presensi::whereDate('tanggal', $hariIni)
             ->whereNotNull('waktu_masuk')
             ->count();
 
         $terlambatHariIni = Presensi::whereDate('tanggal', $hariIni)
             ->where('menit_terlambat', '>', 0)
+            ->count();
+
+        $tidakHadirHariIni = Presensi::whereDate('tanggal', $hariIni)
+            ->where('status_kehadiran', 'Tidak Hadir')
             ->count();
 
         $cutiMenunggu = Cuti::where('status', 'Menunggu')->count();
@@ -37,6 +45,12 @@ class DashboardController extends Controller
         $karyawanTerbaru = Pengguna::where('role', 'karyawan')
             ->orderByDesc('created_at')
             ->take(5)
+            ->get();
+
+        $presensiTerbaru = Presensi::with('pengguna')
+            ->whereDate('tanggal', $hariIni)
+            ->latest('updated_at')
+            ->take(8)
             ->get();
 
         $grafikPresensi = collect(range(6, 0))->map(function ($hari) {
@@ -52,11 +66,14 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'jumlahKaryawan',
+            'jumlahAkunNonaktif',
             'hadirHariIni',
             'terlambatHariIni',
+            'tidakHadirHariIni',
             'cutiMenunggu',
             'cutiTerbaru',
             'karyawanTerbaru',
+            'presensiTerbaru',
             'grafikPresensi'
         ));
     }
