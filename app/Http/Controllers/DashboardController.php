@@ -13,7 +13,10 @@ class DashboardController extends Controller
 {
     public function admin()
     {
-        $hariIni = now()->toDateString();
+        $pengaturanJamKerja = PengaturanJamKerja::query()->first();
+        $zonaWaktu = $pengaturanJamKerja?->zona_waktu ?: config('app.timezone');
+        $waktuSekarang = Carbon::now($zonaWaktu);
+        $hariIni = $waktuSekarang->toDateString();
 
         $jumlahKaryawan = Pengguna::where('role', 'karyawan')
             ->where('status_akun', 'Aktif')
@@ -53,11 +56,12 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
-        $grafikPresensi = collect(range(6, 0))->map(function ($hari) {
-            $tanggal = now()->subDays($hari)->toDateString();
+        $grafikPresensi = collect(range(6, 0))->map(function ($hari) use ($waktuSekarang) {
+            $tanggalGrafik = $waktuSekarang->copy()->subDays($hari);
+            $tanggal = $tanggalGrafik->toDateString();
 
             return [
-                'label' => now()->subDays($hari)->format('d/m'),
+                'label' => $tanggalGrafik->format('d/m'),
                 'total' => Presensi::whereDate('tanggal', $tanggal)
                     ->whereNotNull('waktu_masuk')
                     ->count(),
