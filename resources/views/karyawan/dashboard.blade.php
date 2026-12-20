@@ -186,8 +186,8 @@
     @endif
 </div>
 
-<div class="simpeka-modal" id="attendanceModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('attendanceModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-success-mark">✓</div><h2 id="attendanceModalTitle">Presensi berhasil</h2><p id="attendanceModalMessage"></p><div class="modal-time" id="attendanceModalTime"></div><div class="modal-status" id="attendanceModalStatus"></div><button type="button" class="modal-primary" onclick="window.location.reload()">Selesai</button></section></div>
-<div class="simpeka-modal" id="leaveConfirmModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('leaveConfirmModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true"><div class="modal-confirm-mark">?</div><h2>Konfirmasi permohonan</h2><p>Apakah kamu yakin ingin mengirim permohonan cuti ini?</p><div class="leave-confirm-summary" id="leaveConfirmSummary"></div><div class="modal-actions"><button type="button" class="modal-secondary" onclick="tutupModal('leaveConfirmModal')">Batal</button><button type="button" class="modal-primary" onclick="document.querySelector('.leave-form').submit()">Konfirmasi</button></div></section></div>
+<div class="simpeka-modal" id="attendanceModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('attendanceModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="attendanceModalTitle" tabindex="-1"><div class="modal-success-mark">✓</div><h2 id="attendanceModalTitle">Presensi berhasil</h2><p id="attendanceModalMessage"></p><div class="modal-time" id="attendanceModalTime"></div><div class="modal-status" id="attendanceModalStatus"></div><button type="button" class="modal-primary" onclick="window.location.reload()">Selesai</button></section></div>
+<div class="simpeka-modal" id="leaveConfirmModal" aria-hidden="true"><div class="simpeka-modal-backdrop" onclick="tutupModal('leaveConfirmModal')"></div><section class="simpeka-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="leaveConfirmTitle" aria-describedby="leaveConfirmDescription" tabindex="-1"><div class="modal-confirm-mark">?</div><h2 id="leaveConfirmTitle">Konfirmasi permohonan</h2><p id="leaveConfirmDescription">Apakah kamu yakin ingin mengirim permohonan cuti ini?</p><div class="leave-confirm-summary" id="leaveConfirmSummary"></div><div class="modal-actions"><button type="button" class="modal-secondary" onclick="tutupModal('leaveConfirmModal')">Batal</button><button type="button" class="modal-primary" onclick="document.querySelector('.leave-form').submit()">Konfirmasi</button></div></section></div>
 <style>
 .employee-page{width:100%;max-width:860px;margin:0 auto;color:#172554}
 .employee-greeting{display:block;margin:0 0 14px;padding:5px 2px 10px;border:0;background:transparent;color:#172554}
@@ -259,13 +259,48 @@ function updateLiveClock() {
 updateLiveClock();
 if (attendanceSection) window.setInterval(updateLiveClock, 1000);
 
+const modalReturnFocus = new Map();
+const modalFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 function bukaModal(id) {
     const modal = document.getElementById(id);
-    if (modal) { modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+    if (!modal) return;
+    modalReturnFocus.set(id, document.activeElement);
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const dialog = modal.querySelector('[role="dialog"]');
+    const first = dialog?.querySelector(modalFocusableSelector) || dialog;
+    first?.focus();
 }
 function tutupModal(id) {
     const modal = document.getElementById(id);
-    if (modal) { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.simpeka-modal.is-open')) document.body.style.overflow = ''; }
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!document.querySelector('.simpeka-modal.is-open')) document.body.style.overflow = '';
+    const previous = modalReturnFocus.get(id);
+    modalReturnFocus.delete(id);
+    if (previous?.isConnected && !previous.disabled) previous.focus();
+}
+function jagaFokusModal(event) {
+    if (event.key !== 'Tab') return;
+    const modal = [...document.querySelectorAll('.simpeka-modal.is-open')].at(-1);
+    if (!modal) return;
+    const dialog = modal.querySelector('[role="dialog"]');
+    const items = [...dialog.querySelectorAll(modalFocusableSelector)].filter(item => item.getClientRects().length > 0);
+    if (!items.length) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+    }
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+    }
 }
 function updateLocationDisplay(latitude, longitude) {
     document.getElementById('deviceCoordinates').textContent = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
@@ -362,6 +397,12 @@ function bukaKonfirmasiCuti() {
         '<div><span>Alasan</span><strong>'+escapeSummary(data.get('alasan'))+'</strong></div>';
     bukaModal('leaveConfirmModal');
 }
-document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.simpeka-modal.is-open').forEach(modal => tutupModal(modal.id)); });
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        const openModal = [...document.querySelectorAll('.simpeka-modal.is-open')].at(-1);
+        if (openModal) tutupModal(openModal.id);
+    }
+    jagaFokusModal(event);
+});
 </script>
 @endsection
