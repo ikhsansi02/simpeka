@@ -4,10 +4,10 @@
 @section('page-title', 'Laporan Cuti')
 
 @section('content')
-    <div class="welcome">
-        <h2>Laporan Cuti Karyawan</h2>
-        <p>Rekap pengajuan cuti, status persetujuan, dan catatan admin.</p>
-    </div>
+    <header class="page-intro">
+        <h1>Laporan Cuti Karyawan</h1>
+        <p>Lihat rekap pengajuan cuti, status persetujuan, dan catatan administrator.</p>
+    </header>
 
     <nav class="report-tabs" aria-label="Jenis laporan">
         <a href="{{ route('admin.laporan.index') }}">Laporan Presensi</a>
