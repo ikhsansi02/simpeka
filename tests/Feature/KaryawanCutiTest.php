@@ -295,4 +295,33 @@ class KaryawanCutiTest extends TestCase
     }
 
 
+    public function test_admin_cannot_review_leave_with_an_overlong_note(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $cuti = $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)->from(route('admin.cuti.index'))
+            ->put(route('admin.cuti.updateStatus', $cuti), [
+                'status' => 'Disetujui',
+                'catatan_admin' => str_repeat('a', 5001),
+            ])->assertRedirect(route('admin.cuti.index'))
+              ->assertSessionHasErrors('catatan_admin');
+
+        $this->assertDatabaseHas('cuti', [
+            'id' => $cuti->id,
+            'status' => 'Menunggu',
+            'catatan_admin' => null,
+            'id_peninjau' => null,
+        ]);
+    }
+
 }
