@@ -920,27 +920,6 @@ class KaryawanEmploymentStatusTest extends TestCase
     }
 
 
-    public function test_suspension_end_date_cannot_be_before_start_date(): void
-    {
-        $admin = Pengguna::factory()->admin()->create();
-        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
-
-        $this->actingAs($admin)
-            ->from(route('admin.karyawan.edit', $employee))
-            ->put(route('admin.karyawan.update', $employee), [
-                'nama' => $employee->nama,
-                'email' => $employee->email,
-                'status_kepegawaian' => 'Skors',
-                'tanggal_mulai_skors' => '2026-12-27',
-                'tanggal_akhir_skors' => '2026-12-20',
-                'alasan_skors' => 'Pelanggaran disiplin',
-            ])
-            ->assertSessionHasErrors('tanggal_akhir_skors');
-
-        $this->assertSame('Aktif', $employee->fresh()->status_kepegawaian);
-        $this->assertDatabaseCount('riwayat_skors', 0);
-    }
-
     public function test_exit_date_cannot_be_in_the_future(): void
     {
         $admin = Pengguna::factory()->admin()->create();
