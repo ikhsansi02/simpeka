@@ -246,4 +246,22 @@ class KaryawanCutiTest extends TestCase
     }
 
 
+
+    public function test_employee_cannot_submit_leave_with_unsupported_leave_type(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
+            ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti khusus',
+                'tanggal_mulai' => '2026-12-22',
+                'tanggal_selesai' => '2026-12-23',
+                'alasan' => 'Keperluan keluarga',
+            ])->assertRedirect(route('karyawan.cuti.index'))
+              ->assertSessionHasErrors('jenis_cuti');
+
+        $this->assertDatabaseCount('cuti', 0);
+    }
+
+
 }
