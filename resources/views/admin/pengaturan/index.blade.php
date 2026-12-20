@@ -3,10 +3,10 @@
 @section('title', 'Pengaturan Kantor - SIMPEKA')
 
 @section('content')
-    <div class="welcome">
+    <header class="page-intro">
         <h1>Pengaturan Kantor</h1>
-        <p>Atur lokasi presensi, radius GPS, dan jam kerja karyawan.</p>
-    </div>
+        <p>Atur lokasi kantor, radius validasi GPS, dan jadwal kerja karyawan.</p>
+    </header>
 
     @if (session('success'))
         <div class="panel" style="border-left:4px solid #16a34a;color:#166534;">
