@@ -290,57 +290,89 @@
         }
 
         /* TAMPILAN KARYAWAN */
+        /* TAMPILAN KARYAWAN */
         .employee-header {
+            min-height: 76px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            padding: 15px max(18px, calc((100% - 480px) / 2));
-            background: white;
+            gap: 24px;
+            padding: 14px clamp(22px, 4vw, 64px);
+            background: #fff;
             border-bottom: 1px solid var(--border);
         }
 
         .employee-header .brand {
+            flex: 0 0 auto;
             color: var(--navy);
-            font-size: 19px;
+            font-size: 23px;
             font-weight: 800;
-            letter-spacing: -.4px;
+            letter-spacing: -.5px;
         }
 
         .employee-header .brand small {
             display: block;
-            margin-top: 3px;
+            margin-top: 4px;
             color: var(--muted);
-            font-size: 9px;
+            font-size: 12px;
             font-weight: 500;
             letter-spacing: 0;
         }
 
         .employee-header .user-info {
-            gap: 9px;
-            font-size: 11px;
+            display: flex;
+            flex: 0 1 auto;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            min-width: 0;
+            margin-left: auto;
+            font-size: 14px;
+        }
+
+        .employee-header .user-info form {
+            flex: 0 0 auto;
+            margin: 0;
         }
 
         .employee-header .user-name {
-            max-width: 125px;
+            display: block;
+            max-width: min(320px, 28vw);
             overflow: hidden;
-            color: var(--muted);
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
         .employee-header .logout-button {
-            padding: 7px 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 9px 16px;
+            border: 1px solid #dbeafe;
             border-radius: 8px;
             background: var(--blue-light);
             color: var(--blue);
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s, color .2s;
+        }
+
+        .employee-header .logout-button:hover {
+            background: var(--blue);
+            color: #fff;
         }
 
         .employee-main .container {
-            max-width: 520px;
-            padding-top: 22px;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 30px clamp(22px, 4vw, 64px) 42px;
         }
 
         /* RESPONSIVE */
@@ -359,6 +391,35 @@
         }
 
         @media (max-width: 700px) {
+            .employee-header {
+                min-height: 0;
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+                padding: 16px 18px;
+            }
+
+            .employee-header .brand { font-size: 21px; }
+            .employee-header .brand small { font-size: 11px; }
+            .employee-header .user-info {
+                width: 100%;
+                justify-content: space-between;
+                gap: 12px;
+                margin-left: 0;
+            }
+            .employee-header .user-name {
+                max-width: calc(100vw - 130px);
+                font-size: 13px;
+            }
+            .employee-header .logout-button {
+                min-height: 38px;
+                padding: 8px 13px;
+                font-size: 12px;
+            }
+            .employee-main .container {
+                padding: 22px 18px 30px;
+            }
+
             .admin-sidebar{position:static;width:100%;min-height:auto;padding:14px;display:block}
             .sidebar-brand{padding:4px 8px 14px;font-size:22px}
             .sidebar-logout{margin-top:12px;padding:8px 0 0}
