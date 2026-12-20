@@ -37,109 +37,32 @@
         }
 
         /* SIDEBAR ADMIN */
-        .admin-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 250px;
-            padding: 28px 18px;
-            background: var(--navy);
-            color: white;
-            overflow-y: auto;
-            z-index: 10;
-        }
-
-        .sidebar-brand {
-            padding: 0 14px 30px;
-            font-size: 25px;
-            font-weight: 700;
-            letter-spacing: .5px;
-        }
-
-        .sidebar-caption {
-            margin: 8px 14px 12px;
-            color: #aab9d6;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .sidebar-menu a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 14px;
-            border-radius: 9px;
-            color: #dbeafe;
-            font-size: 14px;
-            transition: background .2s;
-        }
-
-        .sidebar-menu a:hover,
-        .sidebar-menu a.active {
-            color: white;
-            background: #29437b;
-        }
-
-        .menu-icon {
-            width: 22px;
-            text-align: center;
-            font-size: 17px;
-        }
+        .admin-sidebar{position:fixed;inset:0 auto 0 0;width:210px;padding:24px 12px 16px;background:#fff;color:#334155;border-right:1px solid #e8edf3;display:flex;flex-direction:column;z-index:10}
+        .sidebar-brand{padding:0 10px 34px;color:#2563eb;font-size:25px;font-weight:800;letter-spacing:-.7px}
+        .sidebar-brand small{display:block;margin-top:4px;color:#94a3b8;font-size:10px;font-weight:400;letter-spacing:0}
+        .sidebar-caption{margin:0 10px 12px;color:#94a3b8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+        .sidebar-menu{display:flex;flex-direction:column;gap:5px}
+        .sidebar-menu a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:#475569;font-size:12px;transition:background .2s,color .2s}
+        .sidebar-menu a:hover,.sidebar-menu a.active{color:#2563eb;background:#eff6ff}
+        .sidebar-menu a.active{box-shadow:inset 3px 0 #2563eb}
+        .menu-icon{width:19px;text-align:center;font-size:16px}
+        .sidebar-logout{margin-top:auto;padding:16px 8px 0;border-top:1px solid #eef2f6}
+        .sidebar-logout button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#64748b;text-align:left;font-size:12px;cursor:pointer}
+        .sidebar-logout button:hover{background:#f8fafc;color:#dc2626}
 
         /* AREA UTAMA ADMIN */
         .admin-main {
             min-height: 100vh;
-            margin-left: 250px;
+            margin-left: 210px;
         }
 
-        .topbar {
-            min-height: 76px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding: 16px 30px;
-            background: white;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .topbar-title {
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 14px;
-        }
-
-        .user-name {
-            font-weight: 600;
-        }
-
-        .logout-button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 7px;
-            background: #dc2626;
-            color: white;
-            cursor: pointer;
-        }
-
-        .logout-button:hover {
-            background: #b91c1c;
-        }
+        .topbar{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 26px;background:#fff;border-bottom:1px solid #e8edf3}
+        .topbar-title{font-size:15px;font-weight:700;color:#1e293b}
+        .topbar-meta{display:flex;align-items:center;gap:20px;color:#64748b;font-size:11px}
+        .topbar-date{padding-right:20px;border-right:1px solid #e8edf3;white-space:nowrap}
+        .topbar-user{display:grid;gap:3px;min-width:145px}
+        .topbar-user strong{color:#1e293b;font-size:11px}
+        .topbar-user span{color:#94a3b8;font-size:10px}
 
         .container {
             width: 100%;
@@ -356,16 +279,11 @@
         }
 
         @media (max-width: 700px) {
-            .admin-sidebar {
-                position: static;
-                width: 100%;
-                padding: 16px;
-            }
-
-            .sidebar-brand {
-                padding: 4px 8px 16px;
-                font-size: 22px;
-            }
+            .admin-sidebar{position:static;width:100%;min-height:auto;padding:14px;display:block}
+            .sidebar-brand{padding:4px 8px 14px;font-size:22px}
+            .sidebar-logout{margin-top:12px;padding:8px 0 0}
+            .sidebar-logout form{display:flex;justify-content:flex-end}
+            .sidebar-logout button{width:auto}
 
             .sidebar-caption {
                 display: none;
@@ -456,7 +374,7 @@
 <body>
     @if (auth()->user()->role === 'admin')
         <aside class="admin-sidebar">
-            <div class="sidebar-brand">SIMPEKA</div>
+            <div class="sidebar-brand">SIMPEKA<small>Administrasi presensi</small></div>
 
             <div class="sidebar-caption">Menu Utama</div>
 
@@ -503,25 +421,20 @@
                     Laporan
                 </a>
             </nav>
+            <div class="sidebar-logout">
+                <form method="POST" action="{{ route('logout') }}" onsubmit="return confirm('Apakah kamu yakin ingin logout?');">
+                    @csrf
+                    <button type="submit"><span class="menu-icon">↪</span>Keluar</button>
+                </form>
+            </div>
         </aside>
 
         <div class="admin-main">
             <header class="topbar">
-                <div class="topbar-title">
-                    @yield('page-title', 'Dashboard Admin')
-                </div>
-
-                <div class="user-info">
-                    <span class="user-name">{{ auth()->user()->nama }}</span>
-
-                    <form method="POST"
-                          action="{{ route('logout') }}"
-                          onsubmit="return confirm('Apakah kamu yakin ingin logout?');">
-                        @csrf
-                        <button type="submit" class="logout-button">
-                            Logout
-                        </button>
-                    </form>
+                <div class="topbar-title">@yield('page-title', 'Dashboard Admin')</div>
+                <div class="topbar-meta">
+                    <div class="topbar-date">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
+                    <div class="topbar-user"><strong>{{ auth()->user()->nama }}</strong><span>{{ auth()->user()->jabatan ?: 'Administrator' }}</span></div>
                 </div>
             </header>
 
