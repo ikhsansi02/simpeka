@@ -148,10 +148,10 @@ class LaporanCutiTest extends TestCase
             ->assertViewHas('cuti', function ($paginator) {
                 return $paginator->currentPage() === 2
                     && $paginator->total() === 16
-                    && $paginator->count() === 0;
+                    && $paginator->count() === 1;
             })
             ->assertViewHas('ringkasan', function (array $ringkasan) {
-                return $ringkasan['total'] === 8
+                return $ringkasan['total'] === 16
                     && $ringkasan['menunggu'] === 0
                     && $ringkasan['disetujui'] === 16
                     && $ringkasan['ditolak'] === 0;
