@@ -237,7 +237,7 @@ class PresensiGpsTest extends TestCase
 
         $this->assertDatabaseHas('presensi', [
             'pengguna_id' => $employee->id,
-            'tanggal' => '2026-12-19',
+            'tanggal' => '2026-12-19 00:00:00',
             'waktu_masuk' => '2026-12-19 08:05:00',
         ]);
     }
