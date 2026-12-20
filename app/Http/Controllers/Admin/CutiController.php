@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cuti;
+use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -37,6 +38,13 @@ class CutiController extends Controller
         ]);
 
         DB::transaction(function () use ($cuti, $validated) {
+            // Gunakan urutan lock yang sama dengan pengajuan cuti dan verifikasi Tidak Hadir:
+            // kunci karyawan lebih dulu agar perubahan status cuti tersinkronisasi.
+            Pengguna::query()
+                ->whereKey($cuti->pengguna_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $lockedCuti = Cuti::query()
                 ->lockForUpdate()
                 ->findOrFail($cuti->id);
