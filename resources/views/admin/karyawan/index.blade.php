@@ -52,7 +52,10 @@
                 </tbody>
             </table>
         </div>
-        <div class="employee-pagination"><span>Menampilkan {{ $karyawan->firstItem() ?? 0 }}–{{ $karyawan->lastItem() ?? 0 }} dari {{ $karyawan->total() }} karyawan</span>{{ $karyawan->onEachSide(1)->links() }}</div>
+        <div class="employee-pagination">
+            <span>Menampilkan {{ $karyawan->firstItem() ?? 0 }}–{{ $karyawan->lastItem() ?? 0 }} dari {{ $karyawan->total() }} karyawan</span>
+            @include('admin.partials.pagination', ['paginator' => $karyawan, 'onEachSide' => 1])
+        </div>
         <p class="employee-footnote">Akun nonaktif tidak dapat masuk atau melakukan presensi. Riwayat presensi tetap tersimpan.</p>
     </section>
 
