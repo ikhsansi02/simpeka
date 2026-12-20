@@ -72,4 +72,41 @@ class PengaturanJamKerjaTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_admin_cannot_save_invalid_location_or_working_hours(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->from(route('admin.pengaturan.index'))
+            ->put(route('admin.pengaturan.update'), [
+                'nama_lokasi' => 'Kantor Utama',
+                'latitude' => '120',
+                'longitude' => '110.3700000',
+                'radius_meter' => 100,
+                'nama_pengaturan' => 'Jam Kerja Reguler',
+                'jam_masuk' => '17:00',
+                'jam_pulang' => '08:00',
+                'toleransi_menit' => 10,
+                'zona_waktu' => 'Asia/Jakarta',
+                'hari_kerja' => ['1', '2', '3', '4', '5'],
+            ])
+            ->assertRedirect(route('admin.pengaturan.index'))
+            ->assertSessionHasErrors(['latitude', 'jam_pulang']);
+
+        $this->assertDatabaseCount('pengaturan_jam_kerja', 0);
+        $this->assertDatabaseMissing('pengaturan_lokasi', [
+            'latitude' => 120,
+        ]);
+    }
+
+    public function test_guest_cannot_open_or_update_settings(): void
+    {
+        $this->get(route('admin.pengaturan.index'))
+            ->assertRedirect(route('login'));
+
+        $this->put(route('admin.pengaturan.update'), [])
+            ->assertRedirect(route('login'));
+    }
+
 }
