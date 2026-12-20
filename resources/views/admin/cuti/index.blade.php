@@ -3,10 +3,10 @@
 @section('title', 'Pengajuan Cuti - SIMPEKA')
 
 @section('content')
-    <div class="welcome">
-        <h2>Pengajuan Cuti</h2>
-        <p>Kelola dan tinjau pengajuan cuti dari seluruh karyawan.</p>
-    </div>
+    <header class="page-intro">
+        <h1>Pengajuan Cuti</h1>
+        <p>Kelola dan tinjau permohonan cuti yang diajukan oleh karyawan.</p>
+    </header>
 
     <div class="panel">
         <h3 style="margin-top: 0; margin-bottom: 20px;">
