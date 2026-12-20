@@ -41,7 +41,13 @@
                             <td><div class="employee-row-actions"><button type="button" class="employee-detail-link" data-employee-modal-url="{{ route('admin.karyawan.show', $item->id) }}" data-modal-title="Detail Karyawan">Detail</button><button type="button" class="employee-edit-link" data-employee-modal-url="{{ route('admin.karyawan.edit', $item->id) }}" data-modal-title="Ubah Karyawan">Ubah</button></div></td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="employee-empty">{{ $search !== '' || $statusAkun ? 'Tidak ada karyawan yang sesuai dengan pencarian.' : 'Belum ada data karyawan.' }}</td></tr>
+                        @include('admin.partials.table-empty-row', [
+                            'colspan' => 7,
+                            'class' => 'employee-empty',
+                            'message' => $search !== '' || $statusAkun
+                                ? 'Tidak ada karyawan yang sesuai dengan pencarian.'
+                                : 'Belum ada data karyawan.',
+                        ])
                     @endforelse
                 </tbody>
             </table>
