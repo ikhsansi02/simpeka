@@ -106,6 +106,25 @@ class LaporanPresensiTest extends TestCase
         $this->assertStringNotContainsString($other->nama, $content);
     }
 
+    public function test_attendance_export_escapes_formula_like_verification_notes(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+        $this->createAttendance($employee, '2026-12-18');
+
+        $attendance = Presensi::where('pengguna_id', $employee->id)->firstOrFail();
+        $attendance->update([
+            'catatan_verifikasi' => "  =HYPERLINK(\"https://example.com\")",
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.export'));
+        $response->assertOk();
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("'  =HYPERLINK", $content);
+    }
+
     public function test_employee_cannot_access_admin_attendance_report(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
