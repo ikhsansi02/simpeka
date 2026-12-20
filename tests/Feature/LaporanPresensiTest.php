@@ -181,7 +181,8 @@ class LaporanPresensiTest extends TestCase
             ->assertViewHas('presensi', function ($paginator) {
                 return $paginator->currentPage() === 2
                     && $paginator->total() === 16
-                    && $paginator->count() === 1;
+                    && $paginator->count() === 1
+                    && $paginator->first()->tanggal->toDateString() === '2026-12-01';
             })
             ->assertViewHas('ringkasan', function (array $ringkasan) {
                 return $ringkasan['total'] === 16
