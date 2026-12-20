@@ -73,7 +73,7 @@
                             <td>{{ $item->catatan_admin ?: '-' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="report-empty">Belum ada pengajuan cuti untuk filter ini.</td></tr>
+                        @include('admin.partials.table-empty-row', ['colspan' => 6, 'class' => 'report-empty', 'message' => 'Belum ada pengajuan cuti untuk filter ini.'])
                     @endforelse
                 </tbody>
             </table>
