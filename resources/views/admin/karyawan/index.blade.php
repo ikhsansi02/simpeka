@@ -84,17 +84,17 @@
         .employee-stat-card{padding:12px;border:1px solid #e8edf3;border-radius:9px;background:#fff}.employee-stat-card>span{display:block;margin-bottom:5px;color:#64748b;font-size:10px}
         .employee-stat-card>div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.employee-stat-card strong{font-size:22px;line-height:1;color:#111827}.employee-stat-card small{color:#94a3b8;font-size:9px}
         .employee-stat-card .stat-active{color:#16834a}.employee-stat-card .stat-inactive{color:#64748b}
-        .employee-list-panel{padding:12px 0 9px;margin-bottom:0}.employee-list-heading{padding:0 12px 10px}.employee-list-heading h2{margin:0 0 5px;font-size:14px;color:#1e293b}.employee-list-heading p{margin:0;color:#94a3b8;font-size:10px}
-        .employee-table-wrap{overflow-x:auto}.employee-table{width:100%;min-width:780px;border-collapse:collapse;text-align:left;font-size:10px}
-        .employee-table th{padding:9px 10px;background:#f8fafc;color:#64748b;font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-        .employee-table td{padding:8px 10px;border-bottom:1px solid #eef2f6;color:#334155;vertical-align:middle}.employee-table tbody tr:last-child td{border-bottom:0}.employee-table tbody tr:hover{background:#fbfdff}
-        .employee-name{font-weight:650;color:#1e293b;white-space:nowrap}.employee-id{display:block;margin-top:4px;color:#94a3b8;font-size:8px}
+        .employee-list-panel{padding:18px 0 14px;margin-bottom:0}.employee-list-heading{padding:0 18px 16px}.employee-list-heading h2{margin:0 0 6px;font-size:18px;color:#1e293b}.employee-list-heading p{margin:0;color:#64748b;font-size:12px}
+        .employee-table-wrap{overflow-x:auto}.employee-table{width:100%;min-width:960px;border-collapse:collapse;text-align:left;font-size:12px}
+        .employee-table th{padding:13px 15px;background:#f8fafc;color:#64748b;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+        .employee-table td{padding:13px 15px;border-bottom:1px solid #eef2f6;color:#334155;vertical-align:middle}.employee-table tbody tr:last-child td{border-bottom:0}.employee-table tbody tr:hover{background:#fbfdff}
+        .employee-name{font-weight:650;color:#1e293b;white-space:nowrap;font-size:13px}.employee-id{display:block;margin-top:4px;color:#94a3b8;font-size:10px}
         .employee-muted{color:#94a3b8}.employee-phone{color:#64748b;text-decoration:none;white-space:nowrap}.employee-phone:hover{color:#2563eb}
-        .employee-role{display:inline-flex;padding:4px 7px;border-radius:5px;background:#f1f5f9;color:#475569;font-size:9px}
-        .employee-status{display:inline-flex;padding:4px 8px;border-radius:5px;font-size:9px;font-weight:650;white-space:nowrap}.employee-status-success{background:#ecfdf5;color:#16834a}.employee-status-inactive{background:#f1f5f9;color:#64748b}
-        .employee-edit-link{display:inline-flex;padding:5px 11px;border-radius:5px;background:#eff6ff;color:#2563eb;font-size:9px;font-weight:650}
+        .employee-role{display:inline-flex;padding:5px 9px;border-radius:5px;background:#f1f5f9;color:#475569;font-size:11px}
+        .employee-status{display:inline-flex;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:650;white-space:nowrap}.employee-status-success{background:#ecfdf5;color:#16834a}.employee-status-inactive{background:#f1f5f9;color:#64748b}
+        .employee-edit-link{display:inline-flex;padding:7px 13px;border-radius:5px;background:#eff6ff;color:#2563eb;font-size:11px;font-weight:650}
         .employee-empty{text-align:center!important;padding:30px!important;color:#94a3b8!important}
-        .employee-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 12px 0;color:#64748b;font-size:9px}
+        .employee-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px 0;color:#64748b;font-size:11px}
         .employee-pagination nav{display:flex;align-items:center;gap:5px}.employee-pagination nav a,.employee-pagination nav span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border:1px solid #e2e8f0;border-radius:6px;color:#475569;background:#fff;font-size:10px}
         .employee-pagination nav [aria-current="page"] span{background:#2563eb;color:#fff;border-color:#2563eb}.employee-pagination nav [aria-disabled="true"] span{color:#cbd5e1;background:#f8fafc}
         .employee-footnote{margin:7px 12px 0;color:#94a3b8;font-size:9px}
