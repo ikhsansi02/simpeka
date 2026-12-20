@@ -47,7 +47,7 @@
 
     <section class="report-summary report-summary-attendance">
         @include('admin.partials.summary-stat', ['label' => 'Total catatan', 'value' => $ringkasan['total']])
-        @include('admin.partials.summary-stat', ['label' => 'Hadir tepat waktu', 'value' => $ringkasan['hadir']])
+        @include('admin.partials.summary-stat', ['label' => 'Hadir', 'value' => $ringkasan['hadir']])
         @include('admin.partials.summary-stat', ['label' => 'Terlambat', 'value' => $ringkasan['terlambat']])
     </section>
 
