@@ -6,7 +6,7 @@
 @section('content')
 <div class="welcome">
     <h1>Monitoring Presensi</h1>
-    <p>Pemantauan presensi karyawan hari ini, {{ now()->translatedFormat('d F Y') }}.</p>
+    <p>Pemantauan presensi karyawan hari ini, {{ $tanggalTampilan }}.</p>
 </div>
 
 @if (session('success'))
