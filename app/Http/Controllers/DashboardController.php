@@ -91,7 +91,16 @@ class DashboardController extends Controller
         $hariIni = $waktuSekarang->toDateString();
         $hariKerjaHariIni = $jamKerja?->bekerjaPada($waktuSekarang) ?? false;
         $jamPulangHariIni = $jamKerja ? Carbon::parse($hariIni.' '.$jamKerja->jam_pulang, $zonaWaktu) : null;
-        $sudahLewatJamPulangHariIni = $hariKerjaHariIni && $jamPulangHariIni !== null && $waktuSekarang->greaterThanOrEqualTo($jamPulangHariIni);
+        $batasPresensiPulangHariIni = $jamPulangHariIni?->copy()
+            ->addMinutes((int) ($jamKerja?->batas_presensi_pulang_menit ?? 60));
+        $presensiPulangTersediaHariIni = $hariKerjaHariIni
+            && $jamPulangHariIni !== null
+            && $batasPresensiPulangHariIni !== null
+            && $waktuSekarang->greaterThanOrEqualTo($jamPulangHariIni)
+            && $waktuSekarang->lt($batasPresensiPulangHariIni);
+        $sudahLewatJamPulangHariIni = $hariKerjaHariIni
+            && $batasPresensiPulangHariIni !== null
+            && $waktuSekarang->greaterThanOrEqualTo($batasPresensiPulangHariIni);
 
         $presensiHariIni = $pengguna->presensi()
             ->whereDate('tanggal', $hariIni)
@@ -133,7 +142,9 @@ class DashboardController extends Controller
             'lokasiKantor',
             'jamKerja',
             'hariKerjaHariIni',
-            'sudahLewatJamPulangHariIni'
+            'sudahLewatJamPulangHariIni',
+            'presensiPulangTersediaHariIni',
+            'batasPresensiPulangHariIni'
         ));
     }
 }
