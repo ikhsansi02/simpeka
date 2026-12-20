@@ -675,7 +675,7 @@ class KaryawanEmploymentStatusTest extends TestCase
             'alasan_skors' => null,
             'alasan_keluar' => 'Mengundurkan diri',
         ]);
-        $this->assertSame('2026-12-30', $employee->fresh()->tanggal_keluar->toDateString());
+        $this->assertSame('2026-12-20', $employee->fresh()->tanggal_keluar->toDateString());
 
         $this->assertDatabaseCount('riwayat_skors', 1);
         $this->assertDatabaseHas('riwayat_skors', [
@@ -715,7 +715,7 @@ class KaryawanEmploymentStatusTest extends TestCase
                 'nama' => $employee->nama,
                 'email' => $employee->email,
                 'status_kepegawaian' => 'Diberhentikan',
-                'tanggal_keluar' => '2026-12-30',
+                'tanggal_keluar' => '2026-12-20',
                 'alasan_keluar' => 'Pelanggaran berat',
             ])
             ->assertRedirect(route('admin.karyawan.index'));
@@ -729,7 +729,7 @@ class KaryawanEmploymentStatusTest extends TestCase
             'alasan_skors' => null,
             'alasan_keluar' => 'Pelanggaran berat',
         ]);
-        $this->assertSame('2026-12-30', $employee->fresh()->tanggal_keluar->toDateString());
+        $this->assertSame('2026-12-20', $employee->fresh()->tanggal_keluar->toDateString());
 
         $this->assertDatabaseCount('riwayat_skors', 1);
         $this->assertDatabaseHas('riwayat_skors', [
