@@ -60,7 +60,12 @@ class LaporanPresensiTest extends TestCase
             ->assertSee('Terlambat')
             ->assertSee('Total catatan')
             ->assertSee('Verifikator')
-            ->assertSee('Catatan verifikasi');
+            ->assertSee('Catatan verifikasi')
+            ->assertViewHas('ringkasan', function (array $ringkasan) {
+                return $ringkasan['total'] === 1
+                    && $ringkasan['hadir'] === 1
+                    && $ringkasan['terlambat'] === 1;
+            });
 
         preg_match('/<tbody>(.*?)<\/tbody>/s', $response->getContent(), $tableBody);
         $this->assertNotEmpty($tableBody[1] ?? null, 'Attendance report table body should be rendered.');
