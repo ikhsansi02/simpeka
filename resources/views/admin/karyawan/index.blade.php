@@ -136,6 +136,10 @@
                     const main=doc.querySelector('.admin-main main.container, main.container, main');
                     if(!main)throw new Error('Konten tidak ditemukan.');
                     content.innerHTML=main.innerHTML;
+                    content.querySelectorAll('a[href*="/admin/karyawan/"][href$="/edit"]').forEach(link=>{
+                        const button=document.createElement('button');button.type='button';button.className='employee-button employee-button-primary';button.textContent='Ubah Data';
+                        button.dataset.employeeModalUrl=link.href;button.dataset.modalTitle='Ubah Karyawan';link.replaceWith(button);
+                    });
                     content.querySelectorAll('script').forEach(old=>{const script=document.createElement('script');script.textContent=old.textContent;old.replaceWith(script);});
                     content.querySelectorAll('form').forEach(form=>{
                         form.addEventListener('submit',async event=>{
