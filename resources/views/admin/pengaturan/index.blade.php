@@ -77,6 +77,13 @@
 
             <div class="settings-grid">
                 <div>
+                    <label for="batas_presensi_pulang_menit">Batas akhir presensi pulang (menit setelah jam pulang)</label>
+                    <input id="batas_presensi_pulang_menit" name="batas_presensi_pulang_menit" type="number" min="0" max="360" required
+                           value="{{ old('batas_presensi_pulang_menit', $jamKerja?->batas_presensi_pulang_menit ?? 60) }}"
+                           class="settings-input">
+                    <p class="muted settings-helper">Contoh: 60 menit berarti tombol presensi pulang tersedia sampai 1 jam setelah jam pulang. Setelah batas ini, verifikasi dilakukan admin.</p>
+                </div>
+                <div>
                     <label for="toleransi_menit">Toleransi keterlambatan (menit)</label>
                     <input id="toleransi_menit" name="toleransi_menit" type="number" min="0" max="180" required
                            value="{{ old('toleransi_menit', $jamKerja?->toleransi_menit ?? 10) }}"
