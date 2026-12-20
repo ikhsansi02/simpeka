@@ -66,13 +66,16 @@ class KaryawanController extends Controller
         $validated['status_akun'] = 'Aktif';
         $validated['status_kepegawaian'] = 'Aktif';
 
-        $karyawan = Pengguna::create($validated);
-        $karyawan->riwayatStatusKepegawaian()->create([
-            'status_sebelumnya' => null,
-            'status_baru' => 'Aktif',
-            'keterangan' => 'Akun karyawan dibuat.',
-            'diubah_oleh' => auth()->id(),
-        ]);
+        DB::transaction(function () use ($validated) {
+            $karyawan = Pengguna::create($validated);
+
+            $karyawan->riwayatStatusKepegawaian()->create([
+                'status_sebelumnya' => null,
+                'status_baru' => 'Aktif',
+                'keterangan' => 'Akun karyawan dibuat.',
+                'diubah_oleh' => auth()->id(),
+            ]);
+        });
 
         return redirect()
             ->route('admin.karyawan.index')
