@@ -9,7 +9,7 @@
 
 @include('admin.partials.page-intro', [
         'title' => 'Monitoring Presensi',
-        'description' => 'Pantau kehadiran karyawan dan status presensi pada '.$tanggalTampilan.,
+        'description' => 'Pantau kehadiran karyawan dan status presensi pada ' . $tanggalTampilan . '.',
     ])
 
 @include('admin.partials.flash-alerts', [
