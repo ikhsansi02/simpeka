@@ -12,21 +12,10 @@
     <p>Pantau kehadiran karyawan dan status presensi pada {{ $tanggalTampilan }}.</p>
 </header>
 
-@if (session('success'))
-    <div class="admin-monitoring-alert admin-monitoring-alert--success">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if ($errors->any())
-    <div class="admin-monitoring-alert admin-monitoring-alert--error">
-        <ul>
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+@include('admin.partials.flash-alerts', [
+    'successClass' => 'admin-monitoring-alert admin-monitoring-alert--success',
+    'errorClass' => 'admin-monitoring-alert admin-monitoring-alert--error',
+])
 
 <div class="stats-grid">
     <div class="stat-card"><p>Total Presensi</p><h2>{{ $totalPresensi }}</h2></div>
