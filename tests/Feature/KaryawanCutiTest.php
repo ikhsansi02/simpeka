@@ -197,4 +197,21 @@ class KaryawanCutiTest extends TestCase
     }
 
 
+    public function test_employee_cannot_submit_leave_when_end_date_is_before_start_date(): void
+    {
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->from(route('karyawan.cuti.index'))
+            ->post(route('karyawan.cuti.store'), [
+                'jenis_cuti' => 'Cuti tahunan',
+                'tanggal_mulai' => '2026-12-24',
+                'tanggal_selesai' => '2026-12-22',
+                'alasan' => 'Keperluan keluarga',
+            ])->assertRedirect(route('karyawan.cuti.index'))
+              ->assertSessionHasErrors('tanggal_selesai');
+
+        $this->assertDatabaseCount('cuti', 0);
+    }
+
+
 }
