@@ -8,9 +8,7 @@
 .record-summary strong small{font-size:11px;font-weight:500;color:#64748b}
 .record-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .record-count{padding:6px 10px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700}
-.record-table-wrap{overflow-x:auto}.record-table{width:100%;border-collapse:collapse;min-width:950px}
-.record-table th,.record-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #e8edf4;font-size:12px}
-.record-table th{background:#f1f5f9;color:#475569;font-size:11px;white-space:nowrap}
+.record-table{width:100%;border-collapse:collapse;min-width:950px}
 .record-table td small{display:block;margin-top:4px;color:#64748b;white-space:normal;max-width:220px;overflow-wrap:anywhere}
 .record-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;white-space:nowrap}
 .record-empty{text-align:center!important;color:#8290a5;padding:25px!important}
