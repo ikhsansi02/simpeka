@@ -746,4 +746,60 @@ class KaryawanEmploymentStatusTest extends TestCase
         ]);
     }
 
+
+    public function test_suspended_employee_can_be_reactivated_and_suspension_details_are_cleared_without_deleting_history(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $riwayatSkors = $employee->riwayatSkors()->create([
+            'tanggal_mulai' => '2026-12-20',
+            'tanggal_akhir' => '2026-12-27',
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.karyawan.update', $employee), [
+                'nama' => $employee->nama,
+                'email' => $employee->email,
+                'status_kepegawaian' => 'Aktif',
+            ])
+            ->assertRedirect(route('admin.karyawan.index'));
+
+        $this->assertDatabaseHas('pengguna', [
+            'id' => $employee->id,
+            'status_akun' => 'Aktif',
+            'status_kepegawaian' => 'Aktif',
+            'tanggal_mulai_skors' => null,
+            'tanggal_akhir_skors' => null,
+            'alasan_skors' => null,
+            'tanggal_keluar' => null,
+            'alasan_keluar' => null,
+        ]);
+
+        $this->assertDatabaseCount('riwayat_skors', 1);
+        $this->assertDatabaseHas('riwayat_skors', [
+            'id' => $riwayatSkors->id,
+            'pengguna_id' => $employee->id,
+            'tanggal_mulai' => '2026-12-20 00:00:00',
+            'tanggal_akhir' => '2026-12-27 00:00:00',
+            'alasan' => 'Pelanggaran disiplin',
+        ]);
+        $this->assertDatabaseHas('riwayat_status_kepegawaian', [
+            'pengguna_id' => $employee->id,
+            'status_sebelumnya' => 'Skors',
+            'status_baru' => 'Aktif',
+            'keterangan' => 'Diaktifkan kembali oleh admin.',
+            'diubah_oleh' => $admin->id,
+        ]);
+    }
+
+
 }
