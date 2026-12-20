@@ -15,6 +15,7 @@
             const trapFocus = (event, modal) => {
                 if (event.key !== 'Tab' || !modal?.classList.contains('is-open')) return;
                 const dialog = modal.querySelector('[role="dialog"]');
+                if (!dialog) return;
                 const items = [...dialog.querySelectorAll(focusableSelector)].filter(item => item.getClientRects().length > 0);
                 if (!items.length) {
                     event.preventDefault();
@@ -48,13 +49,15 @@
                 actionReturnFocus = null;
             };
             const openAction = async (url, title, trigger) => {
+                const content = actionModal?.querySelector('#employeeActionModalContent');
+                const modalTitle = actionModal?.querySelector('#employeeActionModalTitle');
+                if (!actionModal || !content || !modalTitle) return;
                 actionReturnFocus = trigger || document.activeElement;
                 actionModal.classList.add('is-open');
                 actionModal.setAttribute('aria-hidden', 'false');
                 document.body.classList.add('employee-modal-open');
-                document.getElementById('employeeActionModalTitle').textContent = title;
+                modalTitle.textContent = title;
                 document.getElementById('employeeActionModalDescription').textContent = 'Informasi karyawan';
-                const content = document.getElementById('employeeActionModalContent');
                 content.innerHTML = '<div class="employee-modal-loading" role="status">Memuat...</div>';
                 focusFirst(actionModal);
                 try {
@@ -150,6 +153,7 @@
             };
 
             openAdd?.addEventListener('click', () => {
+                if (!addModal) return;
                 addReturnFocus = openAdd;
                 addModal.classList.add('is-open');
                 addModal.setAttribute('aria-hidden', 'false');
@@ -162,6 +166,7 @@
             closeActionButton?.addEventListener('click', closeAction);
             actionModal?.addEventListener('click', event => { if (event.target === actionModal) closeAction(); });
             document.addEventListener('click', event => {
+                if (!(event.target instanceof Element)) return;
                 if (event.target.closest('[data-close-employee-modal]')) {
                     closeAction();
                     return;
