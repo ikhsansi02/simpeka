@@ -135,4 +135,39 @@ class KaryawanCutiTest extends TestCase
             ->assertSee('Catatan admin:')
             ->assertSee('Disetujui, pastikan serah terima pekerjaan.');
     }
+
+    public function test_admin_cannot_change_a_leave_request_that_has_already_been_reviewed(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $cuti = $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Disetujui',
+            'catatan_admin' => 'Sudah disetujui sebelumnya.',
+            'id_peninjau' => $admin->id,
+            'tanggal_diajukan' => now(),
+            'tanggal_ditinjau' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.cuti.index'))
+            ->put(route('admin.cuti.updateStatus', $cuti), [
+                'status' => 'Ditolak',
+                'catatan_admin' => 'Percobaan mengubah keputusan.',
+            ])
+            ->assertRedirect(route('admin.cuti.index'))
+            ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('cuti', [
+            'id' => $cuti->id,
+            'status' => 'Disetujui',
+            'catatan_admin' => 'Sudah disetujui sebelumnya.',
+            'id_peninjau' => $admin->id,
+        ]);
+    }
+
 }
