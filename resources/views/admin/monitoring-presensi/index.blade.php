@@ -18,9 +18,9 @@
 ])
 
 <div class="stats-grid">
-    <div class="stat-card"><p>Total Presensi</p><h2>{{ $totalPresensi }}</h2></div>
-    <div class="stat-card"><p>Terlambat</p><h2>{{ $totalTerlambat }}</h2></div>
-    <div class="stat-card"><p>Belum Pulang</p><h2>{{ $belumPulang }}</h2></div>
+    @include('admin.partials.monitoring-stat', ['label' => 'Total Presensi', 'value' => $totalPresensi])
+    @include('admin.partials.monitoring-stat', ['label' => 'Terlambat', 'value' => $totalTerlambat])
+    @include('admin.partials.monitoring-stat', ['label' => 'Belum Pulang', 'value' => $belumPulang])
 </div>
 
 <div class="panel admin-monitoring-panel admin-monitoring-panel--spaced">
