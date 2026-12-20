@@ -22,26 +22,35 @@ class CutiController extends Controller
             'alasan.min' => 'Alasan minimal 5 karakter.',
         ]);
 
-        $bentrok = $request->user()->cuti()
-            ->whereIn('status', ['Menunggu', 'Disetujui'])
-            ->whereDate('tanggal_mulai', '<=', $data['tanggal_selesai'])
-            ->whereDate('tanggal_selesai', '>=', $data['tanggal_mulai'])
-            ->exists();
+        DB::transaction(function () use ($request, $data) {
+            // Lock baris karyawan agar dua pengajuan bersamaan tidak lolos
+            // dari pemeriksaan bentrok pada database yang mendukung row-level locking.
+            $employee = Pengguna::query()
+                ->whereKey($request->user()->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($bentrok) {
-            throw ValidationException::withMessages([
-                'tanggal_mulai' => 'Tanggal tersebut bertabrakan dengan pengajuan cuti yang masih menunggu atau sudah disetujui.',
+            $bentrok = $employee->cuti()
+                ->whereIn('status', ['Menunggu', 'Disetujui'])
+                ->whereDate('tanggal_mulai', '<=', $data['tanggal_selesai'])
+                ->whereDate('tanggal_selesai', '>=', $data['tanggal_mulai'])
+                ->exists();
+
+            if ($bentrok) {
+                throw ValidationException::withMessages([
+                    'tanggal_mulai' => 'Tanggal tersebut bertabrakan dengan pengajuan cuti yang masih menunggu atau sudah disetujui.',
+                ]);
+            }
+
+            $employee->cuti()->create([
+                'jenis_cuti' => $data['jenis_cuti'],
+                'tanggal_mulai' => $data['tanggal_mulai'],
+                'tanggal_selesai' => $data['tanggal_selesai'],
+                'alasan' => trim($data['alasan']),
+                'status' => 'Menunggu',
+                'tanggal_diajukan' => now(),
             ]);
-        }
-
-        $request->user()->cuti()->create([
-            'jenis_cuti' => $data['jenis_cuti'],
-            'tanggal_mulai' => $data['tanggal_mulai'],
-            'tanggal_selesai' => $data['tanggal_selesai'],
-            'alasan' => trim($data['alasan']),
-            'status' => 'Menunggu',
-            'tanggal_diajukan' => now(),
-        ]);
+        });
 
         return redirect()->route('karyawan.cuti.index')
             ->with('success', 'Pengajuan cuti berhasil dikirim dan menunggu persetujuan admin.');
