@@ -209,6 +209,59 @@
             color: var(--muted);
         }
 
+        /* KONSISTENSI HALAMAN ADMIN */
+        .admin-main .container {
+            max-width: 1800px;
+            padding: 26px 30px 38px;
+        }
+
+        .admin-main .welcome {
+            margin-bottom: 20px;
+            padding: 26px 30px;
+            border-radius: 12px;
+        }
+
+        .admin-main .welcome h1,
+        .admin-main .welcome h2 {
+            margin-bottom: 8px;
+            font-size: 23px;
+            line-height: 1.3;
+        }
+
+        .admin-main .welcome p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .admin-main .panel {
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+
+        .admin-main .panel h2 {
+            margin-bottom: 14px;
+        }
+
+        .admin-main .stats-grid {
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .admin-main .stat-card {
+            padding: 20px;
+        }
+
+        .admin-main .stat-card p {
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .admin-main .stat-card h2 {
+            font-size: 28px;
+        }
+
         /* TAMPILAN KARYAWAN */
         .employee-header {
             display: flex;
@@ -324,8 +377,18 @@
                 font-size: 12px;
             }
 
-            .container {
-                padding: 20px 15px 30px;
+            .admin-main .container {
+                padding: 20px 18px 30px;
+            }
+
+            .admin-main .welcome {
+                padding: 22px;
+                margin-bottom: 16px;
+            }
+
+            .admin-main .panel {
+                padding: 18px;
+                margin-bottom: 16px;
             }
 
             .welcome {
