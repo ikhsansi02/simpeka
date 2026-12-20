@@ -46,7 +46,7 @@
                 <a class="report-button report-export report-export-leave" href="{{ route('admin.laporan.cuti.export', request()->query()) }}">Unduh CSV</a>
             </div>
         </form>
-        @if ($errors->any()) <div class="report-error">{{ $errors->first() }}</div> @endif
+        @include('admin.partials.flash-alerts', ['errorClass' => 'report-error', 'errorMode' => 'first'])
         <p class="report-hint">Rentang tanggal memfilter tanggal pengajuan cuti. File CSV dapat dibuka di Microsoft Excel.</p>
     </section>
 
