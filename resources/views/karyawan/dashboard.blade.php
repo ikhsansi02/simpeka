@@ -46,7 +46,7 @@
     @endif
 
     @if ($halamanKaryawan === 'presensi')
-    <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}" data-clock-in-url="{{ route('karyawan.presensi.masuk') }}" data-clock-out-url="{{ route('karyawan.presensi.pulang') }}" data-csrf-token="{{ csrf_token() }}" data-clock-in-title="Presensi masuk berhasil" data-clock-out-title="Presensi pulang berhasil">
+    <section class="employee-attendance" id="presensi" data-timezone="{{ $jamKerja?->zona_waktu ?: config('app.timezone') }}" data-server-now="{{ now()->timestamp }}" data-office-lat="{{ $lokasiKantor?->latitude }}" data-office-lng="{{ $lokasiKantor?->longitude }}" data-office-radius="{{ $lokasiKantor?->radius_meter ?? 100 }}" data-office-name="{{ $lokasiKantor?->nama_lokasi ?? 'Lokasi kantor belum diatur' }}" data-clock-in-url="{{ route('karyawan.presensi.masuk') }}" data-clock-out-url="{{ route('karyawan.presensi.pulang') }}" data-csrf-token="{{ csrf_token() }}" data-clock-in-title="Presensi masuk berhasil" data-clock-out-title="Presensi pulang berhasil" data-clock-out-opens-at="{{ $jamPulangHariIni?->timestamp }}" data-clock-out-deadline="{{ $batasPresensiPulangHariIni?->timestamp }}">
         <div class="attendance-heading">
             <div><p class="eyebrow">PRESENSI HARI INI</p><h2>Catat kehadiranmu</h2></div>
             <span class="status-pill {{ !$hariKerjaHariIni ? 'status-waiting' : ($presensiTidakHadir ? 'late' : ($sudahPulang ? 'status-done' : ($sudahMasuk ? 'status-progress' : 'status-waiting'))) }}">
@@ -71,14 +71,7 @@
             @elseif (!$sudahMasuk)
                 <button type="button" class="primary-action" id="clockInButton" onclick="kirimPresensi('masuk')"><span>◎</span> Presensi Masuk</button>
             @elseif (!$sudahPulang && !$lupaPresensiPulang)
-                @if ($presensiPulangTersediaHariIni)
-                    <button type="button" class="primary-action" id="clockOutButton" onclick="kirimPresensi('pulang')"><span>◎</span> Presensi Pulang</button>
-                    <div class="attendance-message">Batas presensi pulang sampai pukul {{ $batasPresensiPulangHariIni?->format('H:i') }}.</div>
-                @elseif ($belumPresensiPulang)
-                    <div class="attendance-message error">Batas presensi pulang telah lewat. Presensimu menunggu verifikasi admin.</div>
-                @else
-                    <div class="attendance-message">Presensi pulang tersedia mulai pukul {{ $jamKerja?->jam_pulang ? substr($jamKerja->jam_pulang, 0, 5) : '--:--' }}.</div>
-                @endif
+                <div id="clockOutAvailability" aria-live="polite"></div>
             @elseif ($lupaPresensiPulang)
                 <div class="attendance-message error">Admin telah memverifikasi bahwa kamu lupa melakukan presensi pulang. Waktu pulang tidak tercatat.</div>
             @else
