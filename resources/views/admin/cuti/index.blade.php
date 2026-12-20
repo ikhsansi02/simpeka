@@ -8,20 +8,20 @@
         <p>Kelola dan tinjau permohonan cuti yang diajukan oleh karyawan.</p>
     </header>
 
-    <div class="panel">
-        <h3 style="margin-top: 0; margin-bottom: 20px;">
-            Daftar Pengajuan Cuti
-        </h3>
+    <link rel="stylesheet" href="{{ asset('css/admin-cuti.css') }}">
+
+    <div class="panel admin-cuti-panel">
+        <h3 class="admin-cuti-heading">Daftar Pengajuan Cuti</h3>
 
         @if (session('success'))
-            <div style="padding: 12px; margin-bottom: 16px; background: #dcfce7; color: #166534; border-radius: 8px;">
+            <div class="admin-cuti-alert admin-cuti-alert--success">
                 {{ session('success') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div style="padding: 12px; margin-bottom: 16px; background: #fee2e2; color: #991b1b; border-radius: 8px;">
-                <ul style="margin: 0; padding-left: 20px;">
+            <div class="admin-cuti-alert admin-cuti-alert--error">
+                <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -29,65 +29,45 @@
             </div>
         @endif
 
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; min-width: 950px;">
+        <div class="admin-cuti-table-wrap">
+            <table class="admin-cuti-table">
                 <thead>
-                    <tr style="background: #f1f5f9; text-align: left;">
-                        <th style="padding: 12px;">No.</th>
-                        <th style="padding: 12px;">Nama Karyawan</th>
-                        <th style="padding: 12px;">Tanggal Pengajuan</th>
-                        <th style="padding: 12px;">Mulai Cuti</th>
-                        <th style="padding: 12px;">Selesai Cuti</th>
-                        <th style="padding: 12px;">Jenis Cuti</th>
-                        <th style="padding: 12px;">Alasan</th>
-                        <th style="padding: 12px;">Status</th>
-                        <th style="padding: 12px;">Aksi</th>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Karyawan</th>
+                        <th>Tanggal Pengajuan</th>
+                        <th>Mulai Cuti</th>
+                        <th>Selesai Cuti</th>
+                        <th>Jenis Cuti</th>
+                        <th>Alasan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     @forelse ($cuti as $item)
-                        <tr style="border-bottom: 1px solid #e2e8f0;">
-                            <td style="padding: 12px;">
-                                {{ $cuti->firstItem() + $loop->index }}
-                            </td>
-
-                            <td style="padding: 12px;">
-                                {{ $item->pengguna?->nama ?? 'Pengguna tidak ditemukan' }}
-                            </td>
-
-                            <td style="padding: 12px; white-space: nowrap;">
-                                {{ $item->tanggal_diajukan?->format('d-m-Y H:i') ?? '-' }}
-                            </td>
-
-                            <td style="padding: 12px; white-space: nowrap;">
-                                {{ $item->tanggal_mulai?->format('d-m-Y') ?? '-' }}
-                            </td>
-
-                            <td style="padding: 12px; white-space: nowrap;">
-                                {{ $item->tanggal_selesai?->format('d-m-Y') ?? '-' }}
-                            </td>
-
-                            <td style="padding: 12px; white-space: nowrap;">
-                                {{ $item->jenis_cuti ?? "Cuti tahunan" }}
-                            </td>
-
-                            <td style="padding: 12px; max-width: 200px;">
-                                {{ $item->alasan }}
-                            </td>
-
-                            <td style="padding: 12px;">
-                                <span style="display: inline-block; padding: 5px 10px; border-radius: 20px; white-space: nowrap;
-                                    background: {{ $item->status === 'Disetujui' ? '#dcfce7' : ($item->status === 'Ditolak' ? '#fee2e2' : '#fef3c7') }};
-                                    color: {{ $item->status === 'Disetujui' ? '#166534' : ($item->status === 'Ditolak' ? '#991b1b' : '#92400e') }};">
+                        <tr>
+                            <td>{{ $cuti->firstItem() + $loop->index }}</td>
+                            <td>{{ $item->pengguna?->nama ?? 'Pengguna tidak ditemukan' }}</td>
+                            <td class="admin-cuti-nowrap">{{ $item->tanggal_diajukan?->format('d-m-Y H:i') ?? '-' }}</td>
+                            <td class="admin-cuti-nowrap">{{ $item->tanggal_mulai?->format('d-m-Y') ?? '-' }}</td>
+                            <td class="admin-cuti-nowrap">{{ $item->tanggal_selesai?->format('d-m-Y') ?? '-' }}</td>
+                            <td class="admin-cuti-nowrap">{{ $item->jenis_cuti ?? "Cuti tahunan" }}</td>
+                            <td class="admin-cuti-reason">{{ $item->alasan }}</td>
+                            <td>
+                                <span @class([
+                                    'admin-cuti-status',
+                                    'admin-cuti-status--approved' => $item->status === 'Disetujui',
+                                    'admin-cuti-status--rejected' => $item->status === 'Ditolak',
+                                    'admin-cuti-status--pending' => !in_array($item->status, ['Disetujui', 'Ditolak'], true),
+                                ])>
                                     {{ $item->status }}
                                 </span>
                             </td>
-
-                            <td style="padding: 12px;">
+                            <td>
                                 @if ($item->status === 'Menunggu')
-                                    <form action="{{ route('admin.cuti.updateStatus', $item->id) }}"
-                                          method="POST">
+                                    <form action="{{ route('admin.cuti.updateStatus', $item->id) }}" method="POST" class="admin-cuti-review-form">
                                         @csrf
                                         @method('PUT')
 
@@ -96,39 +76,25 @@
                                             rows="2"
                                             placeholder="Catatan admin (opsional)"
                                             maxlength="5000"
-                                            style="width: 180px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px;"
                                         ></textarea>
 
-                                        <div style="display: flex; gap: 6px;">
-                                            <button
-                                                type="submit"
-                                                name="status"
-                                                value="Disetujui"
-                                                style="background: #16a34a; color: white; border: none; padding: 7px 10px; border-radius: 6px; cursor: pointer;"
-                                            >
+                                        <div class="admin-cuti-actions">
+                                            <button type="submit" name="status" value="Disetujui" class="admin-cuti-button admin-cuti-button--approve">
                                                 Setujui
                                             </button>
-
-                                            <button
-                                                type="submit"
-                                                name="status"
-                                                value="Ditolak"
-                                                style="background: #dc2626; color: white; border: none; padding: 7px 10px; border-radius: 6px; cursor: pointer;"
-                                            >
+                                            <button type="submit" name="status" value="Ditolak" class="admin-cuti-button admin-cuti-button--reject">
                                                 Tolak
                                             </button>
                                         </div>
                                     </form>
                                 @else
-                                    <span style="color: #64748b;">
-                                        Sudah ditinjau
-                                    </span>
+                                    <span class="admin-cuti-reviewed">Sudah ditinjau</span>
                                 @endif
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" style="padding: 24px; text-align: center; color: #64748b;">
+                            <td colspan="9" class="admin-cuti-empty">
                                 Belum ada pengajuan cuti dari karyawan.
                             </td>
                         </tr>
@@ -137,7 +103,7 @@
             </table>
         </div>
 
-        <div style="margin-top: 20px;">
+        <div class="admin-cuti-pagination">
             {{ $cuti->links() }}
         </div>
     </div>
