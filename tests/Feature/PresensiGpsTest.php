@@ -222,4 +222,52 @@ class PresensiGpsTest extends TestCase
             'latitude_pulang' => 0.0001,
         ]);
     }
+
+    public function test_client_supplied_timestamp_cannot_change_server_attendance_time(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 08:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.masuk'), [
+            'latitude' => 0,
+            'longitude' => 0,
+            'timestamp' => '2020-01-01 00:00:00',
+            'waktu_masuk' => '2020-01-01 00:00:00',
+        ])->assertOk();
+
+        $this->assertDatabaseHas('presensi', [
+            'pengguna_id' => $employee->id,
+            'tanggal' => '2026-12-19',
+            'waktu_masuk' => '2026-12-19 08:05:00',
+        ]);
+    }
+
+    public function test_clock_out_outside_office_radius_is_rejected_without_saving(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-19 17:05:00', 'Asia/Jakarta'));
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $attendance = Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => 1,
+            'tanggal' => '2026-12-19',
+            'waktu_masuk' => Carbon::parse('2026-12-19 08:00:00', 'Asia/Jakarta'),
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Hadir',
+            'menit_terlambat' => 0,
+        ]);
+
+        $this->actingAs($employee)->postJson(route('karyawan.presensi.pulang'), [
+            'latitude' => 0.01,
+            'longitude' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('lokasi');
+
+        $this->assertDatabaseHas('presensi', [
+            'id' => $attendance->id,
+            'waktu_pulang' => null,
+            'latitude_pulang' => null,
+            'longitude_pulang' => null,
+        ]);
+    }
+
 }
