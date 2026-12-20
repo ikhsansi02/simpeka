@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PengaturanJamKerja;
 use App\Models\PengaturanLokasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PengaturanController extends Controller
 {
@@ -33,27 +34,29 @@ class PengaturanController extends Controller
             'hari_kerja.*' => ['required', 'integer', 'between:1,7', 'distinct'],
         ]);
 
-        PengaturanLokasi::query()->updateOrCreate(
-            ['id' => 1],
-            [
-                'nama_lokasi' => $validated['nama_lokasi'],
-                'latitude' => $validated['latitude'],
-                'longitude' => $validated['longitude'],
-                'radius_meter' => $validated['radius_meter'],
-            ]
-        );
-
-        PengaturanJamKerja::query()->updateOrCreate(
-            ['id' => 1],
-            [
-                'nama_pengaturan' => $validated['nama_pengaturan'],
-                'jam_masuk' => $validated['jam_masuk'],
-                'jam_pulang' => $validated['jam_pulang'],
-                'toleransi_menit' => $validated['toleransi_menit'],
-                'zona_waktu' => $validated['zona_waktu'],
-                'hari_kerja' => array_map('intval', $validated['hari_kerja']),
-            ]
-        );
+        DB::transaction(function () use ($validated) {
+                    PengaturanLokasi::query()->updateOrCreate(
+                ['id' => 1],
+                [
+                    'nama_lokasi' => $validated['nama_lokasi'],
+                    'latitude' => $validated['latitude'],
+                    'longitude' => $validated['longitude'],
+                    'radius_meter' => $validated['radius_meter'],
+                ]
+            );
+    
+            PengaturanJamKerja::query()->updateOrCreate(
+                ['id' => 1],
+                [
+                    'nama_pengaturan' => $validated['nama_pengaturan'],
+                    'jam_masuk' => $validated['jam_masuk'],
+                    'jam_pulang' => $validated['jam_pulang'],
+                    'toleransi_menit' => $validated['toleransi_menit'],
+                    'zona_waktu' => $validated['zona_waktu'],
+                    'hari_kerja' => array_map('intval', $validated['hari_kerja']),
+                ]
+            );
+        });
 
         return redirect()
             ->route('admin.pengaturan.index')
