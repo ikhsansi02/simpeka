@@ -125,6 +125,25 @@ class LaporanPresensiTest extends TestCase
         $this->assertStringContainsString("'  =HYPERLINK", $content);
     }
 
+    public function test_attendance_export_escapes_formula_like_employee_name_and_email(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'nama' => '=HYPERLINK("https://example.com")',
+            'email' => '+SUM(1,1)@example.com',
+        ]);
+        $this->createAttendance($employee, '2026-12-18');
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.export'));
+        $response->assertOk();
+
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("'=HYPERLINK", $content);
+        $this->assertStringContainsString("'+SUM(1,1)@example.com", $content);
+    }
+
     public function test_employee_cannot_access_admin_attendance_report(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
