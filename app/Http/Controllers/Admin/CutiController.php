@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Cuti;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class CutiController extends Controller
 {
@@ -22,6 +23,12 @@ class CutiController extends Controller
     public function updateStatus(Request $request, Cuti $cuti)
     {
         abort_unless(auth()->user()?->role === 'admin', 403);
+
+        if ($cuti->status !== 'Menunggu') {
+            throw ValidationException::withMessages([
+                'status' => 'Pengajuan cuti ini sudah ditinjau dan tidak dapat diubah lagi.',
+            ]);
+        }
 
         $validated = $request->validate([
             'status' => ['required', 'in:Disetujui,Ditolak'],
