@@ -457,7 +457,7 @@ class MonitoringPresensiTest extends TestCase
         $this->assertDatabaseCount('presensi', 1);
         $this->assertDatabaseHas('presensi', [
             'pengguna_id' => $employee->id,
-            'tanggal' => '2026-12-20',
+            'tanggal' => '2026-12-20 00:00:00',
             'status_kehadiran' => 'Tidak Hadir',
             'diverifikasi_oleh' => $admin->id,
             'catatan_verifikasi' => 'Verifikasi pertama.',
