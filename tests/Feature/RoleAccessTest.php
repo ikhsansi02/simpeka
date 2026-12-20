@@ -97,4 +97,23 @@ class RoleAccessTest extends TestCase
         $this->get(route('admin.pengaturan.index'))
             ->assertRedirect(route('login'));
     }
+
+    public function test_inactive_employee_cannot_continue_using_employee_routes(): void
+    {
+        $employee = Pengguna::factory()->create([
+            'role' => 'karyawan',
+            'status_akun' => 'Nonaktif',
+            'status_kepegawaian' => 'Skors',
+            'tanggal_mulai_skors' => '2026-12-20',
+            'tanggal_akhir_skors' => '2026-12-27',
+            'alasan_skors' => 'Pelanggaran disiplin',
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.dashboard'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
 }
