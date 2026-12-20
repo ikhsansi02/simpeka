@@ -57,6 +57,46 @@ class DashboardDataTest extends TestCase
             ->assertSee($employee->nama);
     }
 
+    public function test_admin_dashboard_uses_office_timezone_for_daily_attendance(): void
+    {
+        config(['app.timezone' => 'UTC']);
+        $this->travelTo(\\Illuminate\\Support\\Carbon::parse('2026-12-20 17:30:00', 'UTC'));
+
+        $admin = Pengguna::factory()->admin()->create();
+        $employee = Pengguna::factory()->create(['role' => 'karyawan']);
+
+        $scheduleId = DB::table('pengaturan_jam_kerja')->insertGetId([
+            'nama_pengaturan' => 'Reguler',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '17:00:00',
+            'toleransi_menit' => 10,
+            'zona_waktu' => 'Asia/Jakarta',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Presensi::create([
+            'pengguna_id' => $employee->id,
+            'pengaturan_jam_kerja_id' => $scheduleId,
+            'tanggal' => '2026-12-21',
+            'waktu_masuk' => '2026-12-21 08:15:00',
+            'latitude_masuk' => 0,
+            'longitude_masuk' => 0,
+            'status_kehadiran' => 'Terlambat',
+            'menit_terlambat' => 5,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('hadirHariIni', 1)
+            ->assertViewHas('terlambatHariIni', 1)
+            ->assertViewHas('grafikPresensi', function ($grafik) {
+                return $grafik->last()['label'] === '21/12'
+                    && $grafik->last()['total'] === 1;
+            });
+    }
+
     public function test_employee_dashboard_only_shows_the_authenticated_employees_records(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
