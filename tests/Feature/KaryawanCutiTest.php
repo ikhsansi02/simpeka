@@ -378,4 +378,34 @@ class KaryawanCutiTest extends TestCase
         ]);
     }
 
+
+    public function test_admin_can_review_leave_with_note_at_maximum_length(): void
+    {
+        $admin = Pengguna::factory()->create(['role' => 'admin', 'status_akun' => 'Aktif']);
+        $employee = Pengguna::factory()->create(['role' => 'karyawan', 'status_akun' => 'Aktif']);
+        $note = str_repeat('a', 5000);
+
+        $cuti = $employee->cuti()->create([
+            'jenis_cuti' => 'Cuti tahunan',
+            'tanggal_mulai' => '2026-12-22',
+            'tanggal_selesai' => '2026-12-23',
+            'alasan' => 'Keperluan keluarga',
+            'status' => 'Menunggu',
+            'tanggal_diajukan' => now(),
+        ]);
+
+        $this->actingAs($admin)->put(route('admin.cuti.updateStatus', $cuti), [
+            'status' => 'Disetujui',
+            'catatan_admin' => $note,
+        ])->assertRedirect(route('admin.cuti.index'))
+          ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cuti', [
+            'id' => $cuti->id,
+            'status' => 'Disetujui',
+            'catatan_admin' => $note,
+            'id_peninjau' => $admin->id,
+        ]);
+    }
+
 }
