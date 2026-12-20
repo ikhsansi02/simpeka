@@ -10,9 +10,7 @@
     ])
 
     <section class="dashboard-section">
-        <div class="section-heading"><div><h2>Ringkasan Karyawan</h2><p>Informasi akun karyawan yang terdaftar.</p></div>
-            <a href="{{ route('admin.karyawan.index') }}">Kelola karyawan <span>→</span></a>
-        </div>
+        @include('admin.partials.section-heading', ['title' => 'Ringkasan Karyawan', 'description' => 'Informasi akun karyawan yang terdaftar.', 'url' => route('admin.karyawan.index'), 'linkText' => 'Kelola karyawan <span>→</span>'])
         <div class="dashboard-stats">
             @include('admin.partials.dashboard-stat', ['icon' => '♙', 'color' => 'blue', 'label' => 'Karyawan Aktif', 'value' => $jumlahKaryawan])
             @include('admin.partials.dashboard-stat', ['icon' => '♙', 'color' => 'slate', 'label' => 'Akun Nonaktif', 'value' => $jumlahAkunNonaktif])
@@ -20,9 +18,7 @@
     </section>
 
     <section class="dashboard-section">
-        <div class="section-heading"><div><h2>Presensi Hari Ini</h2><p>Ringkasan kehadiran berdasarkan catatan presensi.</p></div>
-            <a href="{{ route('admin.monitoring-presensi') }}">Buka monitoring <span>→</span></a>
-        </div>
+        @include('admin.partials.section-heading', ['title' => 'Presensi Hari Ini', 'description' => 'Ringkasan kehadiran berdasarkan catatan presensi.', 'url' => route('admin.monitoring-presensi'), 'linkText' => 'Buka monitoring <span>→</span>'])
         <div class="dashboard-stats attendance-stats">
             @include('admin.partials.dashboard-stat', ['icon' => '✓', 'color' => 'blue', 'label' => 'Sudah Presensi Masuk', 'value' => $hadirHariIni])
             @include('admin.partials.dashboard-stat', ['icon' => '◷', 'color' => 'amber', 'label' => 'Terlambat', 'value' => $terlambatHariIni])
@@ -33,11 +29,11 @@
 
     <div class="dashboard-main-grid">
         <section class="panel dashboard-chart-panel">
-            <div class="section-heading"><div><h2>Tren Presensi</h2><p>Jumlah karyawan yang melakukan presensi masuk selama 7 hari terakhir.</p></div></div>
+            @include('admin.partials.section-heading', ['title' => 'Tren Presensi', 'description' => 'Jumlah karyawan yang melakukan presensi masuk selama 7 hari terakhir.'])
             <div class="chart-wrap"><canvas id="chartPresensi" height="115" data-labels='@json($grafikPresensi->pluck('label'))' data-values='@json($grafikPresensi->pluck('total'))'></canvas></div>
         </section>
         <section class="panel">
-            <div class="section-heading"><div><h2>Pengajuan Cuti Terbaru</h2><p>Permohonan yang terakhir diajukan.</p></div><a href="{{ route('admin.cuti.index') }}">Lihat semua →</a></div>
+            @include('admin.partials.section-heading', ['title' => 'Pengajuan Cuti Terbaru', 'description' => 'Permohonan yang terakhir diajukan.', 'url' => route('admin.cuti.index'), 'linkText' => 'Lihat semua →'])
             <div class="dashboard-list">
                 @forelse($cutiTerbaru as $cuti)
                     <div class="dashboard-list-item">
@@ -51,7 +47,7 @@
     </div>
 
     <section class="panel dashboard-table-panel">
-        <div class="section-heading"><div><h2>Aktivitas Presensi Hari Ini</h2><p>Catatan presensi terbaru dari seluruh karyawan.</p></div><a href="{{ route('admin.rekam-presensi') }}">Buka rekam presensi →</a></div>
+        @include('admin.partials.section-heading', ['title' => 'Aktivitas Presensi Hari Ini', 'description' => 'Catatan presensi terbaru dari seluruh karyawan.', 'url' => route('admin.rekam-presensi'), 'linkText' => 'Buka rekam presensi →'])
         <div class="dashboard-table-wrap">
             <table class="dashboard-table">
                 <thead><tr><th>Karyawan</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th><th>Keterlambatan</th></tr></thead>
@@ -71,7 +67,7 @@
     </section>
 
     <section class="panel dashboard-table-panel">
-        <div class="section-heading"><div><h2>Karyawan Terbaru</h2><p>Akun karyawan yang terakhir ditambahkan.</p></div><a href="{{ route('admin.karyawan.index') }}">Lihat data karyawan →</a></div>
+        @include('admin.partials.section-heading', ['title' => 'Karyawan Terbaru', 'description' => 'Akun karyawan yang terakhir ditambahkan.', 'url' => route('admin.karyawan.index'), 'linkText' => 'Lihat data karyawan →'])
         <div class="dashboard-table-wrap">
             <table class="dashboard-table">
                 <thead><tr><th>Nama</th><th>Email</th><th>Status Akun</th></tr></thead>
