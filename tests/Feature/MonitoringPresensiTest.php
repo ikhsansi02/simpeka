@@ -177,7 +177,7 @@ class MonitoringPresensiTest extends TestCase
             ->post(route('admin.monitoring-presensi.tidak-hadir', $employee))
             ->assertForbidden();
 
-        $attendance = \\App\\Models\\Presensi::create([
+        $attendance = \App\Models\Presensi::create([
             'pengguna_id' => $employee->id,
             'pengaturan_jam_kerja_id' => 1,
             'tanggal' => '2026-12-20',
