@@ -1,0 +1,137 @@
+.admin-cuti-panel {
+    --admin-cuti-border: #e2e8f0;
+    --admin-cuti-muted: #64748b;
+}
+
+.admin-cuti-heading {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.admin-cuti-alert {
+    padding: 12px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+}
+
+.admin-cuti-alert--success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-cuti-alert--error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-cuti-alert ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.admin-cuti-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-cuti-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.admin-cuti-table thead tr {
+    background: #f1f5f9;
+    text-align: left;
+}
+
+.admin-cuti-table th,
+.admin-cuti-table td {
+    padding: 12px;
+}
+
+.admin-cuti-table tbody tr {
+    border-bottom: 1px solid var(--admin-cuti-border);
+}
+
+.admin-cuti-nowrap {
+    white-space: nowrap;
+}
+
+.admin-cuti-reason {
+    max-width: 200px;
+}
+
+.admin-cuti-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.admin-cuti-status--approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-cuti-status--rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-cuti-status--pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.admin-cuti-review-form textarea {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    padding: 8px;
+    margin-bottom: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.admin-cuti-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.admin-cuti-button {
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.admin-cuti-button--approve {
+    background: #16a34a;
+}
+
+.admin-cuti-button--reject {
+    background: #dc2626;
+}
+
+.admin-cuti-reviewed,
+.admin-cuti-empty {
+    color: var(--admin-cuti-muted);
+}
+
+.admin-cuti-empty {
+    padding: 24px !important;
+    text-align: center;
+}
+
+.admin-cuti-pagination {
+    margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+    .admin-cuti-heading {
+        margin-bottom: 16px;
+    }
+}
