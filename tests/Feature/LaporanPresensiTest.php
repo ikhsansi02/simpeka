@@ -144,6 +144,23 @@ class LaporanPresensiTest extends TestCase
         $this->assertStringContainsString("'+SUM(1,1)@example.com", $content);
     }
 
+    public function test_attendance_report_rejects_malformed_dates_and_unknown_employee(): void
+    {
+        $admin = Pengguna::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.index'))
+            ->get(route('admin.laporan.index', ['tanggal_mulai' => 'bukan-tanggal']))
+            ->assertRedirect(route('admin.laporan.index'))
+            ->assertSessionHasErrors('tanggal_mulai');
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan.index'))
+            ->get(route('admin.laporan.export', ['pengguna_id' => 999999]))
+            ->assertRedirect(route('admin.laporan.index'))
+            ->assertSessionHasErrors('pengguna_id');
+    }
+
     public function test_employee_cannot_access_admin_attendance_report(): void
     {
         $employee = Pengguna::factory()->create(['role' => 'karyawan']);
